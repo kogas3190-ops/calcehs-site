@@ -1,0 +1,713 @@
+// content.mjs — everything an editor (or the daily agent) changes lives here.
+// build.mjs turns it into static pages. Run:  node build.mjs   (output: dist/)
+
+const L = (en, de) => ({ en, de });
+
+export const SITE = {
+  name: 'calcehs',
+  baseUrl: 'https://calcehs.com',
+  updated: '2026-12-05',
+  verified: '2026-12-05',
+  // German pages are built but NOT published until this is true AND the impressum below is filled in.
+  enableDe: false,
+  // Optional. If set, it is shown on the About page.
+  contactEmail: '',
+  // Required for German pages (the build stops if enableDe is true and a field is empty).
+  impressum: { name: '', address: '', email: '' },
+};
+
+export const UI = {
+  en: {
+    htmlLang: 'en', locale: { dec: '.', th: ',' },
+    skip: 'Skip to content',
+    allCalcs: 'All calculators',
+    result: 'Result',
+    calculator: 'Calculator',
+    formula: 'Formula',
+    how: 'How it works',
+    example: 'Worked example',
+    mistakes: 'Common mistakes',
+    faq: 'Frequently asked questions',
+    related: 'Related calculators',
+    about: 'About',
+    privacy: 'Privacy',
+    impressum: 'Legal notice',
+    switchTo: 'Deutsch',
+    disclaimer: 'Calculation aid only. Results are not a compliance determination. Check the reference conditions and methods required by your regulation, permit or standard before using a figure in a report.',
+    updated: 'Last reviewed',
+    sources: 'Sources',
+    checked: 'Figures and statements on this page were checked against these pages on',
+    homeTitle: 'calcehs – calculators for gas, emissions, noise and exposure',
+    homeH1: 'Calculators for environmental, health and safety work',
+    homeLead: 'Free, browser-based calculators for gas concentrations, stack emission corrections, ventilation, noise and exposure averages. Every page shows the formula it uses, the assumptions behind it and a worked example.',
+    homeDesc: 'Free EHS calculators: ppm to mg/m³, oxygen correction, normal volume, dilution, decibel addition, duct airflow, pressure units and 8-hour TWA.',
+    pageNotFound: 'Page not found',
+    backHome: 'Back to all calculators',
+  },
+  de: {
+    htmlLang: 'de', locale: { dec: ',', th: '.' },
+    skip: 'Zum Inhalt springen',
+    allCalcs: 'Alle Rechner',
+    result: 'Ergebnis',
+    calculator: 'Rechner',
+    formula: 'Formel',
+    how: 'So wird gerechnet',
+    example: 'Rechenbeispiel',
+    mistakes: 'Typische Fehler',
+    faq: 'Häufige Fragen',
+    related: 'Weitere Rechner',
+    about: 'Über calcehs',
+    privacy: 'Datenschutz',
+    impressum: 'Impressum',
+    switchTo: 'English',
+    disclaimer: 'Nur eine Rechenhilfe. Die Ergebnisse sind keine Konformitätsbewertung. Prüfen Sie vor der Verwendung in einem Bericht die Bezugsbedingungen und Verfahren, die Ihre Vorschrift, Genehmigung oder Norm verlangt.',
+    updated: 'Zuletzt geprüft',
+    sources: 'Quellen',
+    checked: 'Zahlen und Aussagen auf dieser Seite wurden an diesen Seiten geprüft am',
+    homeTitle: 'calcehs – Rechner für Gase, Emissionen, Lärm und Exposition',
+    homeH1: 'Rechner für Umwelt- und Arbeitsschutz',
+    homeLead: 'Kostenlose Rechner im Browser für Gaskonzentrationen, Emissionsumrechnungen, Lüftung, Lärm und Expositionsmittelwerte. Jede Seite zeigt die verwendete Formel, ihre Annahmen und ein Rechenbeispiel.',
+    homeDesc: 'Kostenlose Rechner für Arbeits- und Umweltschutz: ppm in mg/m³, Sauerstoffbezug, Normvolumen, Verdünnung, Dezibel addieren, Luftvolumenstrom, Druckeinheiten, Schichtmittelwert.',
+    pageNotFound: 'Seite nicht gefunden',
+    backHome: 'Zurück zu allen Rechnern',
+  },
+};
+
+// Page texts for About / Privacy / Impressum (HTML allowed).
+export const LEGAL = {
+  about: {
+    slug: L('about', 'ueber-uns'),
+    title: L('About calcehs', 'Über calcehs'),
+    html: L(
+      `<p>calcehs is a small, independent collection of calculators for environmental, health and safety (EHS) work. Each calculator is a single page with the formula it applies, the assumptions behind it and a worked example, so that you can check the result by hand.</p>
+<p>The calculators run in your browser. The numbers you type are not sent anywhere.</p>
+<h2>How the content is made</h2>
+<p>Page text is drafted with the help of AI tools and then reviewed. The calculation code is tested against known reference values before a page goes live. If you find a mistake, please tell us so that it can be corrected.</p>
+<h2>Limits</h2>
+<p>These pages are calculation aids. They are not legal advice and not a compliance determination. Regulations and permits define their own reference conditions and methods; the document that sets your limit always takes precedence.</p>`,
+      `<p>calcehs ist eine kleine, unabhängige Sammlung von Rechnern für Umwelt- und Arbeitsschutz. Jeder Rechner hat eine eigene Seite mit der verwendeten Formel, ihren Annahmen und einem Rechenbeispiel, damit Sie das Ergebnis von Hand nachprüfen können.</p>
+<p>Die Rechner laufen in Ihrem Browser. Die eingegebenen Zahlen werden nirgendwohin gesendet.</p>
+<h2>Wie die Inhalte entstehen</h2>
+<p>Die Seitentexte werden mit Hilfe von KI-Werkzeugen entworfen und anschließend geprüft. Der Rechencode wird vor der Veröffentlichung gegen bekannte Referenzwerte getestet. Wenn Sie einen Fehler finden, teilen Sie ihn uns bitte mit, damit er korrigiert werden kann.</p>
+<h2>Grenzen</h2>
+<p>Diese Seiten sind Rechenhilfen. Sie sind keine Rechtsberatung und keine Konformitätsbewertung. Vorschriften und Genehmigungen legen eigene Bezugsbedingungen und Verfahren fest; maßgeblich ist stets das Dokument, das Ihren Grenzwert festlegt.</p>`
+    ),
+  },
+  privacy: {
+    slug: L('privacy', 'datenschutz'),
+    title: L('Privacy', 'Datenschutz'),
+    html: L(
+      `<p>This site consists of static pages with calculators that run entirely in your browser. The values you enter are processed on your device and are not sent to our server.</p>
+<h2>Hosting and server logs</h2>
+<p>The site is delivered through Cloudflare. As with any web server, technical data such as your IP address, the requested page, the time and your browser type may be processed by the hosting provider to deliver the pages and to protect them against abuse.</p>
+<h2>Cookies, analytics and advertising</h2>
+<p>The calculators do not set cookies and do not store anything about you. This page will be updated before any analytics or advertising is added to the site.</p>
+<p>This text is a plain-language description of how the site works. It is not legal advice.</p>`,
+      `<p>Diese Website besteht aus statischen Seiten mit Rechnern, die vollständig in Ihrem Browser laufen. Die eingegebenen Werte werden auf Ihrem Gerät verarbeitet und nicht an unseren Server übertragen.</p>
+<h2>Hosting und Server-Logs</h2>
+<p>Die Website wird über Cloudflare ausgeliefert. Wie bei jedem Webserver können technische Daten wie Ihre IP-Adresse, die aufgerufene Seite, der Zeitpunkt und der Browsertyp vom Hosting-Anbieter verarbeitet werden, um die Seiten auszuliefern und vor Missbrauch zu schützen.</p>
+<h2>Cookies, Analyse und Werbung</h2>
+<p>Die Rechner setzen keine Cookies und speichern nichts über Sie. Diese Seite wird aktualisiert, bevor Analyse- oder Werbedienste eingebunden werden.</p>
+<p>Dieser Text beschreibt in einfachen Worten, wie die Website funktioniert. Er ist keine Rechtsberatung.</p>`
+    ),
+  },
+};
+
+const GASES = [
+  ['Benzene', 'Benzol', 78.11], ['Toluene', 'Toluol', 92.14], ['Xylene, mixed', 'Xylol (Isomerengemisch)', 106.17],
+  ['Styrene', 'Styrol', 104.15], ['Formaldehyde', 'Formaldehyd', 30.03], ['Methanol', 'Methanol', 32.04],
+  ['Acetone', 'Aceton', 58.08], ['Dichloromethane', 'Dichlormethan', 84.93], ['Ammonia', 'Ammoniak', 17.03],
+  ['Carbon monoxide', 'Kohlenmonoxid', 28.01], ['Carbon dioxide', 'Kohlendioxid', 44.01],
+  ['Nitrogen dioxide', 'Stickstoffdioxid', 46.01], ['Sulfur dioxide', 'Schwefeldioxid', 64.06],
+  ['Hydrogen sulfide', 'Schwefelwasserstoff', 34.08], ['Chlorine', 'Chlor', 70.90],
+  ['Hydrogen chloride', 'Chlorwasserstoff', 36.46], ['Ozone', 'Ozon', 48.00],
+];
+
+// ---------------------------------------------------------------------------
+// Calculators. `compute` must be a self-contained function(v, F): it is copied
+// into the page as-is. v = input values (number | null | string), F = number formatter.
+// It returns rows [{k, v, u, minor, t}] or null when inputs are not usable.
+// ---------------------------------------------------------------------------
+export const CALCS = [
+  // 1 ------------------------------------------------------------------------
+  {
+    id: 'gas',
+    slug: L('ppm-to-mg-m3-calculator', 'ppm-in-mg-m3-rechner'),
+    nav: L('ppm ↔ mg/m³', 'ppm ↔ mg/m³'),
+    short: L('Convert gas concentrations between ppm and mg/m³ at any temperature and pressure.',
+             'Gaskonzentrationen zwischen ppm und mg/m³ bei beliebiger Temperatur und beliebigem Druck umrechnen.'),
+    title: L('ppm to mg/m³ Calculator – Gas Concentration Converter', 'ppm in mg/m³ umrechnen – Rechner für Gaskonzentrationen'),
+    h1: L('ppm to mg/m³ calculator', 'ppm in mg/m³ umrechnen'),
+    desc: L('Convert gas concentrations between ppm and mg/m³ at any temperature and pressure. 17 common substances preset, with formula and worked example.',
+            'Gaskonzentrationen zwischen ppm und mg/m³ umrechnen, bei beliebiger Temperatur und beliebigem Druck. 17 Stoffe voreingestellt, mit Formel und Rechenbeispiel.'),
+    lead: L('Gas analysers usually read in ppm, while exposure limits and emission limits are often written in mg/m³. The conversion depends on the molar mass of the substance and on the temperature and pressure of the gas.',
+            'Messgeräte zeigen Gase meist in ppm an, Grenzwerte stehen dagegen oft in mg/m³. Die Umrechnung hängt von der molaren Masse des Stoffes sowie von Temperatur und Druck des Gases ab.'),
+    fields: [
+      { id: 'sub', type: 'select', span: true, sets: 'mw', def: 78.11, label: L('Substance', 'Stoff'),
+        options: [...GASES.map(g => ({ v: g[2], t: L(`${g[0]} · ${g[2].toFixed(2)}`, `${g[1]} · ${g[2].toFixed(2)}`) })),
+                  { v: '', t: L('Other – enter molar mass', 'Anderer Stoff – molare Masse eingeben') }] },
+      { id: 'mw', type: 'number', def: 78.11, resetSel: 'sub', label: L('Molar mass, g/mol', 'Molare Masse, g/mol') },
+      { id: 'dir', type: 'select', def: 'toMass', label: L('Direction', 'Richtung'),
+        options: [{ v: 'toMass', t: L('ppm → mg/m³', 'ppm → mg/m³') }, { v: 'toPpm', t: L('mg/m³ → ppm', 'mg/m³ → ppm') }] },
+      { id: 'val', type: 'number', def: 1, label: L('Value to convert', 'Umzurechnender Wert') },
+      { id: 'pre', type: 'select', sets: 't', def: 25, label: L('Reference temperature', 'Bezugstemperatur'),
+        options: [{ v: 25, t: L('25 °C', '25 °C') }, { v: 20, t: L('20 °C', '20 °C') }, { v: 0, t: L('0 °C', '0 °C') },
+                  { v: '', t: L('Custom', 'Eigener Wert') }] },
+      { id: 't', type: 'number', def: 25, resetSel: 'pre', label: L('Temperature, °C', 'Temperatur, °C') },
+      { id: 'p', type: 'number', def: 101.325, label: L('Absolute pressure, kPa', 'Absoluter Druck, kPa') },
+    ],
+    rows: { result: L('Result', 'Ergebnis'), vm: L('Molar volume', 'Molares Volumen') },
+    compute: function (v, F) {
+      var mw = v.mw, val = v.val, t = v.t, p = v.p;
+      if (mw === null || val === null || t === null || p === null || mw <= 0 || p <= 0 || t <= -273.15) return null;
+      var vm = 22.414 * ((t + 273.15) / 273.15) * (101.325 / p);
+      var toMass = v.dir !== 'toPpm';
+      return [
+        { k: 'result', v: F(toMass ? val * mw / vm : val * vm / mw, 3), u: toMass ? 'mg/m³' : 'ppm' },
+        { k: 'vm', v: F(vm, 3), u: 'L/mol', minor: true },
+      ];
+    },
+    formula: `mg/m³ = ppm × M / V<sub>m</sub><br>V<sub>m</sub> = 22.414 L/mol × (T / 273.15 K) × (101.325 kPa / P)`,
+    how: L([
+      `One mole of an ideal gas occupies 22.414 L at 0 °C and 101.325 kPa. The molar volume grows with temperature and shrinks with pressure, which is why the same reading in ppm corresponds to different mg/m³ values in a cold stack and in a warm laboratory. M is the molar mass in g/mol, T the gas temperature in kelvin and P the absolute pressure.`,
+      `Many tables use 24.45 L/mol, a rounded value for 25 °C and one atmosphere (the ideal-gas value is 24.465 L/mol, so the difference is 0.06 %). Reference conditions differ between sources. The NIOSH Pocket Guide converts at 25 °C and 1 atmosphere. Germany's TRGS 900 relates the molar volume to 20 °C and 101.3 kPa (24.1 L/mol) for gases and vapours, and gives mg/m³ values for particulates at workplace conditions instead. Use the conditions stated in the document that sets your limit. Here ppm means parts per million by volume.`,
+    ], [
+      `Ein Mol eines idealen Gases nimmt bei 0 °C und 101,325 kPa 22,414 l ein. Das molare Volumen steigt mit der Temperatur und sinkt mit dem Druck. Deshalb entspricht dieselbe Anzeige in ppm in einem kalten Abgaskanal einem anderen mg/m³-Wert als in einem warmen Labor. M ist die molare Masse in g/mol, T die Gastemperatur in Kelvin und P der absolute Druck.`,
+      `Viele Tabellen verwenden 24,45 l/mol; das ist ein gerundeter Wert für 25 °C und eine Atmosphäre (der Wert für ein ideales Gas beträgt 24,465 l/mol, der Unterschied also 0,06 %). Die Bezugsbedingungen unterscheiden sich je nach Quelle. Der NIOSH Pocket Guide rechnet bei 25 °C und 1 Atmosphäre um. Die TRGS 900 bezieht das Molvolumen für Gase und Dämpfe auf 20 °C und 101,3 kPa (24,1 l/mol); bei Schwebstoffen gelten die mg/m³-Werte für die Bedingungen am Arbeitsplatz. Maßgeblich sind die Bedingungen des Dokuments, das Ihren Grenzwert festlegt. ppm bedeutet hier Volumenanteile in Millionstel.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `Benzene (M = 78.11 g/mol) at 25 °C and 101.325 kPa has a molar volume of {vm}. One ppm therefore equals 78.11 / 24.465 = {result}.`,
+      `Benzol (M = 78,11 g/mol) hat bei 25 °C und 101,325 kPa ein molares Volumen von {vm}. Ein ppm entspricht daher 78,11 / 24,465 = {result}.`) },
+    mistakes: L([
+      `Using 24.45 L/mol at any temperature. It is a rounded value for 25 °C and one atmosphere only.`,
+      `Entering gauge pressure. The formula needs absolute pressure, so add the barometric pressure to a gauge reading.`,
+      `Applying the conversion to dust or aerosols. It is valid for gases and vapours only.`,
+      `Comparing a value converted at 25 °C with a limit that is defined at 20 °C.`,
+    ], [
+      `Das molare Volumen 24,45 l/mol bei jeder Temperatur verwenden. Es ist ein gerundeter Wert nur für 25 °C und eine Atmosphäre.`,
+      `Überdruck eingeben. Die Formel braucht den absoluten Druck; zu einem Manometerwert muss der Luftdruck addiert werden.`,
+      `Die Umrechnung auf Stäube oder Aerosole anwenden. Sie gilt nur für Gase und Dämpfe.`,
+      `Einen bei 25 °C umgerechneten Wert mit einem Grenzwert vergleichen, der für 20 °C definiert ist.`,
+    ]),
+    faq: L([
+      { q: 'How do I convert ppm to mg/m³?', a: 'Multiply the ppm value by the molar mass in g/mol and divide by the molar volume in L/mol at the gas temperature and pressure. At 25 °C and 101.325 kPa the molar volume is 24.465 L/mol.' },
+      { q: 'Why does another converter give a different number?', a: 'Most differences come from the reference temperature (0, 20 or 25 °C) or from a rounded molar volume. Set the same temperature and the results agree.' },
+      { q: 'Can I convert mg/m³ to ppm?', a: 'Yes. Switch the direction to mg/m³ → ppm. The calculator then uses ppm = mg/m³ × V_m / M.' },
+    ], [
+      { q: 'Wie rechne ich ppm in mg/m³ um?', a: 'Den ppm-Wert mit der molaren Masse in g/mol multiplizieren und durch das molare Volumen in l/mol bei Gastemperatur und Gasdruck teilen. Bei 25 °C und 101,325 kPa beträgt das molare Volumen 24,465 l/mol.' },
+      { q: 'Warum liefert ein anderer Rechner einen anderen Wert?', a: 'Meist unterscheiden sich die Bezugstemperatur (0, 20 oder 25 °C) oder ein gerundetes molares Volumen. Mit gleicher Temperatur stimmen die Ergebnisse überein.' },
+      { q: 'Kann ich auch mg/m³ in ppm umrechnen?', a: 'Ja. Stellen Sie die Richtung auf mg/m³ → ppm. Der Rechner verwendet dann ppm = mg/m³ × V_m / M.' },
+    ]),
+    sources: [
+      { t: 'NIOSH Pocket Guide to Chemical Hazards, introduction (conversion at 25 °C and 1 atmosphere)', u: 'https://www.cdc.gov/niosh/npg/pgintrod.html' },
+      { t: 'TRGS 900, section 1 (molar volume at 20 °C and 101.3 kPa; BGN copy of the text)', u: 'https://vorschriften.bgn-branchenwissen.de/daten/tr/trgs900/1.htm' },
+      { t: 'Molar volume of an ideal gas at 0 °C and 25 °C (Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/Molar_volume' },
+    ],
+    related: ['norm', 'o2', 'twa'],
+  },
+
+  // 2 ------------------------------------------------------------------------
+  {
+    id: 'o2',
+    slug: L('oxygen-correction-calculator', 'sauerstoffbezug-umrechnen'),
+    nav: L('Oxygen correction', 'Sauerstoffbezug'),
+    short: L('Correct a measured emission concentration to the reference oxygen content.',
+             'Eine gemessene Emissionskonzentration auf den Bezugs-Sauerstoffgehalt umrechnen.'),
+    title: L('Oxygen Correction Calculator – Reference O₂ for Emission Concentrations', 'Sauerstoffbezug umrechnen – Emissionskonzentration auf Bezugs-O₂'),
+    h1: L('Oxygen correction calculator', 'Sauerstoffbezug umrechnen'),
+    desc: L('Correct a measured emission concentration to a reference oxygen content. Choose 20.9 or 21 as the oxygen content of air; formula, worked example and common mistakes.',
+            'Gemessene Emissionskonzentration auf den Bezugs-Sauerstoffgehalt umrechnen. Sauerstoffgehalt der Luft wählbar (20,9 oder 21 %); mit Formel, Beispiel und typischen Fehlern.'),
+    lead: L('Emission limits for combustion plants are stated at a reference oxygen content. A concentration measured at a different oxygen level has to be corrected before it can be compared with the limit.',
+            'Emissionsgrenzwerte für Feuerungsanlagen gelten bei einem Bezugs-Sauerstoffgehalt. Eine bei anderem Sauerstoffgehalt gemessene Konzentration muss umgerechnet werden, bevor man sie mit dem Grenzwert vergleicht.'),
+    fields: [
+      { id: 'c', type: 'number', def: 50, label: L('Measured concentration', 'Gemessene Konzentration') },
+      { id: 'meas', type: 'number', def: 8, label: L('Measured O₂, vol-%', 'Gemessener O₂-Gehalt, Vol.-%') },
+      { id: 'ref', type: 'number', def: 6, label: L('Reference O₂, vol-%', 'Bezugs-O₂-Gehalt, Vol.-%') },
+      { id: 'air', type: 'select', span: true, def: 20.9, label: L('Oxygen content of air used in the formula', 'Sauerstoffgehalt der Luft in der Formel'),
+        options: [{ v: 20.9, t: L('20.9 % (US EPA methods)', '20,9 % (US-EPA-Verfahren)') }, { v: 21, t: L('21 % (rounded; check your regulation)', '21 % (gerundet; Vorschrift prüfen)') }] },
+      { id: 'unit', type: 'text', def: 'mg/Nm³', label: L('Unit label', 'Einheit (Beschriftung)') },
+    ],
+    rows: { corrected: L('Corrected concentration', 'Umgerechnete Konzentration'), factor: L('Correction factor', 'Umrechnungsfaktor') },
+    compute: function (v, F) {
+      var c = v.c, m = v.meas, r = v.ref, a = Number(v.air) || 20.9;
+      if (c === null || m === null || r === null || m >= a || r >= a || m < 0 || r < 0) return null;
+      var f = (a - r) / (a - m);
+      return [
+        { k: 'corrected', v: F(c * f, 3), u: v.unit || '' },
+        { k: 'factor', v: F(f, 4), u: '', minor: true },
+      ];
+    },
+    formula: `C<sub>ref</sub> = C<sub>meas</sub> × (O<sub>2,air</sub> − O<sub>2,ref</sub>) / (O<sub>2,air</sub> − O<sub>2,meas</sub>)<br>O<sub>2,air</sub> = 20.9 % (or 21 %, see below)`,
+    how: L([
+      `The formula scales the measured value by the amount of dilution air in the flue gas. Air contains about 20.9 % oxygen, and US EPA methods use 20.9 in this equation. The calculator lets you choose 20.9 or 21, because the constant is part of the wording of each regulation. The German ordinances for large combustion plants and for waste incineration (13. and 17. BImSchV, Anlage 5), for example, define the conversion with the symbols E_B, E_M, O_B and O_M, so take the constant from the text of the rule that applies to you. The more oxygen the measurement shows, the more the flue gas has been diluted, and the larger the correction becomes.`,
+      `Limits are usually written for dry gas at normal conditions. If your measurement was made wet or at actual conditions, convert it to a dry normal basis first (see the normal volume calculator), then apply the oxygen correction. Concentration and oxygen must refer to the same basis.`,
+    ], [
+      `Die Formel skaliert den Messwert um den Anteil an Verdünnungsluft im Abgas. Luft enthält rund 20,9 % Sauerstoff, und die US-EPA-Verfahren verwenden 20,9 in dieser Gleichung. Der Rechner lässt Ihnen die Wahl zwischen 20,9 und 21, weil die Konstante zum Wortlaut der jeweiligen Vorschrift gehört. Die deutschen Verordnungen für Großfeuerungsanlagen und für die Abfallverbrennung (13. und 17. BImSchV, Anlage 5) legen die Umrechnung zum Beispiel mit den Formelzeichen E_B, E_M, O_B und O_M fest; entnehmen Sie die Konstante dem Text der für Sie geltenden Vorschrift. Je mehr Sauerstoff gemessen wird, desto stärker ist das Abgas verdünnt und desto größer wird die Umrechnung.`,
+      `Grenzwerte beziehen sich meist auf trockenes Abgas im Normzustand. Wurde feucht oder im Betriebszustand gemessen, rechnen Sie zuerst auf trockenen Normzustand um (siehe Rechner für Normvolumen) und wenden danach den Sauerstoffbezug an. Konzentration und Sauerstoffgehalt müssen sich auf dieselbe Basis beziehen.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A concentration of 50 mg/Nm³ measured at 8 % O₂, corrected to 6 % O₂: 50 × (20.9 − 6) / (20.9 − 8) = {corrected}. The correction factor is {factor}.`,
+      `Eine bei 8 % O₂ gemessene Konzentration von 50 mg/Nm³, umgerechnet auf 6 % O₂: 50 × (20,9 − 6) / (20,9 − 8) = {corrected}. Der Umrechnungsfaktor beträgt {factor}.`) },
+    mistakes: L([
+      `Using wet oxygen with a dry concentration (or the other way round).`,
+      `Taking the reference oxygen from the wrong document. It depends on the plant type and fuel and is stated in your permit or regulation (Annex V of the EU Industrial Emissions Directive names 6 %, 3 % and 15 % for different combustion plant types, for example).`,
+      `Trusting a corrected value when the measured oxygen is close to 21 %. That usually points to leaking duct work or dilution air, not to clean combustion.`,
+      `Entering oxygen as a fraction (0.06) instead of vol-% (6).`,
+    ], [
+      `Feuchten Sauerstoffgehalt mit einer trockenen Konzentration kombinieren (oder umgekehrt).`,
+      `Den Bezugs-Sauerstoffgehalt aus dem falschen Dokument entnehmen. Er hängt von Anlagentyp und Brennstoff ab und steht in Ihrer Genehmigung oder Vorschrift (Anhang V der EU-Richtlinie über Industrieemissionen nennt zum Beispiel 6 %, 3 % und 15 % für verschiedene Feuerungsanlagen).`,
+      `Einem umgerechneten Wert vertrauen, obwohl der gemessene Sauerstoffgehalt nahe 21 % liegt. Das deutet meist auf Undichtigkeiten oder Falschluft hin.`,
+      `Sauerstoff als Anteil (0,06) statt in Vol.-% (6) eingeben.`,
+    ]),
+    faq: L([
+      { q: 'Which reference oxygen content should I use?', a: 'The one written into the limit you are comparing against. It differs by plant type and fuel, so take it from the permit, regulation or standard that sets the limit.' },
+      { q: 'Why can the measured oxygen not reach the oxygen content of air?', a: 'At that value the formula divides by zero. Physically there is no combustion gas left, only air, so no meaningful correction exists.' },
+      { q: 'Does the correction change the concentration up or down?', a: 'If the measured oxygen is higher than the reference, the corrected value is higher than the measured one. If it is lower, the corrected value is lower.' },
+    ], [
+      { q: 'Welchen Bezugs-Sauerstoffgehalt muss ich verwenden?', a: 'Den, der beim Grenzwert angegeben ist, mit dem Sie vergleichen. Er richtet sich nach Anlagentyp und Brennstoff und steht in der Genehmigung, Vorschrift oder Norm.' },
+      { q: 'Warum darf der gemessene Sauerstoffgehalt den Wert der Luft nicht erreichen?', a: 'Bei diesem Wert wird in der Formel durch null geteilt. Physikalisch bleibt nur Luft und kein Verbrennungsgas übrig, eine sinnvolle Umrechnung gibt es nicht.' },
+      { q: 'Wird die Konzentration durch die Umrechnung größer oder kleiner?', a: 'Liegt der gemessene Sauerstoffgehalt über dem Bezugswert, ist der umgerechnete Wert höher als der gemessene. Liegt er darunter, ist er niedriger.' },
+    ]),
+    sources: [
+      { t: 'US EPA Method 3B (uses 20.9 as the oxygen content of ambient air)', u: 'https://19january2021snapshot.epa.gov/sites/static/files/2016-06/documents/m-03b.pdf' },
+      { t: 'Texas Register rule text with the correction Ci = 20.9 Cx / (20.9 − Co)', u: 'https://texreg.sos.state.tx.us/fids/30_0112_0001-2.html' },
+      { t: '13. BImSchV, Anlage 5, Umrechnungsformel (formula defined with E_B, E_M, O_B, O_M)', u: 'https://www.gesetze-im-internet.de/bimschv_13_2021/anlage_5.html' },
+      { t: 'Directive 2010/75/EU, Annex V, Part 1 (reference oxygen contents 6 %, 3 %, 15 %; UK-retained text)', u: 'https://legislation.gov.uk/eudr/2010/75/annex/V/part/1/division/1' },
+    ],
+    related: ['norm', 'gas', 'duct'],
+  },
+
+  // 3 ------------------------------------------------------------------------
+  {
+    id: 'norm',
+    slug: L('actual-to-normal-volume-calculator', 'betriebsvolumen-in-normvolumen-rechner'),
+    nav: L('Normal volume (Nm³)', 'Normvolumen (Nm³)'),
+    short: L('Convert a gas volume or flow from actual to normal conditions, wet and dry.',
+             'Gasvolumen oder Volumenstrom vom Betriebszustand in den Normzustand umrechnen, feucht und trocken.'),
+    title: L('Actual to Normal Volume Calculator (Nm³) – Gas Flow at Standard Conditions', 'Betriebsvolumen in Normvolumen (Nm³) umrechnen – Rechner'),
+    h1: L('Actual to normal volume calculator (Nm³)', 'Betriebsvolumen in Normvolumen umrechnen (Nm³)'),
+    desc: L('Convert actual gas volume or flow to normal cubic metres (Nm³), wet and dry, from temperature, pressure and moisture. Reference 0, 20 or 25 °C.',
+            'Betriebsvolumen oder Volumenstrom aus Temperatur, Druck und Feuchte in Normkubikmeter (Nm³) umrechnen, feucht und trocken. Bezug 0, 20 oder 25 °C.'),
+    lead: L('Gas flows measured in a duct depend on temperature, pressure and moisture. To compare flows, or to apply emission limits, the volume is converted to normal conditions, usually on a dry basis.',
+            'Im Kanal gemessene Gasvolumenströme hängen von Temperatur, Druck und Feuchte ab. Um sie zu vergleichen oder Emissionsgrenzwerte anzuwenden, wird das Volumen auf Normbedingungen umgerechnet, meist auf trockenes Gas.'),
+    fields: [
+      { id: 'v', type: 'number', def: 1000, label: L('Actual volume or flow (m³ or m³/h)', 'Betriebsvolumen oder Volumenstrom (m³ oder m³/h)') },
+      { id: 't', type: 'number', def: 150, label: L('Gas temperature, °C', 'Gastemperatur, °C') },
+      { id: 'p', type: 'number', def: 99.5, label: L('Absolute pressure, kPa', 'Absoluter Druck, kPa') },
+      { id: 'h2o', type: 'number', def: 12, label: L('Moisture, vol-%', 'Feuchte, Vol.-%') },
+      { id: 'ref', type: 'select', span: true, def: 273.15, label: L('Reference temperature', 'Bezugstemperatur'),
+        options: [{ v: 273.15, t: L('0 °C (Nm³, common in EU stack practice)', '0 °C (Nm³, üblich bei Emissionsmessungen)') },
+                  { v: 293.15, t: L('20 °C', '20 °C') }, { v: 298.15, t: L('25 °C', '25 °C') }] },
+    ],
+    rows: { wet: L('Normal volume, wet', 'Normvolumen, feucht'), dry: L('Normal volume, dry', 'Normvolumen, trocken') },
+    compute: function (v, F) {
+      var V = v.v, t = v.t, p = v.p, h = v.h2o, tref = Number(v.ref);
+      if (V === null || t === null || p === null || p <= 0 || t <= -273.15 || !(tref > 0)) return null;
+      var wet = V * (tref / (t + 273.15)) * (p / 101.325);
+      var rows = [{ k: 'wet', v: F(wet, 1), u: '' }];
+      if (h !== null && h >= 0 && h < 100) rows.push({ k: 'dry', v: F(wet * (100 - h) / 100, 1), u: '', minor: true });
+      return rows;
+    },
+    formula: `V<sub>N</sub> = V × (T<sub>ref</sub> / T) × (P / 101.325 kPa)<br>V<sub>N,dry</sub> = V<sub>N</sub> × (100 − H<sub>2</sub>O) / 100`,
+    how: L([
+      `T is the actual gas temperature in kelvin (°C + 273.15) and P the absolute pressure in kPa. A gauge reading must first be corrected with the barometric pressure. T<sub>ref</sub> is the reference temperature of the chosen normal condition; the reference pressure is 101.325 kPa.`,
+      `“Normal” is not one single definition. The EU Industrial Emissions Directive (Annex V) states emission limit values at 273.15 K and 101.3 kPa after correction for the water vapour content of the waste gases. US federal rules define standard conditions as 293 K (68 °F) and 101.3 kPa (40 CFR 60.2). The calculator uses 101.325 kPa as reference pressure, which differs from 101.3 kPa by 0.025 %, and offers 0, 20 and 25 °C as reference temperature. Use the one your regulation or permit names, and state it next to the result.`,
+    ], [
+      `T ist die tatsächliche Gastemperatur in Kelvin (°C + 273,15) und P der absolute Druck in kPa. Ein Manometerwert muss zuvor mit dem Luftdruck korrigiert werden. T<sub>ref</sub> ist die Bezugstemperatur des gewählten Normzustands; der Bezugsdruck beträgt 101,325 kPa.`,
+      `„Normzustand“ ist keine einheitliche Definition. Die EU-Richtlinie über Industrieemissionen (Anhang V) bezieht die Emissionsgrenzwerte auf 273,15 K und 101,3 kPa nach Korrektur um den Wasserdampfgehalt des Abgases. Die US-Bundesvorschriften definieren den Standardzustand mit 293 K (68 °F) und 101,3 kPa (40 CFR 60.2). Der Rechner verwendet 101,325 kPa als Bezugsdruck, das weicht um 0,025 % von 101,3 kPa ab, und bietet 0, 20 und 25 °C als Bezugstemperatur an. Wählen Sie die Bedingung, die Ihre Vorschrift oder Genehmigung nennt, und geben Sie sie beim Ergebnis an.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A flow of 1,000 m³/h at 150 °C, 99.5 kPa and 12 % moisture, referred to 0 °C, is {wet} Nm³/h wet and {dry} Nm³/h dry.`,
+      `Ein Volumenstrom von 1.000 m³/h bei 150 °C, 99,5 kPa und 12 % Feuchte entspricht, bezogen auf 0 °C, {wet} Nm³/h feucht und {dry} Nm³/h trocken.`) },
+    mistakes: L([
+      `Entering gauge pressure instead of absolute pressure.`,
+      `Forgetting the dry basis when the limit is defined for dry gas.`,
+      `Mixing reference temperatures, for example comparing Nm³ at 0 °C with a volume at 20 °C.`,
+      `Putting the temperature in kelvin into the Celsius field.`,
+    ], [
+      `Überdruck statt absoluten Druck eingeben.`,
+      `Die trockene Basis vergessen, obwohl der Grenzwert für trockenes Gas gilt.`,
+      `Bezugstemperaturen vermischen, zum Beispiel Nm³ bei 0 °C mit einem Volumen bei 20 °C vergleichen.`,
+      `Die Temperatur in Kelvin in das Celsius-Feld eintragen.`,
+    ]),
+    faq: L([
+      { q: 'What does Nm³ mean?', a: 'A normal cubic metre is the volume the gas would occupy at normal conditions, usually 0 °C and 101.325 kPa. The “N” only has a meaning when the reference conditions are stated, so always state them.' },
+      { q: 'Is Nm³ the same as Sm³ or scm?', a: 'Not necessarily. Standard volumes are often defined with another reference temperature, such as 15 °C or 20 °C. Check the definition before comparing numbers.' },
+      { q: 'How do I get the dry volume?', a: 'Multiply the wet normal volume by (100 − moisture in vol-%) / 100. The calculator shows both values.' },
+    ], [
+      { q: 'Was bedeutet Nm³?', a: 'Ein Normkubikmeter ist das Volumen, das das Gas im Normzustand einnehmen würde, meist bei 0 °C und 101,325 kPa. Das „N“ hat nur Bedeutung, wenn die Bezugsbedingungen angegeben sind; nennen Sie sie deshalb immer.' },
+      { q: 'Ist Nm³ dasselbe wie Sm³ oder scm?', a: 'Nicht unbedingt. Standardvolumen sind oft mit anderer Bezugstemperatur definiert, etwa 15 °C oder 20 °C. Prüfen Sie die Definition, bevor Sie Zahlen vergleichen.' },
+      { q: 'Wie erhalte ich das Trockenvolumen?', a: 'Das feuchte Normvolumen mit (100 − Feuchte in Vol.-%) / 100 multiplizieren. Der Rechner zeigt beide Werte an.' },
+    ]),
+    sources: [
+      { t: 'Directive 2010/75/EU, Annex V, Part 1 (273.15 K, 101.3 kPa, water vapour correction; UK-retained text)', u: 'https://legislation.gov.uk/eudr/2010/75/annex/V/part/1/division/1' },
+      { t: '40 CFR 60.2, definition of standard conditions (293 K, 101.3 kPa)', u: 'https://www.law.cornell.edu/cfr/text/40/60.2' },
+    ],
+    related: ['o2', 'gas', 'duct'],
+  },
+
+  // 4 ------------------------------------------------------------------------
+  {
+    id: 'dil',
+    slug: L('dilution-calculator-c1v1-c2v2', 'verduennungsrechner-c1v1-c2v2'),
+    nav: L('Dilution (C1V1 = C2V2)', 'Verdünnung (C1V1 = C2V2)'),
+    short: L('Stock volume and diluent needed for a target concentration.',
+             'Benötigtes Stammlösungsvolumen und Verdünnungsmittel für eine Zielkonzentration.'),
+    title: L('Dilution Calculator (C1V1 = C2V2)', 'Verdünnungsrechner (C1V1 = C2V2)'),
+    h1: L('Dilution calculator (C1V1 = C2V2)', 'Verdünnungsrechner (C1V1 = C2V2)'),
+    desc: L('Calculate how much stock solution and diluent you need for a target concentration and volume, with C1V1 = C2V2. Includes the dilution factor.',
+            'Berechnen Sie mit C1V1 = C2V2, wie viel Stammlösung und Verdünnungsmittel für eine Zielkonzentration und ein Zielvolumen nötig sind. Mit Verdünnungsfaktor.'),
+    lead: L('Work out how much stock solution you need to prepare a given volume of a weaker solution, and how much diluent to add.',
+            'Berechnen Sie, wie viel Stammlösung Sie für ein bestimmtes Volumen einer schwächeren Lösung brauchen und wie viel Verdünnungsmittel dazukommt.'),
+    fields: [
+      { id: 'c1', type: 'number', def: 1000, label: L('Stock concentration C₁', 'Konzentration der Stammlösung C₁') },
+      { id: 'c2', type: 'number', def: 25, label: L('Target concentration C₂', 'Zielkonzentration C₂') },
+      { id: 'v2', type: 'number', span: true, def: 100, label: L('Final volume V₂, mL', 'Endvolumen V₂, mL') },
+    ],
+    rows: { v1: L('Stock solution to take', 'Stammlösung entnehmen'), dil: L('Diluent to add', 'Verdünnungsmittel zugeben'), f: L('Dilution factor', 'Verdünnungsfaktor') },
+    compute: function (v, F) {
+      var c1 = v.c1, c2 = v.c2, v2 = v.v2;
+      if (c1 === null || c2 === null || v2 === null || c1 <= 0 || c2 <= 0 || v2 <= 0 || c2 > c1) return null;
+      var v1 = c2 * v2 / c1;
+      return [
+        { k: 'v1', v: F(v1, 3), u: 'mL' },
+        { k: 'dil', v: F(v2 - v1, 3), u: 'mL', minor: true },
+        { k: 'f', v: F(c1 / c2, 1), u: '×', minor: true },
+      ];
+    },
+    formula: `C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub><br>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub> / C<sub>1</sub><br>V<sub>dil</sub> = V<sub>2</sub> − V<sub>1</sub>`,
+    how: L([
+      `The amount of solute is the same before and after dilution, so concentration times volume is conserved. Both concentrations must be in the same unit (mg/L, mol/L, % and so on) and both volumes in the same unit. The target concentration cannot be higher than the stock concentration.`,
+      `The diluent figure assumes that volumes add up. Strong acids, alcohol–water mixtures and some other solutions contract on mixing. In practice, pipette the stock into a volumetric flask and fill up to the mark instead of measuring out the diluent separately.`,
+    ], [
+      `Die Stoffmenge des gelösten Stoffes ist vor und nach der Verdünnung gleich, deshalb bleibt das Produkt aus Konzentration und Volumen erhalten. Beide Konzentrationen müssen dieselbe Einheit haben (mg/l, mol/l, % usw.), ebenso beide Volumina. Die Zielkonzentration kann nicht höher sein als die der Stammlösung.`,
+      `Der Wert für das Verdünnungsmittel setzt voraus, dass sich Volumina addieren. Starke Säuren, Alkohol-Wasser-Mischungen und einige andere Lösungen ziehen sich beim Mischen zusammen. Pipettieren Sie in der Praxis die Stammlösung in einen Messkolben und füllen Sie bis zur Marke auf, statt das Verdünnungsmittel getrennt abzumessen.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `To make 100 mL of a 25 mg/L standard from a 1000 mg/L stock: V₁ = 25 × 100 / 1000 = {v1}. Add {dil} of diluent. The dilution factor is {f}.`,
+      `Für 100 mL eines 25-mg/L-Standards aus einer Stammlösung mit 1000 mg/L: V₁ = 25 × 100 / 1000 = {v1}. Dazu kommen {dil} Verdünnungsmittel. Der Verdünnungsfaktor beträgt {f}.`) },
+    mistakes: L([
+      `Mixing units, for example mg/L for the stock and ppm or % for the target.`,
+      `Adding stock volume and diluent volume when the mixture contracts. Make up to the mark in a volumetric flask.`,
+      `Using one step for a very large dilution factor. Serial dilutions are more accurate; their factors multiply.`,
+      `Entering a target concentration above the stock concentration.`,
+    ], [
+      `Einheiten vermischen, zum Beispiel mg/l bei der Stammlösung und ppm oder % beim Ziel.`,
+      `Stammlösungs- und Verdünnungsvolumen addieren, obwohl sich die Mischung zusammenzieht. Im Messkolben bis zur Marke auffüllen.`,
+      `Einen sehr großen Verdünnungsfaktor in einem Schritt ansetzen. Verdünnungsreihen sind genauer; ihre Faktoren werden multipliziert.`,
+      `Eine Zielkonzentration eingeben, die über der Konzentration der Stammlösung liegt.`,
+    ]),
+    faq: L([
+      { q: 'How do I calculate a dilution factor?', a: 'Divide the stock concentration by the target concentration. A 1000 mg/L stock diluted to 25 mg/L has a dilution factor of 40.' },
+      { q: 'How do serial dilutions work?', a: 'Each step has its own dilution factor. The total factor is the product of all steps, so two 1:10 steps give 1:100.' },
+      { q: 'Can I use any concentration unit?', a: 'Yes, as long as the stock and target concentrations use the same unit. The volume result is in mL; the inputs only need to be consistent.' },
+    ], [
+      { q: 'Wie berechne ich einen Verdünnungsfaktor?', a: 'Die Konzentration der Stammlösung durch die Zielkonzentration teilen. Eine Stammlösung mit 1000 mg/l, verdünnt auf 25 mg/l, hat den Verdünnungsfaktor 40.' },
+      { q: 'Wie funktionieren Verdünnungsreihen?', a: 'Jeder Schritt hat einen eigenen Verdünnungsfaktor. Der Gesamtfaktor ist das Produkt aller Schritte; zwei Schritte 1:10 ergeben 1:100.' },
+      { q: 'Kann ich jede Konzentrationseinheit verwenden?', a: 'Ja, solange Stamm- und Zielkonzentration dieselbe Einheit haben. Das Volumen wird in mL ausgegeben; die Eingaben müssen nur zueinander passen.' },
+    ]),
+    sources: [],
+    related: ['gas', 'pres', 'twa'],
+  },
+
+  // 5 ------------------------------------------------------------------------
+  {
+    id: 'db',
+    slug: L('decibel-addition-calculator', 'dezibel-addieren-rechner'),
+    nav: L('Decibel addition', 'Dezibel addieren'),
+    short: L('Combine sound levels from several sources running at the same time.',
+             'Schallpegel mehrerer gleichzeitig laufender Quellen zu einem Summenpegel zusammenfassen.'),
+    title: L('Decibel Addition Calculator – Combine Sound Levels', 'Dezibel addieren – Rechner für Summenpegel'),
+    h1: L('Decibel addition calculator', 'Dezibel addieren – Summenpegel berechnen'),
+    desc: L('Add sound levels in decibels correctly: combine up to four sources with L = 10·log10(Σ 10^(Li/10)). Includes the 3 dB rule and a worked example.',
+            'Schallpegel in Dezibel richtig addieren: bis zu vier Quellen mit L = 10·lg(Σ 10^(Li/10)). Mit 3-dB-Regel und Rechenbeispiel.'),
+    lead: L('Sound levels in decibels are logarithmic, so two machines at 85 dB do not produce 170 dB. This calculator combines up to four sources that run at the same time.',
+            'Schallpegel in Dezibel sind logarithmisch, zwei Maschinen mit je 85 dB ergeben deshalb nicht 170 dB. Dieser Rechner fasst bis zu vier gleichzeitig laufende Quellen zusammen.'),
+    fields: [
+      { id: 'a', type: 'number', def: 85, label: L('Source 1, dB', 'Quelle 1, dB') },
+      { id: 'b', type: 'number', def: 85, label: L('Source 2, dB', 'Quelle 2, dB') },
+      { id: 'c', type: 'number', def: 78, label: L('Source 3, dB', 'Quelle 3, dB') },
+      { id: 'd', type: 'number', def: '', label: L('Source 4, dB (optional)', 'Quelle 4, dB (optional)') },
+    ],
+    rows: { total: L('Combined level', 'Summenpegel'), max: L('Loudest single source', 'Lauteste Einzelquelle'), inc: L('Increase over loudest', 'Zunahme gegenüber der lautesten') },
+    compute: function (v, F) {
+      var vals = [v.a, v.b, v.c, v.d].filter(function (x) { return x !== null; });
+      if (!vals.length) return null;
+      var sum = 0, mx = -Infinity;
+      for (var i = 0; i < vals.length; i++) { sum += Math.pow(10, vals[i] / 10); if (vals[i] > mx) mx = vals[i]; }
+      var tot = 10 * Math.log10(sum);
+      return [
+        { k: 'total', v: F(tot, 1), u: 'dB' },
+        { k: 'max', v: F(mx, 1), u: 'dB', minor: true },
+        { k: 'inc', v: F(tot - mx, 1), u: 'dB', minor: true },
+      ];
+    },
+    formula: `L<sub>total</sub> = 10 · log<sub>10</sub>( Σ 10<sup>L<sub>i</sub> / 10</sup> )`,
+    how: L([
+      `Each level is converted back to a relative sound energy (10<sup>L/10</sup>), the energies are added, and the sum is converted to decibels again. Two equal levels give +3 dB, ten equal levels +10 dB. A source that is 10 dB below the loudest one adds less than 0.5 dB.`,
+      `The method applies to uncorrelated sources measured or calculated at the same position and with the same frequency weighting. Do not mix dB(A) with dB(C) or with unweighted levels. Removing background noise from a measurement is a subtraction of energies, which is a different calculation.`,
+    ], [
+      `Jeder Pegel wird in eine relative Schallenergie zurückgerechnet (10<sup>L/10</sup>), die Energien werden addiert und die Summe wieder in Dezibel umgerechnet. Zwei gleiche Pegel ergeben +3 dB, zehn gleiche +10 dB. Eine Quelle, die 10 dB unter der lautesten liegt, erhöht den Pegel um weniger als 0,5 dB.`,
+      `Das Verfahren gilt für unkorrelierte Quellen, die am selben Ort und mit derselben Frequenzbewertung gemessen oder berechnet wurden. Mischen Sie nicht dB(A) mit dB(C) oder unbewerteten Pegeln. Das Herausrechnen von Fremdgeräuschen ist eine Subtraktion der Energien und damit eine andere Rechnung.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `Sources of 85 dB, 85 dB and 78 dB combine to {total}. The loudest source alone is {max}, so the other two add {inc}.`,
+      `Quellen mit 85 dB, 85 dB und 78 dB ergeben zusammen {total}. Die lauteste Quelle allein hat {max}, die beiden anderen erhöhen den Pegel also um {inc}.`) },
+    mistakes: L([
+      `Adding decibels arithmetically (85 + 85 = 170).`,
+      `Mixing frequency weightings such as dB(A) and dB(C).`,
+      `Adding levels that were measured at different positions.`,
+      `Expecting a quieter second machine to change the result. Below 10 dB under the loudest source it barely matters.`,
+    ], [
+      `Dezibel arithmetisch addieren (85 + 85 = 170).`,
+      `Frequenzbewertungen wie dB(A) und dB(C) vermischen.`,
+      `Pegel addieren, die an verschiedenen Orten gemessen wurden.`,
+      `Erwarten, dass eine leisere zweite Maschine das Ergebnis ändert. Liegt sie mehr als 10 dB unter der lautesten Quelle, spielt sie kaum eine Rolle.`,
+    ]),
+    faq: L([
+      { q: 'What is 80 dB plus 80 dB?', a: 'About 83 dB. Two equal sources add 3 dB to the single-source level.' },
+      { q: 'What does 3 dB mean physically?', a: 'A change of 3 dB is a doubling or halving of sound energy. It is a small but clearly measurable change; it is usually heard as only slightly louder.' },
+      { q: 'How do I subtract background noise?', a: 'Convert both levels to energy, subtract the background energy from the total and convert back: L = 10·log10(10^(L_total/10) − 10^(L_background/10)). This calculator does not do that step.' },
+    ], [
+      { q: 'Was ergeben 80 dB plus 80 dB?', a: 'Rund 83 dB. Zwei gleiche Quellen erhöhen den Pegel einer einzelnen Quelle um 3 dB.' },
+      { q: 'Was bedeuten 3 dB physikalisch?', a: 'Eine Änderung um 3 dB ist eine Verdopplung oder Halbierung der Schallenergie. Sie ist klein, aber gut messbar, und wird meist nur als geringfügig lauter wahrgenommen.' },
+      { q: 'Wie ziehe ich Fremdgeräusche ab?', a: 'Beide Pegel in Energien umrechnen, die Fremdgeräuschenergie von der Gesamtenergie abziehen und zurückrechnen: L = 10·lg(10^(L_gesamt/10) − 10^(L_Fremd/10)). Dieser Rechner führt diesen Schritt nicht aus.' },
+    ]),
+    sources: [
+      { t: 'Combining sound levels: University of Manchester, Basic Acoustics, section 5 (80 dB + 80 dB = 83 dB)', u: 'https://personalpages.manchester.ac.uk/staff/richard.baker/BasicAcoustics/5_addition_of_sound_intensities.html' },
+      { t: 'OSHA Technical Manual, Section III, Chapter 5 (decibels cannot be added arithmetically)', u: 'https://osha.gov/otm/section-3-health-hazards/chapter-5' },
+    ],
+    related: ['twa', 'duct', 'pres'],
+  },
+
+  // 6 ------------------------------------------------------------------------
+  {
+    id: 'duct',
+    slug: L('duct-airflow-calculator', 'luftvolumenstrom-kanal-rechner'),
+    nav: L('Duct airflow', 'Luftvolumenstrom im Kanal'),
+    short: L('Convert duct air velocity to flow in m³/h, m³/s and CFM.',
+             'Strömungsgeschwindigkeit im Kanal in Volumenstrom (m³/h, m³/s, CFM) umrechnen.'),
+    title: L('Duct Airflow Calculator – Velocity to m³/h and CFM', 'Luftvolumenstrom im Kanal berechnen – m³/h, m³/s und CFM'),
+    h1: L('Duct airflow calculator', 'Luftvolumenstrom im Kanal berechnen'),
+    desc: L('Convert air velocity in a round or rectangular duct to volumetric flow in m³/h, m³/s and CFM. Formula, worked example and measurement notes.',
+            'Strömungsgeschwindigkeit in einem runden oder rechteckigen Kanal in Volumenstrom umrechnen: m³/h, m³/s und CFM. Mit Formel, Beispiel und Messhinweisen.'),
+    lead: L('Convert an air velocity measured in a round or rectangular duct to volumetric flow in m³/h, m³/s and CFM.',
+            'Rechnen Sie eine in einem runden oder rechteckigen Kanal gemessene Luftgeschwindigkeit in den Volumenstrom um, in m³/h, m³/s und CFM.'),
+    fields: [
+      { id: 'shape', type: 'select', def: 'round', label: L('Duct shape', 'Kanalform'),
+        options: [{ v: 'round', t: L('Round', 'Rund') }, { v: 'rect', t: L('Rectangular', 'Rechteckig') }] },
+      { id: 'vel', type: 'number', def: 12, label: L('Mean velocity, m/s', 'Mittlere Geschwindigkeit, m/s') },
+      { id: 'd', type: 'number', def: 400, showIf: ['shape', 'round'], label: L('Inside diameter, mm', 'Innendurchmesser, mm') },
+      { id: 'w', type: 'number', def: 500, showIf: ['shape', 'rect'], label: L('Inside width, mm', 'Innenbreite, mm') },
+      { id: 'h', type: 'number', def: 300, showIf: ['shape', 'rect'], label: L('Inside height, mm', 'Innenhöhe, mm') },
+    ],
+    rows: { area: L('Cross-section area', 'Querschnittsfläche'), m3h: L('Flow', 'Volumenstrom'), m3s: L('Flow', 'Volumenstrom'), cfm: L('Flow', 'Volumenstrom') },
+    compute: function (v, F) {
+      var vel = v.vel, area;
+      if (vel === null) return null;
+      if (v.shape === 'rect') {
+        if (v.w === null || v.h === null || v.w <= 0 || v.h <= 0) return null;
+        area = (v.w / 1000) * (v.h / 1000);
+      } else {
+        if (v.d === null || v.d <= 0) return null;
+        area = Math.PI * Math.pow(v.d / 1000, 2) / 4;
+      }
+      var m3h = vel * area * 3600;
+      return [
+        { k: 'm3h', v: F(m3h, 0), u: 'm³/h' },
+        { k: 'm3s', v: F(m3h / 3600, 4), u: 'm³/s', minor: true },
+        { k: 'cfm', v: F(m3h * 0.588578, 0), u: 'CFM', minor: true },
+        { k: 'area', v: F(area, 4), u: 'm²', minor: true },
+      ];
+    },
+    formula: `Q = v × A<br>A = π · d² / 4&nbsp;&nbsp;&nbsp;(d)<br>A = w × h&nbsp;&nbsp;&nbsp;(w, h)<br>1 m³/h = 0.588578 CFM`,
+    how: L([
+      `Volumetric flow equals mean velocity times cross-sectional area. Enter the inside dimensions of the duct in millimetres; the calculator converts them to square metres and returns the flow per hour and per second, plus the US unit CFM (cubic feet per minute).`,
+      `Velocity in a duct is not uniform: it is highest near the centre and lower near the walls, so a centre-line reading is higher than the mean. The ratio depends on the flow and on disturbances upstream, which is why a single reading cannot be converted reliably. Measurement methods use a traverse of several points laid out over equal areas, and they differ in the number of points: a US Bureau of Reclamation guide describes a 10-point system for circular pipes and at least 16 equal rectangles for rectangular sections, an ASHRAE-based paper describes 20 velocities on two diameters, and a manufacturer guide recommends at least 25 points. Follow the method named in your regulation.`,
+    ], [
+      `Der Volumenstrom ist das Produkt aus mittlerer Geschwindigkeit und Querschnittsfläche. Geben Sie die Innenmaße des Kanals in Millimetern ein; der Rechner wandelt sie in Quadratmeter um und gibt den Volumenstrom pro Stunde und pro Sekunde aus, dazu die US-Einheit CFM (Kubikfuß pro Minute).`,
+      `Die Geschwindigkeit im Kanal ist nicht gleichmäßig: In der Mitte ist sie am höchsten, an den Wänden niedriger, ein Messwert aus der Kanalmitte liegt also über dem Mittelwert. Das Verhältnis hängt von der Strömung und von Störungen stromaufwärts ab; ein einzelner Messwert lässt sich deshalb nicht zuverlässig umrechnen. Messverfahren arbeiten mit einer Traverse aus mehreren Punkten über gleich große Flächen und unterscheiden sich in der Punktzahl: Ein Leitfaden des US Bureau of Reclamation beschreibt ein 10-Punkt-System für Rundrohre und mindestens 16 gleiche Rechtecke für Rechteckquerschnitte, ein auf ASHRAE beruhender Aufsatz 20 Geschwindigkeiten auf zwei Durchmessern, ein Herstellerleitfaden mindestens 25 Punkte. Folgen Sie dem Verfahren, das Ihre Vorschrift nennt.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `Air at 12 m/s in a round duct with 400 mm inside diameter: the area is {area}, the flow is {m3h}, which equals {cfm}.`,
+      `Luft mit 12 m/s in einem runden Kanal mit 400 mm Innendurchmesser: Die Fläche beträgt {area}, der Volumenstrom {m3h}, das entspricht {cfm}.`) },
+    mistakes: L([
+      `Using the outside dimension of an insulated or flanged duct instead of the inside dimension.`,
+      `Entering metres where millimetres are expected.`,
+      `Using a single centre-line reading as the mean velocity.`,
+      `Treating the result as normal volume. This is the flow at duct conditions; convert it with the normal volume calculator if needed.`,
+    ], [
+      `Das Außenmaß eines gedämmten oder geflanschten Kanals statt des Innenmaßes verwenden.`,
+      `Meter eingeben, wo Millimeter erwartet werden.`,
+      `Einen einzelnen Messwert aus der Kanalmitte als mittlere Geschwindigkeit verwenden.`,
+      `Das Ergebnis als Normvolumen behandeln. Es ist der Volumenstrom im Betriebszustand; bei Bedarf mit dem Rechner für Normvolumen umrechnen.`,
+    ]),
+    faq: L([
+      { q: 'How do I convert m³/h to CFM?', a: 'Multiply by 0.588578. A flow of 1,000 m³/h is about 589 CFM.' },
+      { q: 'Which diameter do I enter?', a: 'The inside diameter, because the air flows through the inside cross-section. Wall thickness and insulation are not part of it.' },
+      { q: 'Is the result actual or normal flow?', a: 'Actual flow at the conditions in the duct. Temperature and pressure are not corrected here.' },
+    ], [
+      { q: 'Wie rechne ich m³/h in CFM um?', a: 'Mit 0,588578 multiplizieren. 1.000 m³/h entsprechen etwa 589 CFM.' },
+      { q: 'Welchen Durchmesser muss ich eingeben?', a: 'Den Innendurchmesser, denn die Luft strömt durch den Innenquerschnitt. Wanddicke und Dämmung gehören nicht dazu.' },
+      { q: 'Ist das Ergebnis Betriebs- oder Normvolumenstrom?', a: 'Es ist der Volumenstrom im Betriebszustand. Temperatur und Druck werden hier nicht korrigiert.' },
+    ]),
+    sources: [
+      { t: 'US Bureau of Reclamation, Water Measurement Manual, chapter 14 (pitot traverse, equal-area point layouts)', u: 'https://www.usbr.gov/tsc/techreferences/mands/wmm/chap14_11.html' },
+      { t: 'Fluke, duct traversal airflow measurement (minimum of 25 points)', u: 'https://fluke.com/en-gb/learn/blog/hvac/duct-traversal-airflow-measurement' },
+      { t: 'AIVC, ASHRAE-based paper on pitot traverse and velocity ratios (20-point traverse)', u: 'https://www.aivc.org/sites/default/files/airbase_4800.pdf' },
+    ],
+    related: ['norm', 'pres', 'o2'],
+  },
+
+  // 7 ------------------------------------------------------------------------
+  {
+    id: 'pres',
+    slug: L('pressure-unit-converter', 'druckeinheiten-umrechnen'),
+    nav: L('Pressure units', 'Druckeinheiten'),
+    short: L('One pressure value in kPa, bar, psi, mmHg, inH₂O and more.',
+             'Ein Druckwert in kPa, bar, psi, mmHg, mmWS und weiteren Einheiten.'),
+    title: L('Pressure Unit Converter – kPa, bar, psi, mmHg, inH₂O', 'Druckeinheiten umrechnen – kPa, bar, psi, mmHg, mmWS'),
+    h1: L('Pressure unit converter', 'Druckeinheiten umrechnen'),
+    desc: L('Convert pressure between Pa, kPa, bar, psi, mmHg, inH₂O, mmH₂O, kgf/cm² and atm. All units at once, with the conversion factors listed.',
+            'Druck zwischen Pa, kPa, bar, psi, mmHg, inH₂O, mmWS, kgf/cm² und atm umrechnen. Alle Einheiten auf einmal, mit aufgeführten Umrechnungsfaktoren.'),
+    lead: L('Enter a pressure in any common unit and see it in all the others. Useful when gauges, test reports and ventilation drawings all use different units.',
+            'Geben Sie einen Druck in einer gängigen Einheit ein und sehen Sie ihn in allen anderen. Praktisch, wenn Manometer, Prüfberichte und Lüftungszeichnungen unterschiedliche Einheiten verwenden.'),
+    fields: [
+      { id: 'val', type: 'number', def: 1, label: L('Value', 'Wert') },
+      { id: 'unit', type: 'select', def: 100000, label: L('Unit', 'Einheit'),
+        options: [{ v: 1, t: L('Pa', 'Pa') }, { v: 1000, t: L('kPa', 'kPa') }, { v: 100000, t: L('bar', 'bar') },
+                  { v: 6894.757, t: L('psi', 'psi') }, { v: 133.3224, t: L('mmHg (torr)', 'mmHg (Torr)') },
+                  { v: 249.0889, t: L('inH₂O', 'inH₂O') }, { v: 9.80665, t: L('mmH₂O (mm water column)', 'mmWS (mm Wassersäule)') },
+                  { v: 98066.5, t: L('kgf/cm²', 'kgf/cm²') }, { v: 101325, t: L('atm', 'atm') }] },
+    ],
+    rows: {},
+    compute: function (v, F) {
+      if (v.val === null || typeof v.unit !== 'number') return null;
+      var pa = v.val * v.unit;
+      var U = [['pa', 'Pa', 1, 3], ['kpa', 'kPa', 1000, 4], ['bar', 'bar', 100000, 6], ['psi', 'psi', 6894.757, 4],
+               ['mmhg', 'mmHg', 133.3224, 3], ['inh2o', 'inH₂O', 249.0889, 3], ['mmh2o', 'mmH₂O', 9.80665, 2],
+               ['kgf', 'kgf/cm²', 98066.5, 5], ['atm', 'atm', 101325, 5]];
+      return U.map(function (u) { return { k: u[0], t: u[1], v: F(pa / u[2], u[3], true), u: '' }; });
+    },
+    formula: `1 atm = 101 325 Pa&nbsp;&nbsp;&nbsp;1 bar = 100 000 Pa&nbsp;&nbsp;&nbsp;1 psi = 6 894.757 Pa<br>1 mmHg = 133.3224 Pa&nbsp;&nbsp;&nbsp;1 mmH<sub>2</sub>O = 9.80665 Pa&nbsp;&nbsp;&nbsp;1 inH<sub>2</sub>O = 249.0889 Pa&nbsp;&nbsp;&nbsp;1 kgf/cm² = 98 066.5 Pa`,
+    how: L([
+      `All conversions go through pascal. Atmosphere, bar, kgf/cm² and the water-column units are exact by definition (the water-column units use the conventional 9.80665 Pa per mmH₂O). The factors for psi and mmHg are rounded to seven significant digits.`,
+      `Gauge pressure is measured relative to the surrounding atmosphere; absolute pressure includes it. The gas volume calculators on this site need absolute pressure, so add the barometric pressure (about 101.3 kPa at sea level) to a gauge reading first. In US notation the same distinction appears as psig and psia.`,
+    ], [
+      `Alle Umrechnungen laufen über Pascal. Atmosphäre, bar, kgf/cm² und die Wassersäulen-Einheiten sind per Definition exakt (die Wassersäulen-Einheiten verwenden die konventionellen 9,80665 Pa je mmWS). Die Faktoren für psi und mmHg sind auf sieben signifikante Stellen gerundet.`,
+      `Überdruck wird relativ zur umgebenden Atmosphäre gemessen, absoluter Druck schließt sie ein. Die Rechner für Gasvolumen auf dieser Seite brauchen den absoluten Druck; addieren Sie deshalb zu einem Manometerwert zuerst den Luftdruck (etwa 101,3 kPa auf Meereshöhe). In US-Schreibweise heißt derselbe Unterschied psig und psia.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `One bar equals {kpa}, {psi}, {mmhg} and {atm}.`,
+      `Ein bar entspricht {kpa}, {psi}, {mmhg} und {atm}.`) },
+    mistakes: L([
+      `Treating gauge pressure as absolute pressure in gas volume calculations.`,
+      `Confusing mmH₂O with mmHg. One mmHg is about 13.6 times larger.`,
+      `Ignoring that the unit may be gauge (psig) or absolute (psia).`,
+    ], [
+      `Überdruck in Gasvolumenrechnungen als absoluten Druck behandeln.`,
+      `mmWS mit mmHg verwechseln. Ein mmHg ist etwa 13,6-mal größer.`,
+      `Übersehen, dass die Angabe Überdruck (psig) oder absolut (psia) sein kann.`,
+    ]),
+    faq: L([
+      { q: 'How many kPa is one bar?', a: 'One bar is exactly 100 kPa.' },
+      { q: 'How do I convert psi to kPa?', a: 'Multiply by 6.894757. 10 psi is about 68.95 kPa.' },
+      { q: 'What is the difference between mmH₂O and inH₂O?', a: 'Both measure pressure as the height of a water column. One inch is 25.4 mm, so 1 inH₂O is about 249 Pa and 1 mmH₂O about 9.81 Pa.' },
+    ], [
+      { q: 'Wie viel kPa sind ein bar?', a: 'Ein bar sind genau 100 kPa.' },
+      { q: 'Wie rechne ich psi in kPa um?', a: 'Mit 6,894757 multiplizieren. 10 psi sind etwa 68,95 kPa.' },
+      { q: 'Was ist der Unterschied zwischen mmWS und inH₂O?', a: 'Beide geben den Druck als Höhe einer Wassersäule an. Ein Zoll sind 25,4 mm; 1 inH₂O sind daher etwa 249 Pa und 1 mmWS etwa 9,81 Pa.' },
+    ]),
+    sources: [
+      { t: 'NIST SP 811, Appendix B.8, conversion factors (psi, mmHg, atm, bar, kgf/cm²)', u: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8' },
+      { t: 'NIST SP 811, Appendix B.9, conversion factors (water-column units, cubic foot)', u: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9' },
+    ],
+    related: ['duct', 'norm', 'gas'],
+  },
+
+  // 8 ------------------------------------------------------------------------
+  {
+    id: 'twa',
+    slug: L('time-weighted-average-calculator', 'schichtmittelwert-rechner'),
+    nav: L('8-hour TWA', '8-Stunden-Schichtmittelwert'),
+    short: L('Average sampled exposures across a shift against an eight-hour reference period.',
+             'Gemessene Expositionen einer Schicht zu einem Achtstunden-Mittelwert zusammenfassen.'),
+    title: L('8-Hour TWA Calculator – Time-Weighted Average Exposure', 'Schichtmittelwert (8-Stunden-TWA) berechnen – Rechner'),
+    h1: L('8-hour TWA calculator', 'Schichtmittelwert (8-Stunden-TWA) berechnen'),
+    desc: L('Calculate an 8-hour time-weighted average (TWA) from concentrations measured in different periods of a shift. Handles unsampled time two ways.',
+            'Schichtmittelwert (8-Stunden-TWA) aus Konzentrationen verschiedener Zeitabschnitte berechnen. Nicht gemessene Zeit lässt sich auf zwei Arten berücksichtigen.'),
+    lead: L('Combine measured concentrations from different periods of a shift into one eight-hour time-weighted average (TWA), the figure that is compared with an occupational exposure limit.',
+            'Fassen Sie gemessene Konzentrationen aus verschiedenen Abschnitten einer Schicht zu einem Schichtmittelwert über acht Stunden (TWA) zusammen, den Wert, der mit einem Arbeitsplatzgrenzwert verglichen wird.'),
+    fields: [
+      { id: 'c1', type: 'number', def: 120, label: L('Period 1 concentration', 'Abschnitt 1, Konzentration') },
+      { id: 'd1', type: 'number', def: 180, label: L('Period 1 duration, min', 'Abschnitt 1, Dauer, min') },
+      { id: 'c2', type: 'number', def: 35, label: L('Period 2 concentration', 'Abschnitt 2, Konzentration') },
+      { id: 'd2', type: 'number', def: 240, label: L('Period 2 duration, min', 'Abschnitt 2, Dauer, min') },
+      { id: 'c3', type: 'number', def: 0, label: L('Period 3 concentration', 'Abschnitt 3, Konzentration') },
+      { id: 'd3', type: 'number', def: 60, label: L('Period 3 duration, min', 'Abschnitt 3, Dauer, min') },
+      { id: 'c4', type: 'number', def: '', label: L('Period 4 concentration', 'Abschnitt 4, Konzentration') },
+      { id: 'd4', type: 'number', def: '', label: L('Period 4 duration, min', 'Abschnitt 4, Dauer, min') },
+      { id: 'gap', type: 'select', span: true, def: 'zero', label: L('Time that was not sampled counts as', 'Nicht gemessene Zeit zählt als'),
+        options: [{ v: 'zero', t: L('zero exposure (divide by 480 min)', 'keine Exposition (Division durch 480 min)') },
+                  { v: 'avg', t: L('the sampled average, as an estimate (divide by sampled min)', 'dem Mittelwert der gemessenen Zeit, als Schätzung (Division durch gemessene min)') }] },
+    ],
+    rows: { twa: L('8-hour TWA', '8-Stunden-Mittelwert'), cov: L('Time sampled', 'Gemessene Zeit') },
+    compute: function (v, F) {
+      var pairs = [[v.c1, v.d1], [v.c2, v.d2], [v.c3, v.d3], [v.c4, v.d4]];
+      var tot = 0, mins = 0;
+      for (var i = 0; i < pairs.length; i++) {
+        var c = pairs[i][0], d = pairs[i][1];
+        if (c !== null && d !== null && d > 0 && c >= 0) { tot += c * d; mins += d; }
+      }
+      if (mins <= 0) return null;
+      var twa = v.gap === 'avg' ? tot / mins : tot / 480;
+      return [
+        { k: 'twa', v: F(twa, 1), u: '' },
+        { k: 'cov', v: F(mins, 0), u: 'min', minor: true },
+      ];
+    },
+    formula: `TWA = Σ ( C<sub>i</sub> × t<sub>i</sub> ) / 480 min`,
+    how: L([
+      `Each concentration is multiplied by its duration; the products are added and divided by the 480 minutes of the reference period. The unit of the result is the unit of the input concentrations (ppm, mg/m³ and so on). A TWA is an average: it does not replace short-term or ceiling limits, which apply to peaks.`,
+      `Time that was not sampled can be treated in different ways. In an interpretation letter from 1997, OSHA calculates the balance of the exposure period as zero exposure when sampling covered most of the shift (seven of eight hours in the case discussed). Assuming that the unsampled time equals the sampled average is a different and usually higher estimate; the calculator offers it for comparison, and it is not an OSHA convention. Which treatment is appropriate depends on the standard or measurement method you follow, so check it before reporting a number.`,
+    ], [
+      `Jede Konzentration wird mit ihrer Dauer multipliziert; die Produkte werden addiert und durch die 480 Minuten des Bezugszeitraums geteilt. Die Einheit des Ergebnisses entspricht der Einheit der eingegebenen Konzentrationen (ppm, mg/m³ usw.). Ein Schichtmittelwert ist ein Durchschnitt: Er ersetzt keine Kurzzeitwerte oder Spitzenbegrenzungen, die für Spitzen gelten.`,
+      `Nicht gemessene Zeit kann unterschiedlich behandelt werden. In einem Auslegungsschreiben von 1997 rechnet die US-Behörde OSHA den Rest des Expositionszeitraums als Zeit ohne Exposition, wenn die Messung den größten Teil der Schicht abdeckte (im behandelten Fall sieben von acht Stunden). Die Annahme, die nicht gemessene Zeit entspreche dem Mittelwert der gemessenen Zeit, ist eine andere und meist höhere Schätzung; der Rechner bietet sie zum Vergleich an, sie ist keine OSHA-Konvention. Welche Behandlung passt, hängt von der Norm oder dem Messverfahren ab, nach dem Sie vorgehen; prüfen Sie das, bevor Sie einen Wert berichten.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `120 for 180 min, 35 for 240 min and 0 for 60 min: (120 × 180 + 35 × 240 + 0 × 60) / 480 = {twa}. The sampled time is {cov}.`,
+      `120 für 180 min, 35 für 240 min und 0 für 60 min: (120 × 180 + 35 × 240 + 0 × 60) / 480 = {twa}. Die gemessene Zeit beträgt {cov}.`) },
+    mistakes: L([
+      `Assuming that a TWA below the limit means that short peaks are acceptable.`,
+      `Mixing concentration units between periods.`,
+      `Ignoring unsampled time, which can raise or lower the result depending on how it is treated.`,
+      `Using the 8-hour reference for a shift pattern the regulation treats differently.`,
+    ], [
+      `Annehmen, dass ein Schichtmittelwert unter dem Grenzwert kurze Spitzen zulässt.`,
+      `Konzentrationseinheiten zwischen den Abschnitten vermischen.`,
+      `Nicht gemessene Zeit ignorieren; je nach Behandlung kann sie das Ergebnis erhöhen oder senken.`,
+      `Den 8-Stunden-Bezug für ein Schichtmodell verwenden, das die Vorschrift anders behandelt.`,
+    ]),
+    faq: L([
+      { q: 'What is an 8-hour TWA?', a: 'The average exposure over an eight-hour working shift, weighted by how long each concentration lasted. It is compared with the long-term occupational exposure limit.' },
+      { q: 'What is the difference to a short-term limit?', a: 'A short-term limit applies to a much shorter averaging period, commonly 15 minutes, and protects against peaks that an eight-hour average would hide.' },
+      { q: 'What if the shift is longer than eight hours?', a: 'This calculator always divides by 480 minutes (or by the sampled minutes). Some regimes adjust limits for longer shifts; follow the rule that applies to you.' },
+    ], [
+      { q: 'Was ist ein Schichtmittelwert (8-Stunden-TWA)?', a: 'Die durchschnittliche Exposition über eine achtstündige Schicht, gewichtet nach der Dauer der einzelnen Konzentrationen. Er wird mit dem Langzeit-Arbeitsplatzgrenzwert verglichen.' },
+      { q: 'Wo liegt der Unterschied zu einem Kurzzeitwert?', a: 'Ein Kurzzeitwert gilt für einen viel kürzeren Mittelungszeitraum, häufig 15 Minuten, und schützt vor Spitzen, die ein Achtstundenmittel verdecken würde.' },
+      { q: 'Was gilt bei Schichten über acht Stunden?', a: 'Dieser Rechner teilt immer durch 480 Minuten (oder durch die gemessenen Minuten). Manche Regelwerke passen die Grenzwerte für längere Schichten an; beachten Sie die für Sie geltende Regel.' },
+    ]),
+    sources: [
+      { t: '29 CFR 1910.1000(d)(1), computing an 8-hour time-weighted average', u: 'https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1000' },
+      { t: 'OSHA interpretation letter, 23 January 1997 (balance of the period calculated as zero exposure)', u: 'https://www.osha.gov/laws-regs/standardinterpretations/1997-01-23' },
+      { t: 'ACGIH, TLV chemical substances introduction (definition of TLV-STEL, 15-minute TWA)', u: 'https://www.acgih.org/tlv-chemical-substances-introduction/' },
+    ],
+    related: ['gas', 'db', 'dil'],
+  },
+];
+
+// Order on the home page. Specialist EHS calculators come first because that is where the
+// large general-purpose calculator sites are weakest; generic conversions come last.
+// This is a hypothesis: no keyword-volume data could be obtained (see README).
+const ORDER = ['gas', 'norm', 'o2', 'twa', 'dil', 'db', 'duct', 'pres'];
+CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
