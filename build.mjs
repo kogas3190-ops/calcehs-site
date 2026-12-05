@@ -57,6 +57,16 @@ function runTests() {
   r = run('pres'); expect('pres kPa', r.kpa, '100.0000'); expect('pres psi', r.psi, '14.5038'); expect('pres atm', r.atm, '0.98692');
   r = run('twa'); expect('twa', r.twa, '62.5'); expect('twa sampled', r.cov, '480');
   r = run('twa', { c2: null, d2: null, c3: null, d3: null, gap: 'avg' }); expect('twa avg', r.twa, '120.0');
+  // rate/lel/ach: expected values from an independent Python calculation (2026-12-06)
+  r = run('rate'); expect('rate kg/h', r.kgh, '1.000'); expect('rate g/h', r.gh, '1000.0'); expect('rate kg/d', r.kgd, '24.00'); expect('rate t/yr', r.tyr, '8.000');
+  r = run('rate', { hrs: 8760 }); expect('rate t/yr 8760 h', r.tyr, '8.760');
+  expect('rate hours above leap year', run('rate', { hrs: 9000 }), null);
+  r = run('lel'); expect('lel 10% of 2.1 -> ppm', r.ppm, '2100'); expect('lel vol', r.vol, '0.210');
+  r = run('lel', { dir: 'toLel', val: 2100 }); expect('lel ppm -> %LEL', r.pct, '10.00');
+  r = run('lel', { lel: 5, val: 1 }); expect('lel 1% of 5 vol-% -> ppm', r.ppm, '500');
+  expect('lel zero LEL', run('lel', { lel: 0 }), null);
+  r = run('ach'); expect('ach', r.ach, '5.00'); expect('ach vol', r.vol, '240.0'); expect('ach min', r.min, '12.0'); expect('ach t90', r.t, '27.6');
+  r = run('ach', { red: 99 }); expect('ach t99', r.t, '55.3');
 }
 
 // ---- helpers ----

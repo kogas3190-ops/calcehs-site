@@ -6,7 +6,7 @@ const L = (en, de) => ({ en, de });
 export const SITE = {
   name: 'calcehs',
   baseUrl: 'https://calcehs.com',
-  updated: '2026-12-05',
+  updated: '2026-12-06',
   verified: '2026-12-05',
   // German pages are built but NOT published until this is true AND the impressum below is filled in.
   enableDe: false,
@@ -40,7 +40,7 @@ export const UI = {
     homeTitle: 'calcehs – calculators for gas, emissions, noise and exposure',
     homeH1: 'Calculators for environmental, health and safety work',
     homeLead: 'Free, browser-based calculators for gas concentrations, stack emission corrections, ventilation, noise and exposure averages. Every page shows the formula it uses, the assumptions behind it and a worked example.',
-    homeDesc: 'Free EHS calculators: ppm to mg/m³, oxygen correction, normal volume, dilution, decibel addition, duct airflow, pressure units and 8-hour TWA.',
+    homeDesc: 'Free EHS calculators: ppm to mg/m³, oxygen correction, normal volume, dilution, decibel addition, duct airflow, air changes per hour, %LEL to ppm, emission rate, pressure units and 8-hour TWA.',
     pageNotFound: 'Page not found',
     backHome: 'Back to all calculators',
   },
@@ -203,7 +203,7 @@ export const CALCS = [
       { t: 'TRGS 900, section 1 (molar volume at 20 °C and 101.3 kPa; BGN copy of the text)', u: 'https://vorschriften.bgn-branchenwissen.de/daten/tr/trgs900/1.htm' },
       { t: 'Molar volume of an ideal gas at 0 °C and 25 °C (Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/Molar_volume' },
     ],
-    related: ['norm', 'o2', 'twa'],
+    related: ['norm', 'o2', 'twa', 'lel'],
   },
 
   // 2 ------------------------------------------------------------------------
@@ -274,7 +274,7 @@ export const CALCS = [
       { t: '13. BImSchV, Anlage 5, Umrechnungsformel (formula defined with E_B, E_M, O_B, O_M)', u: 'https://www.gesetze-im-internet.de/bimschv_13_2021/anlage_5.html' },
       { t: 'Directive 2010/75/EU, Annex V, Part 1 (reference oxygen contents 6 %, 3 %, 15 %; UK-retained text)', u: 'https://legislation.gov.uk/eudr/2010/75/annex/V/part/1/division/1' },
     ],
-    related: ['norm', 'gas', 'duct'],
+    related: ['norm', 'gas', 'rate'],
   },
 
   // 3 ------------------------------------------------------------------------
@@ -343,7 +343,7 @@ export const CALCS = [
       { t: 'Directive 2010/75/EU, Annex V, Part 1 (273.15 K, 101.3 kPa, water vapour correction; UK-retained text)', u: 'https://legislation.gov.uk/eudr/2010/75/annex/V/part/1/division/1' },
       { t: '40 CFR 60.2, definition of standard conditions (293 K, 101.3 kPa)', u: 'https://www.law.cornell.edu/cfr/text/40/60.2' },
     ],
-    related: ['o2', 'gas', 'duct'],
+    related: ['o2', 'gas', 'rate', 'duct'],
   },
 
   // 4 ------------------------------------------------------------------------
@@ -556,7 +556,7 @@ export const CALCS = [
       { t: 'Fluke, duct traversal airflow measurement (minimum of 25 points)', u: 'https://fluke.com/en-gb/learn/blog/hvac/duct-traversal-airflow-measurement' },
       { t: 'AIVC, ASHRAE-based paper on pitot traverse and velocity ratios (20-point traverse)', u: 'https://www.aivc.org/sites/default/files/airbase_4800.pdf' },
     ],
-    related: ['norm', 'pres', 'o2'],
+    related: ['norm', 'pres', 'ach', 'rate'],
   },
 
   // 7 ------------------------------------------------------------------------
@@ -702,12 +702,215 @@ export const CALCS = [
       { t: 'OSHA interpretation letter, 23 January 1997 (balance of the period calculated as zero exposure)', u: 'https://www.osha.gov/laws-regs/standardinterpretations/1997-01-23' },
       { t: 'ACGIH, TLV chemical substances introduction (definition of TLV-STEL, 15-minute TWA)', u: 'https://www.acgih.org/tlv-chemical-substances-introduction/' },
     ],
-    related: ['gas', 'db', 'dil'],
+    related: ['gas', 'db', 'lel', 'dil'],
+  },
+
+  // 9 ------------------------------------------------------------------------
+  {
+    id: 'rate',
+    slug: L('emission-rate-calculator', 'emissionsmassenstrom-rechner'),
+    nav: L('Emission rate (kg/h, t/yr)', 'Emissionsmassenstrom'),
+    short: L('Turn a stack concentration and flow into an emission rate in g/h, kg/h and tonnes per year.',
+             'Aus Konzentration und Abgasvolumenstrom den Massenstrom in g/h, kg/h und Tonnen pro Jahr berechnen.'),
+    title: L('Emission Rate Calculator – mg/m³ and Flow to kg/h and t/yr', 'Emissionsmassenstrom berechnen – mg/m³ und Volumenstrom in kg/h und t/a'),
+    h1: L('Emission rate calculator (kg/h, t/yr)', 'Emissionsmassenstrom berechnen (kg/h, t/a)'),
+    desc: L('Calculate a pollutant emission rate from concentration (mg/m³) and gas flow (m³/h): results in g/h, kg/h, kg/day and tonnes per year, with formula and example.',
+            'Emissionsmassenstrom aus Konzentration (mg/m³) und Volumenstrom (m³/h) berechnen: Ergebnis in g/h, kg/h, kg/Tag und t/a, mit Formel und Rechenbeispiel.'),
+    lead: L('A concentration tells you how much pollutant is in each cubic metre of gas; the emission rate tells you how much leaves the stack per hour or per year. You get it by multiplying the concentration by the gas flow, provided both refer to the same gas condition.',
+            'Die Konzentration sagt, wie viel Schadstoff in jedem Kubikmeter Abgas steckt; der Massenstrom sagt, wie viel pro Stunde oder pro Jahr den Schornstein verlässt. Man erhält ihn, indem man die Konzentration mit dem Volumenstrom multipliziert – vorausgesetzt, beide beziehen sich auf denselben Gaszustand.'),
+    fields: [
+      { id: 'c', type: 'number', def: 50, label: L('Concentration, mg/m³', 'Konzentration, mg/m³') },
+      { id: 'q', type: 'number', def: 20000, label: L('Gas flow, m³/h (same basis as the concentration)', 'Volumenstrom, m³/h (gleiche Basis wie die Konzentration)') },
+      { id: 'hrs', type: 'number', span: true, def: 8000, label: L('Operating hours per year', 'Betriebsstunden pro Jahr') },
+    ],
+    rows: { kgh: L('Emission rate', 'Massenstrom'), gh: L('Emission rate', 'Massenstrom'), kgd: L('Per 24 h of operation', 'Pro 24 h Betrieb'), tyr: L('Per year', 'Pro Jahr') },
+    compute: function (v, F) {
+      var c = v.c, q = v.q, h = v.hrs;
+      if (c === null || q === null || h === null || c < 0 || q < 0 || h < 0 || h > 8784) return null;
+      var gh = c * q / 1000;
+      return [
+        { k: 'kgh', v: F(gh / 1000, 3), u: 'kg/h' },
+        { k: 'gh', v: F(gh, 1), u: 'g/h', minor: true },
+        { k: 'kgd', v: F(gh * 24 / 1000, 2), u: 'kg', minor: true },
+        { k: 'tyr', v: F(gh * h / 1e6, 3), u: 't', minor: true },
+      ];
+    },
+    formula: `E [g/h] = C [mg/m³] × Q [m³/h] / 1000<br>E [kg/h] = E [g/h] / 1000<br>E [t/yr] = E [g/h] × hours per year / 1 000 000`,
+    how: L([
+      `The calculation is a unit conversion: milligrams per cubic metre times cubic metres per hour gives milligrams per hour, and dividing by 1,000 gives grams per hour. The yearly figure multiplies the hourly rate by the operating hours you enter; a year has 8,760 hours (8,784 in a leap year), so continuous operation uses that number and a plant that runs part of the year uses its actual hours.`,
+      `Concentration and flow must describe the same gas. If the concentration is given for dry gas at normal conditions, use the dry normal flow; if it is corrected to a reference oxygen content, do not multiply it by the measured flow, because the correction changes the concentration but not the gas that actually left the stack. For a mass balance use the measured (uncorrected) concentration with the matching flow. The normal volume calculator converts an actual flow to dry normal conditions.`,
+    ], [
+      `Die Rechnung ist eine Einheitenumrechnung: Milligramm pro Kubikmeter mal Kubikmeter pro Stunde ergibt Milligramm pro Stunde, geteilt durch 1.000 Gramm pro Stunde. Der Jahreswert multipliziert den Stundenwert mit den eingegebenen Betriebsstunden; ein Jahr hat 8.760 Stunden (8.784 im Schaltjahr), bei Dauerbetrieb also diese Zahl, bei Teilbetrieb die tatsächlichen Stunden.`,
+      `Konzentration und Volumenstrom müssen dasselbe Gas beschreiben. Gilt die Konzentration für trockenes Abgas im Normzustand, verwenden Sie den trockenen Normvolumenstrom. Ist sie auf einen Bezugs-Sauerstoffgehalt umgerechnet, multiplizieren Sie sie nicht mit dem gemessenen Volumenstrom: Die Umrechnung ändert die Konzentration, nicht aber das Gas, das tatsächlich den Schornstein verlassen hat. Für eine Massenbilanz gehört die gemessene (nicht umgerechnete) Konzentration zum passenden Volumenstrom. Der Rechner für Normvolumen rechnet einen Betriebsvolumenstrom in den trockenen Normzustand um.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A stack with 50 mg/m³ of dust and a flow of 20,000 m³/h (both dry, normal conditions) emits 50 × 20,000 / 1000 = {gh}, which is {kgh}. Over 8,000 operating hours that is {tyr} per year.`,
+      `Ein Schornstein mit 50 mg/m³ Staub und 20.000 m³/h Volumenstrom (beides trocken, Normzustand) emittiert 50 × 20.000 / 1000 = {gh}, also {kgh}. Bei 8.000 Betriebsstunden sind das {tyr} pro Jahr.`) },
+    mistakes: L([
+      `Multiplying an oxygen-corrected concentration by the measured flow. The corrected value is for comparison with a limit, not for a mass balance.`,
+      `Combining a dry concentration with a wet flow, or a normal-condition concentration with an actual flow.`,
+      `Using 8,760 hours for a plant that does not run all year.`,
+      `Mixing up m³/h and m³/s. A flow in m³/s has to be multiplied by 3,600 first.`,
+    ], [
+      `Eine auf Bezugs-Sauerstoff umgerechnete Konzentration mit dem gemessenen Volumenstrom multiplizieren. Der umgerechnete Wert dient dem Vergleich mit dem Grenzwert, nicht der Massenbilanz.`,
+      `Eine trockene Konzentration mit einem feuchten Volumenstrom kombinieren oder eine Konzentration im Normzustand mit einem Betriebsvolumenstrom.`,
+      `8.760 Stunden ansetzen, obwohl die Anlage nicht das ganze Jahr läuft.`,
+      `m³/h und m³/s verwechseln. Ein Volumenstrom in m³/s muss zuerst mit 3.600 multipliziert werden.`,
+    ]),
+    faq: L([
+      { q: 'How do I convert mg/m³ to kg/h?', a: 'Multiply the concentration in mg/m³ by the gas flow in m³/h and divide by 1,000,000. For example, 50 mg/m³ at 20,000 m³/h is 1 kg/h.' },
+      { q: 'How do I get tonnes per year?', a: 'Multiply the rate in kg/h by the operating hours per year and divide by 1,000. At 1 kg/h and 8,000 hours that is 8 t per year.' },
+      { q: 'Which flow should I use, actual or normal?', a: 'The one that matches the concentration. If the concentration is per normal cubic metre, use the normal flow; if it is at actual conditions, use the actual flow.' },
+    ], [
+      { q: 'Wie rechne ich mg/m³ in kg/h um?', a: 'Die Konzentration in mg/m³ mit dem Volumenstrom in m³/h multiplizieren und durch 1.000.000 teilen. 50 mg/m³ bei 20.000 m³/h ergeben zum Beispiel 1 kg/h.' },
+      { q: 'Wie komme ich auf Tonnen pro Jahr?', a: 'Den Massenstrom in kg/h mit den Betriebsstunden pro Jahr multiplizieren und durch 1.000 teilen. Bei 1 kg/h und 8.000 Stunden sind das 8 t pro Jahr.' },
+      { q: 'Welchen Volumenstrom nehme ich, Betriebs- oder Normzustand?', a: 'Den, der zur Konzentration passt. Bezieht sich die Konzentration auf Normkubikmeter, nehmen Sie den Normvolumenstrom; gilt sie im Betriebszustand, den Betriebsvolumenstrom.' },
+    ]),
+    sources: [],
+    related: ['norm', 'o2', 'duct'],
+  },
+
+  // 10 -----------------------------------------------------------------------
+  {
+    id: 'lel',
+    slug: L('lel-to-ppm-calculator', 'ueg-in-ppm-rechner'),
+    nav: L('%LEL ↔ ppm', '% UEG ↔ ppm'),
+    short: L('Convert a combustible gas reading between %LEL, vol-% and ppm for a given lower explosive limit.',
+             'Messwert für brennbare Gase zwischen % UEG, Vol.-% und ppm umrechnen, für eine gegebene untere Explosionsgrenze.'),
+    title: L('%LEL to ppm Calculator – Convert LEL Readings to ppm and vol-%', '% UEG in ppm umrechnen – Rechner für Explosionsgrenzen-Messwerte'),
+    h1: L('%LEL to ppm calculator', '% UEG in ppm umrechnen'),
+    desc: L('Convert a gas detector reading in %LEL to ppm and vol-%, or ppm to %LEL. Enter the lower explosive limit of your gas; formula, worked example, common mistakes.',
+            'Gaswarngeräte-Anzeige in % UEG in ppm und Vol.-% umrechnen oder ppm in % UEG. Untere Explosionsgrenze des Gases eingeben; mit Formel, Beispiel und typischen Fehlern.'),
+    lead: L('A reading in %LEL says how far the gas concentration has gone towards its lower explosive limit (LEL). To compare it with a ppm value you need the LEL of the gas in vol-%; the rest is arithmetic.',
+            'Eine Anzeige in % UEG gibt an, welchen Anteil der unteren Explosionsgrenze (UEG) die Gaskonzentration erreicht hat. Um sie mit einem ppm-Wert zu vergleichen, braucht man die UEG des Gases in Vol.-%; der Rest ist Rechnen.'),
+    fields: [
+      { id: 'lel', type: 'number', def: 2.1, label: L('Lower explosive limit (LEL) of the gas, vol-%', 'Untere Explosionsgrenze (UEG) des Gases, Vol.-%') },
+      { id: 'dir', type: 'select', def: 'toPpm', label: L('Direction', 'Richtung'),
+        options: [{ v: 'toPpm', t: L('%LEL → ppm', '% UEG → ppm') }, { v: 'toLel', t: L('ppm → %LEL', 'ppm → % UEG') }] },
+      { id: 'val', type: 'number', span: true, def: 10, label: L('Value to convert (%LEL or ppm)', 'Umzurechnender Wert (% UEG oder ppm)') },
+    ],
+    rows: { ppm: L('Concentration', 'Konzentration'), vol: L('Concentration', 'Konzentration'), pct: L('Share of LEL', 'Anteil an der UEG') },
+    compute: function (v, F) {
+      var lel = v.lel, x = v.val;
+      if (lel === null || x === null || lel <= 0 || lel > 100 || x < 0) return null;
+      var ppm, pct;
+      if (v.dir === 'toLel') { ppm = x; pct = x / 10000 / lel * 100; }
+      else { pct = x; ppm = x / 100 * lel * 10000; }
+      var rows = [
+        { k: 'ppm', v: F(ppm, 0), u: 'ppm' },
+        { k: 'vol', v: F(ppm / 10000, 3), u: 'vol-%', minor: true },
+        { k: 'pct', v: F(pct, 2), u: '% LEL', minor: true },
+      ];
+      if (v.dir === 'toLel') rows = [rows[2], rows[1], rows[0]];
+      rows[0].minor = false; rows[1].minor = true; rows[2].minor = true;
+      return rows;
+    },
+    formula: `vol-% = %LEL / 100 × LEL [vol-%]<br>ppm = vol-% × 10 000<br>%LEL = ppm / (LEL [vol-%] × 10 000) × 100`,
+    how: L([
+      `100 %LEL means the gas has reached its lower explosive limit. A reading of 10 %LEL therefore corresponds to one tenth of the LEL concentration. Multiply that share by the LEL in vol-% to get the gas concentration in vol-%, and multiply by 10,000 to get ppm, because 1 vol-% is 10,000 parts per million by volume.`,
+      `The result is only as good as the LEL you enter. Use the value your detector is calibrated for, or the value from the safety data sheet of the substance, because published LEL figures for the same substance can differ between references. A detector calibrated on one gas and exposed to another does not show the true %LEL of the second gas; the manufacturer's cross-sensitivity or correction factors apply then, not this conversion.`,
+    ], [
+      `100 % UEG bedeutet, dass das Gas seine untere Explosionsgrenze erreicht hat. Eine Anzeige von 10 % UEG entspricht also einem Zehntel der UEG-Konzentration. Diesen Anteil mit der UEG in Vol.-% multiplizieren ergibt die Gaskonzentration in Vol.-%; mal 10.000 ergibt ppm, denn 1 Vol.-% sind 10.000 Volumenanteile pro Million.`,
+      `Das Ergebnis ist nur so gut wie die eingegebene UEG. Verwenden Sie den Wert, auf den Ihr Gerät kalibriert ist, oder den Wert aus dem Sicherheitsdatenblatt des Stoffes, denn veröffentlichte UEG-Werte für denselben Stoff können je nach Quelle abweichen. Ein auf ein Gas kalibriertes Gerät zeigt bei einem anderen Gas nicht dessen wahren % UEG-Wert an; dann gelten die Querempfindlichkeits- oder Korrekturfaktoren des Herstellers, nicht diese Umrechnung.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A gas with an LEL of 2.1 vol-% (the value used here is only an example; take yours from the SDS or the detector manual) and a reading of 10 %LEL: 10 / 100 × 2.1 = {vol}, which is {ppm}.`,
+      `Ein Gas mit einer UEG von 2,1 Vol.-% (der Wert dient nur als Beispiel; entnehmen Sie Ihren dem Sicherheitsdatenblatt oder der Gerätebeschreibung) und eine Anzeige von 10 % UEG: 10 / 100 × 2,1 = {vol}, also {ppm}.`) },
+    mistakes: L([
+      `Treating %LEL and vol-% as the same thing. 10 %LEL is a tenth of the LEL, not 10 vol-% of gas.`,
+      `Using the LEL of a different gas than the one the detector was calibrated for.`,
+      `Comparing a %LEL reading directly with an occupational exposure limit. Exposure limits are usually far below the LEL, so convert to ppm first.`,
+      `Entering the LEL as a fraction (0.021) instead of vol-% (2.1).`,
+    ], [
+      `% UEG und Vol.-% gleichsetzen. 10 % UEG sind ein Zehntel der UEG, nicht 10 Vol.-% Gas.`,
+      `Die UEG eines anderen Gases verwenden als des Gases, auf das das Gerät kalibriert ist.`,
+      `Einen % UEG-Wert direkt mit einem Arbeitsplatzgrenzwert vergleichen. Arbeitsplatzgrenzwerte liegen meist weit unter der UEG; rechnen Sie zuerst in ppm um.`,
+      `Die UEG als Anteil (0,021) statt in Vol.-% (2,1) eingeben.`,
+    ]),
+    faq: L([
+      { q: 'How many ppm is 1 %LEL?', a: 'It depends on the gas: 1 %LEL equals the LEL in vol-% times 100 ppm. For a gas with an LEL of 5 vol-%, 1 %LEL is 500 ppm.' },
+      { q: 'How do I convert ppm to %LEL?', a: 'Divide the ppm value by 10,000 to get vol-%, then divide by the LEL in vol-% and multiply by 100.' },
+      { q: 'Where do I find the LEL of my gas?', a: 'In the safety data sheet of the substance or in the documentation of your gas detector. Use the value the detector is calibrated for when you convert its readings.' },
+    ], [
+      { q: 'Wie viele ppm sind 1 % UEG?', a: 'Das hängt vom Gas ab: 1 % UEG entspricht der UEG in Vol.-% mal 100 ppm. Bei einer UEG von 5 Vol.-% sind 1 % UEG also 500 ppm.' },
+      { q: 'Wie rechne ich ppm in % UEG um?', a: 'Den ppm-Wert durch 10.000 teilen, um Vol.-% zu erhalten, dann durch die UEG in Vol.-% teilen und mit 100 multiplizieren.' },
+      { q: 'Wo finde ich die UEG meines Gases?', a: 'Im Sicherheitsdatenblatt des Stoffes oder in der Dokumentation Ihres Gaswarngeräts. Für die Umrechnung von Anzeigen gilt der Wert, auf den das Gerät kalibriert ist.' },
+    ]),
+    sources: [],
+    related: ['gas', 'twa', 'dil'],
+  },
+
+  // 11 -----------------------------------------------------------------------
+  {
+    id: 'ach',
+    slug: L('air-changes-per-hour-calculator', 'luftwechselrate-rechner'),
+    nav: L('Air changes per hour', 'Luftwechselrate'),
+    short: L('Calculate air changes per hour from room size and ventilation flow, and the time to clear a contaminant.',
+             'Luftwechselrate aus Raumgröße und Zuluftvolumenstrom berechnen, dazu die Zeit, bis eine Verunreinigung abgebaut ist.'),
+    title: L('Air Changes per Hour Calculator (ACH) – Room Volume and Airflow', 'Luftwechselrate berechnen – Luftwechsel pro Stunde aus Raumvolumen und Volumenstrom'),
+    h1: L('Air changes per hour calculator (ACH)', 'Luftwechselrate berechnen (Luftwechsel pro Stunde)'),
+    desc: L('Calculate air changes per hour (ACH) from room dimensions and ventilation airflow in m³/h, plus the time to reduce a contaminant by a chosen percentage.',
+            'Luftwechselrate (Luftwechsel pro Stunde) aus Raummaßen und Volumenstrom in m³/h berechnen, dazu die Zeit, bis eine Konzentration um einen gewählten Anteil sinkt.'),
+    lead: L('Air changes per hour (ACH) express how often the ventilation supplies a volume of air equal to the room volume in one hour. From the same two numbers you can estimate how long it takes to clear a contaminant once its source has stopped.',
+            'Die Luftwechselrate gibt an, wie oft die Lüftung in einer Stunde eine Luftmenge zuführt, die dem Raumvolumen entspricht. Aus denselben zwei Zahlen lässt sich abschätzen, wie lange es dauert, bis eine Verunreinigung nach Abschalten der Quelle abgebaut ist.'),
+    fields: [
+      { id: 'l', type: 'number', def: 10, label: L('Room length, m', 'Raumlänge, m') },
+      { id: 'w', type: 'number', def: 8, label: L('Room width, m', 'Raumbreite, m') },
+      { id: 'h', type: 'number', def: 3, label: L('Room height, m', 'Raumhöhe, m') },
+      { id: 'q', type: 'number', def: 1200, label: L('Ventilation airflow, m³/h', 'Zuluftvolumenstrom, m³/h') },
+      { id: 'red', type: 'number', span: true, def: 90, label: L('Reduction to estimate the clearance time for, %', 'Abnahme, für die die Abklingzeit geschätzt wird, %') },
+    ],
+    rows: { ach: L('Air changes per hour', 'Luftwechsel pro Stunde'), vol: L('Room volume', 'Raumvolumen'), min: L('Minutes per air change', 'Minuten pro Luftwechsel'), t: L('Time for the chosen reduction (well-mixed room)', 'Zeit für die gewählte Abnahme (ideal durchmischter Raum)') },
+    compute: function (v, F) {
+      var l = v.l, w = v.w, h = v.h, q = v.q, r = v.red;
+      if (l === null || w === null || h === null || q === null || l <= 0 || w <= 0 || h <= 0 || q <= 0) return null;
+      var vol = l * w * h, ach = q / vol;
+      var rows = [
+        { k: 'ach', v: F(ach, 2), u: '1/h' },
+        { k: 'vol', v: F(vol, 1), u: 'm³', minor: true },
+        { k: 'min', v: F(60 / ach, 1), u: 'min', minor: true },
+      ];
+      if (r !== null && r > 0 && r < 100) rows.push({ k: 't', v: F(60 / ach * Math.log(100 / (100 - r)), 1), u: 'min', minor: true });
+      return rows;
+    },
+    formula: `ACH = Q / V&nbsp;&nbsp;&nbsp;(Q in m³/h, V = L × W × H in m³)<br>t = (60 / ACH) × ln(100 / (100 − reduction %))&nbsp;&nbsp;&nbsp;in minutes`,
+    how: L([
+      `Divide the airflow in m³/h by the room volume in m³ to get air changes per hour. One air change takes 60 / ACH minutes.`,
+      `The clearance time comes from a simple mass balance for a room in which supply air is clean and mixes instantly and completely with the room air, and in which the source has stopped. The concentration then falls exponentially: C(t) = C₀ × e^(−ACH × t). Solving for the time to reach a given reduction gives the formula above, so a 90 % reduction takes about 2.3 air changes and a 99 % reduction about 4.6. Real rooms are not perfectly mixed; corners, partitions and short-circuiting between supply and exhaust slow the clearance, so treat the result as a lower bound, not a guarantee.`,
+    ], [
+      `Den Volumenstrom in m³/h durch das Raumvolumen in m³ teilen ergibt die Luftwechselrate pro Stunde. Ein Luftwechsel dauert 60 / Luftwechselrate Minuten.`,
+      `Die Abklingzeit folgt aus einer einfachen Massenbilanz für einen Raum, in dem die Zuluft sauber ist, sich sofort und vollständig mit der Raumluft mischt und die Quelle abgeschaltet ist. Die Konzentration fällt dann exponentiell: C(t) = C₀ × e^(−n × t), mit n als Luftwechselrate. Löst man nach der Zeit für eine bestimmte Abnahme auf, ergibt sich die Formel oben: Eine Abnahme um 90 % dauert etwa 2,3 Luftwechsel, um 99 % etwa 4,6. Reale Räume sind nicht ideal durchmischt; Ecken, Einbauten und Kurzschlussströmungen zwischen Zu- und Abluft verlangsamen das Abklingen. Behandeln Sie das Ergebnis daher als Untergrenze, nicht als Zusage.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A room of 10 m × 8 m × 3 m has a volume of {vol}. With 1,200 m³/h of supply air it gets {ach} air changes per hour, one every {min}. In a well-mixed room a 90 % reduction of a contaminant takes about {t}.`,
+      `Ein Raum mit 10 m × 8 m × 3 m hat ein Volumen von {vol}. Bei 1.200 m³/h Zuluft ergibt sich eine Luftwechselrate von {ach}, also ein Luftwechsel alle {min}. In einem ideal durchmischten Raum dauert eine Abnahme um 90 % etwa {t}.`) },
+    mistakes: L([
+      `Using the floor area instead of the room volume.`,
+      `Using the nameplate fan flow instead of the measured flow; ducts, filters and dampers reduce it.`,
+      `Counting recirculated air as fresh air. Recirculated air only clears a contaminant if it passes through a filter that removes it.`,
+      `Reading the clearance time as exact. Poor mixing makes the real time longer.`,
+    ], [
+      `Die Grundfläche statt des Raumvolumens verwenden.`,
+      `Den Nennvolumenstrom des Ventilators statt des gemessenen Volumenstroms verwenden; Kanäle, Filter und Klappen verringern ihn.`,
+      `Umluft als Frischluft zählen. Umluft baut eine Verunreinigung nur ab, wenn sie durch einen Filter strömt, der sie entfernt.`,
+      `Die Abklingzeit als exakt ansehen. Schlechte Durchmischung verlängert die tatsächliche Zeit.`,
+    ]),
+    faq: L([
+      { q: 'How do I calculate air changes per hour?', a: 'Divide the ventilation airflow in m³/h by the room volume in m³. A 240 m³ room with 1,200 m³/h has 5 air changes per hour.' },
+      { q: 'How do I convert CFM to air changes per hour?', a: 'Multiply the CFM by 60 to get cubic feet per hour, then divide by the room volume in cubic feet.' },
+      { q: 'How long does it take to clear the air in a room?', a: 'In a well-mixed room a 90 % reduction takes about 2.3 air changes and a 99 % reduction about 4.6. Real rooms usually take longer.' },
+    ], [
+      { q: 'Wie berechne ich die Luftwechselrate?', a: 'Den Volumenstrom der Lüftung in m³/h durch das Raumvolumen in m³ teilen. Ein Raum mit 240 m³ und 1.200 m³/h hat eine Luftwechselrate von 5 pro Stunde.' },
+      { q: 'Wie rechne ich CFM in Luftwechsel pro Stunde um?', a: 'CFM mit 60 multiplizieren, um Kubikfuß pro Stunde zu erhalten, und durch das Raumvolumen in Kubikfuß teilen.' },
+      { q: 'Wie lange dauert es, bis die Raumluft wieder sauber ist?', a: 'In einem ideal durchmischten Raum dauert eine Abnahme um 90 % etwa 2,3 Luftwechsel, um 99 % etwa 4,6. In realen Räumen meist länger.' },
+    ]),
+    sources: [],
+    related: ['duct', 'twa', 'dil'],
   },
 ];
 
 // Order on the home page. Specialist EHS calculators come first because that is where the
 // large general-purpose calculator sites are weakest; generic conversions come last.
 // This is a hypothesis: no keyword-volume data could be obtained (see README).
-const ORDER = ['gas', 'norm', 'o2', 'twa', 'dil', 'db', 'duct', 'pres'];
+const ORDER = ['gas', 'norm', 'o2', 'rate', 'twa', 'lel', 'dil', 'db', 'duct', 'ach', 'pres'];
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
