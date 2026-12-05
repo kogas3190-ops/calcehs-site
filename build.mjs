@@ -1,0 +1,386 @@
+// build.mjs — static site generator for calcehs.com. No dependencies.
+//   node build.mjs          -> writes the site to ./dist
+// Cloudflare: build command "node build.mjs", output directory "dist".
+import fs from 'node:fs';
+import path from 'node:path';
+import { SITE, UI, LEGAL, CALCS } from './content.mjs';
+
+const OUT = process.env.CALCEHS_OUT || 'dist';
+const ENABLE_DE = process.env.CALCEHS_ENABLE_DE ? process.env.CALCEHS_ENABLE_DE === '1' : SITE.enableDe;
+const TEST_MODE = process.env.CALCEHS_TEST === '1'; // skips the impressum completeness check
+const LANGS = ENABLE_DE ? ['en', 'de'] : ['en'];
+const errors = [];
+const fail = (m) => errors.push(m);
+
+// ---- number formatting (same code runs in Node for the SSR output and in the browser) ----
+const F_FACTORY = `function(DEC,TH){return function(n,d,trim){
+  if(n===null||n===undefined||!isFinite(n))return '—';
+  if(n!==0&&(Math.abs(n)<1e-3||Math.abs(n)>=1e9))return n.toExponential(3).replace('.',DEC);
+  var s=Math.abs(n).toFixed(d),p=s.split('.');
+  p[0]=p[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g,TH);
+  if(trim&&p[1]){p[1]=p[1].replace(/0+$/,'');if(!p[1])p.length=1;}
+  return (n<0&&Number(s)!==0?'-':'')+p.join(DEC);}}`;
+const mkF = (loc) => (0, eval)('(' + F_FACTORY + ')')(loc.dec, loc.th);
+
+// ---- reference tests: the build stops if a calculator disagrees with known values ----
+function runTests() {
+  const plain = (n, d) => (n === null ? '—' : Number(n).toFixed(d));
+  const calc = (id) => CALCS.find((c) => c.id === id);
+  const defaults = (c) => {
+    const v = {};
+    for (const f of c.fields) v[f.id] = f.type === 'number' ? (f.def === '' ? null : f.def) : f.def;
+    return v;
+  };
+  const run = (id, over = {}) => {
+    const c = calc(id);
+    const rows = c.compute({ ...defaults(c), ...over }, plain);
+    if (!rows) return null;
+    return Object.fromEntries(rows.map((r) => [r.k, r.v]));
+  };
+  const expect = (label, got, want) => { if (got !== want) fail(`TEST ${label}: got ${got}, expected ${want}`); };
+  let r;
+  r = run('gas'); expect('gas 25C result', r.result, '3.193'); expect('gas 25C Vm', r.vm, '24.465');
+  r = run('gas', { t: 0 }); expect('gas 0C result', r.result, '3.485');
+  r = run('gas', { t: 20 }); expect('gas 20C Vm', r.vm, '24.055'); expect('gas 20C result', r.result, '3.247');
+  r = run('gas', { dir: 'toPpm', val: 3.193 }); expect('gas back to ppm', r.result, '1.000');
+  r = run('o2'); expect('o2 corrected (20.9)', r.corrected, '57.752'); expect('o2 factor (20.9)', r.factor, '1.1550');
+  r = run('o2', { air: 21 }); expect('o2 corrected (21)', r.corrected, '57.692'); expect('o2 factor (21)', r.factor, '1.1538');
+  expect('o2 measured = air', run('o2', { meas: 20.9 }), null);
+  expect('o2 measured above air', run('o2', { meas: 21 }), null);
+  r = run('norm'); expect('norm wet', r.wet, '633.9'); expect('norm dry', r.dry, '557.8');
+  r = run('dil'); expect('dil v1', r.v1, '2.500'); expect('dil diluent', r.dil, '97.500'); expect('dil factor', r.f, '40.0');
+  expect('dil c2>c1', run('dil', { c2: 2000 }), null);
+  r = run('db'); expect('db 85/85/78', r.total, '88.4');
+  r = run('db', { a: 80, b: 80, c: null }); expect('db 80+80', r.total, '83.0');
+  r = run('duct'); expect('duct m3/h', r.m3h, '5429'); expect('duct cfm', r.cfm, '3195'); expect('duct area', r.area, '0.1257');
+  r = run('duct', { shape: 'rect', vel: 5 }); expect('duct rect m3/h', r.m3h, '2700');
+  r = run('pres'); expect('pres kPa', r.kpa, '100.0000'); expect('pres psi', r.psi, '14.5038'); expect('pres atm', r.atm, '0.98692');
+  r = run('twa'); expect('twa', r.twa, '62.5'); expect('twa sampled', r.cov, '480');
+  r = run('twa', { c2: null, d2: null, c3: null, d3: null, gap: 'avg' }); expect('twa avg', r.twa, '120.0');
+}
+
+// ---- helpers ----
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const jsonForScript = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
+const abs = (p) => SITE.baseUrl + p;
+const calcPath = (c, lang) => (lang === 'en' ? '/' : '/de/') + c.slug[lang] + '/';
+const homePath = (lang) => (lang === 'en' ? '/' : '/de/');
+const legalPath = (key, lang) => (lang === 'en' ? '/' : '/de/') + LEGAL[key].slug[lang] + '/';
+const impressumPath = () => '/de/impressum/';
+const calcById = (id) => CALCS.find((c) => c.id === id);
+
+function defaultValues(c) {
+  const v = {};
+  for (const f of c.fields) v[f.id] = f.type === 'number' ? (f.def === '' ? null : f.def) : f.def;
+  return v;
+}
+
+function rowsHtml(rows, c, lang) {
+  if (!rows) return '<div class="line"><span class="k">—</span></div>';
+  return rows.map((r) => {
+    const label = r.t || (c.rows[r.k] && c.rows[r.k][lang]) || r.k;
+    return `<div class="line${r.minor ? ' minor' : ''}"><span class="k">${esc(label)}</span><span class="v">${esc(r.v)}${r.u ? `<small> ${esc(r.u)}</small>` : ''}</span></div>`;
+  }).join('');
+}
+
+function fieldHtml(f, c, lang, vals) {
+  const id = 'f-' + f.id;
+  const hidden = f.showIf && String(vals[f.showIf[0]]) !== String(f.showIf[1]) ? ' hidden' : '';
+  let ctl;
+  if (f.type === 'select') {
+    const opts = f.options.map((o) => `<option value="${esc(o.v)}"${String(o.v) === String(f.def) ? ' selected' : ''}>${esc(o.t[lang])}</option>`).join('');
+    ctl = `<select id="${id}">${opts}</select>`;
+  } else if (f.type === 'text') {
+    ctl = `<input id="${id}" type="text" value="${esc(f.def)}" autocomplete="off">`;
+  } else {
+    ctl = `<input id="${id}" type="number" step="any" inputmode="decimal" value="${f.def === '' ? '' : esc(f.def)}">`;
+  }
+  return `<div class="f${f.span ? ' span' : ''}" id="w-${f.id}"${hidden}><label for="${id}">${esc(f.label[lang])}</label>${ctl}</div>`;
+}
+
+function clientScript(c, lang) {
+  const fields = c.fields.map((f) => ({ id: f.id, type: f.type, showIf: f.showIf || null, sets: f.sets || null, resetSel: f.resetSel || null }));
+  const rows = {};
+  for (const [k, v] of Object.entries(c.rows)) rows[k] = v[lang];
+  return `(function(){
+var FIELDS=${jsonForScript(fields)};
+var ROWS=${jsonForScript(rows)};
+var F=(${F_FACTORY})(${JSON.stringify(UI[lang].locale.dec)},${JSON.stringify(UI[lang].locale.th)});
+var COMPUTE=(${c.compute.toString()});
+var out=document.getElementById('out');
+function el(id){return document.getElementById('f-'+id)}
+function val(f){var e=el(f.id);
+  if(f.type==='number'){var x=parseFloat(e.value);return isNaN(x)?null:x;}
+  if(f.type==='text')return e.value;
+  var s=e.value,n=Number(s);return(s!==''&&!isNaN(n))?n:s;}
+function node(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+function render(rows){
+  out.textContent='';
+  if(!rows){out.appendChild(node('div','line')).appendChild(node('span','k','—'));return;}
+  rows.forEach(function(r){
+    var line=node('div','line'+(r.minor?' minor':''));
+    line.appendChild(node('span','k',r.t||ROWS[r.k]||r.k));
+    var v=node('span','v',r.v);
+    if(r.u){v.appendChild(node('small','',' '+r.u));}
+    line.appendChild(v);out.appendChild(line);});}
+function update(){
+  FIELDS.forEach(function(f){if(f.showIf){document.getElementById('w-'+f.id).hidden=el(f.showIf[0]).value!==String(f.showIf[1]);}});
+  var v={};FIELDS.forEach(function(f){v[f.id]=val(f);});
+  var rows=null;try{rows=COMPUTE(v,F);}catch(e){rows=null;}
+  render(rows);}
+FIELDS.forEach(function(f){
+  var e=el(f.id);
+  e.addEventListener(f.type==='select'?'change':'input',function(){
+    if(f.sets&&e.value!==''){el(f.sets).value=e.value;}
+    if(f.resetSel){el(f.resetSel).value='';}
+    update();});});
+update();
+})();`;
+}
+
+// ---- layout ----
+function layout({ lang, title, desc, path: pagePath, alts, body, script, noindex }) {
+  const u = UI[lang];
+  const altLinks = alts
+    ? Object.entries(alts).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${abs(p)}">`).join('\n') +
+      `\n<link rel="alternate" hreflang="x-default" href="${abs(alts.en)}">`
+    : '';
+  const switchLink = ENABLE_DE && alts && alts[lang === 'en' ? 'de' : 'en']
+    ? `<a href="${alts[lang === 'en' ? 'de' : 'en']}" hreflang="${lang === 'en' ? 'de' : 'en'}" lang="${lang === 'en' ? 'de' : 'en'}">${esc(u.switchTo)}</a>` : '';
+  const footLinks = [
+    `<a href="${legalPath('about', lang)}">${esc(u.about)}</a>`,
+    `<a href="${legalPath('privacy', lang)}">${esc(u.privacy)}</a>`,
+    lang === 'de' ? `<a href="${impressumPath()}">${esc(u.impressum)}</a>` : '',
+  ].filter(Boolean).join(' · ');
+  return `<!doctype html>
+<html lang="${u.htmlLang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${abs(pagePath)}">
+${altLinks}
+${noindex ? '<meta name="robots" content="noindex">' : ''}
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${abs(pagePath)}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">${esc(u.skip)}</a>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="${homePath(lang)}">calc<b>ehs</b></a>
+<nav aria-label="Main"><a href="${homePath(lang)}#calculators">${esc(u.allCalcs)}</a> ${switchLink}</nav>
+</div></header>
+<main id="main" class="wrap">
+${body}
+</main>
+<footer class="foot"><div class="wrap">
+<p>${esc(u.disclaimer)}</p>
+<p>${footLinks} · © ${new Date().getFullYear()} ${esc(SITE.name)}</p>
+</div></footer>
+${script ? `<script>${script}</script>` : ''}
+</body>
+</html>
+`;
+}
+
+// ---- pages ----
+function calcPage(c, lang) {
+  const u = UI[lang];
+  const vals = defaultValues(c);
+  const F = mkF(u.locale);
+  const rows = c.compute(vals, F);
+  if (!rows) fail(`${c.id}: default inputs give no result`);
+  const rowMap = {};
+  (rows || []).forEach((r) => { rowMap[r.k] = r.v + (r.u ? ' ' + r.u : ''); });
+  let example = esc(c.example.text[lang]);
+  example = example.replace(/\{(\w+)\}/g, (m, k) => {
+    if (!(k in rowMap)) { fail(`${c.id}/${lang}: example placeholder ${m} has no matching row`); return m; }
+    return rowMap[k];
+  });
+  const alts = {}; for (const l of LANGS) alts[l] = calcPath(c, l);
+  const related = c.related.map((id) => {
+    const r = calcById(id);
+    return `<li><a href="${calcPath(r, lang)}">${esc(r.h1[lang])}</a><span>${esc(r.short[lang])}</span></li>`;
+  }).join('');
+  const body = `
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${homePath(lang)}">calcehs</a> / <span>${esc(c.nav[lang])}</span></nav>
+<h1>${esc(c.h1[lang])}</h1>
+<p class="lead">${esc(c.lead[lang])}</p>
+<section class="tool" aria-labelledby="tool-h">
+<h2 id="tool-h" class="sr">${esc(u.calculator)}</h2>
+<form class="fields" onsubmit="return false">${c.fields.map((f) => fieldHtml(f, c, lang, vals)).join('')}</form>
+<div class="read" id="out" aria-live="polite" aria-label="${esc(u.result)}">${rowsHtml(rows, c, lang)}</div>
+</section>
+<section><h2>${esc(u.formula)}</h2><div class="eq">${c.formula}</div></section>
+<section><h2>${esc(u.how)}</h2>${c.how[lang].map((p) => `<p>${p}</p>`).join('')}</section>
+<section><h2>${esc(u.example)}</h2><p>${example}</p></section>
+<section><h2>${esc(u.mistakes)}</h2><ul>${c.mistakes[lang].map((m) => `<li>${m}</li>`).join('')}</ul></section>
+<section><h2>${esc(u.faq)}</h2>${c.faq[lang].map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>
+${c.sources.length ? `<section><h2>${esc(u.sources)}</h2><p class="small">${esc(u.checked)} ${esc(SITE.verified)}.</p><ul class="src">${c.sources.map((s) => `<li><a href="${esc(s.u)}" rel="noopener" target="_blank">${esc(s.t)}</a></li>`).join('')}</ul></section>` : ''}
+<section><h2>${esc(u.related)}</h2><ul class="rel">${related}</ul></section>
+<p class="stamp">${esc(u.updated)}: ${esc(SITE.updated)}</p>`;
+  return layout({ lang, title: `${c.title[lang]} | ${SITE.name}`, desc: c.desc[lang], path: calcPath(c, lang), alts, body, script: clientScript(c, lang) });
+}
+
+function homePage(lang) {
+  const u = UI[lang];
+  const alts = {}; for (const l of LANGS) alts[l] = homePath(l);
+  const cards = CALCS.map((c) => `<li><a href="${calcPath(c, lang)}"><strong>${esc(c.nav[lang])}</strong><span>${esc(c.short[lang])}</span></a></li>`).join('');
+  const body = `
+<h1>${esc(u.homeH1)}</h1>
+<p class="lead">${esc(u.homeLead)}</p>
+<section id="calculators"><h2>${esc(u.allCalcs)}</h2><ul class="cards">${cards}</ul></section>
+<p class="stamp">${esc(u.updated)}: ${esc(SITE.updated)}</p>`;
+  return layout({ lang, title: u.homeTitle, desc: u.homeDesc, path: homePath(lang), alts, body });
+}
+
+function legalPage(key, lang) {
+  const alts = {}; for (const l of LANGS) alts[l] = legalPath(key, l);
+  let html = LEGAL[key].html[lang];
+  if (key === 'about' && SITE.contactEmail) {
+    const label = lang === 'en' ? 'Contact' : 'Kontakt';
+    html += `<h2>${label}</h2><p>${esc(SITE.contactEmail)}</p>`;
+  }
+  const body = `<h1>${esc(LEGAL[key].title[lang])}</h1><div class="prose">${html}</div>`;
+  return layout({ lang, title: `${LEGAL[key].title[lang]} | ${SITE.name}`, desc: LEGAL[key].title[lang], path: legalPath(key, lang), alts, body });
+}
+
+function impressumPage() {
+  const im = SITE.impressum;
+  const body = `<h1>Impressum</h1><div class="prose"><p>Anbieter dieser Website:</p><p>${esc(im.name)}<br>${esc(im.address).replace(/\n/g, '<br>')}</p><p>E-Mail: ${esc(im.email)}</p></div>`;
+  return layout({ lang: 'de', title: `Impressum | ${SITE.name}`, desc: 'Impressum', path: impressumPath(), alts: null, body });
+}
+
+const CSS = `:root{--bg:#f6f7f9;--panel:#fff;--ink:#14191f;--ink2:#56626f;--rule:#d5dbe2;--accent:#1f4d8f;--accent-ink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--panel:#1a2026;--ink:#e6eaee;--ink2:#98a3ae;--rule:#2d3640;--accent:#82b2e8;--accent-ink:#0d1722}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:8px;z-index:9}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.top{border-bottom:1px solid var(--rule);background:var(--panel)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.15rem;color:var(--ink);text-decoration:none;letter-spacing:-.02em}.brand b{color:var(--accent)}
+.top nav{display:flex;gap:16px;font-size:.92rem}.top nav a{color:var(--ink2);text-decoration:none}.top nav a:hover{color:var(--accent)}
+main{padding-top:24px;padding-bottom:40px}
+h1{font-size:clamp(1.55rem,4.5vw,2.1rem);line-height:1.2;letter-spacing:-.02em;margin:.3em 0 .4em}
+h2{font-size:1.2rem;margin:1.8em 0 .5em;letter-spacing:-.01em}
+h3{font-size:1rem;margin:1.2em 0 .2em}
+p{margin:.5em 0;max-width:68ch}
+.lead{font-size:1.06rem;color:var(--ink2)}
+a{color:var(--accent)}
+.crumbs{font-size:.85rem;color:var(--ink2)}.crumbs a{color:var(--ink2)}
+.tool{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px;margin:18px 0 8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-width:0}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f[hidden]{display:none}.f.span{grid-column:1/-1}
+label{font-size:.82rem;color:var(--ink2);font-weight:600}
+input,select{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.read{min-width:0;border-top:3px solid var(--accent);align-self:stretch}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.line .k{font-size:.85rem;color:var(--ink2)}
+.line .v{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.45rem;text-align:right;overflow-wrap:anywhere}
+.line.minor .v{font-size:1.05rem;font-weight:600}
+.line small{font-size:.8rem;font-weight:500;color:var(--ink2)}
+.eq{background:var(--panel);border-left:3px solid var(--accent);padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;overflow-x:auto;line-height:1.9}
+ul{padding-left:1.2em;max-width:68ch}li{margin:.3em 0}
+.rel,.cards{list-style:none;padding:0;max-width:none}
+.rel li{display:flex;flex-direction:column;border-bottom:1px solid var(--rule);padding:8px 0}.rel span{font-size:.88rem;color:var(--ink2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cards a{display:block;height:100%;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;text-decoration:none;color:var(--ink)}
+.cards a:hover{border-color:var(--accent)}.cards strong{display:block;margin-bottom:4px}.cards span{font-size:.9rem;color:var(--ink2)}
+.small{font-size:.88rem;color:var(--ink2)}.src li{overflow-wrap:anywhere}
+.stamp{font-size:.82rem;color:var(--ink2);margin-top:2em}
+.prose h2{font-size:1.1rem}
+.foot{border-top:1px solid var(--rule);background:var(--panel);font-size:.85rem;color:var(--ink2);padding:18px 0 28px}.foot a{color:var(--ink2)}
+@media (max-width:720px){.tool{grid-template-columns:minmax(0,1fr);padding:14px}.fields{gap:10px}}
+@media (max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
+`;
+
+// ---- build ----
+function main() {
+  runTests();
+  if (ENABLE_DE && !TEST_MODE) {
+    for (const k of ['name', 'address', 'email']) if (!SITE.impressum[k]) fail(`Impressum: "${k}" is empty. German pages cannot be published without it (SITE.impressum in content.mjs).`);
+  }
+  // required texts
+  for (const c of CALCS) {
+    for (const l of ['en', 'de']) {
+      for (const key of ['title', 'h1', 'desc', 'lead', 'short', 'nav', 'slug', 'how', 'mistakes', 'faq', 'example']) {
+        const val = key === 'example' ? c.example.text : c[key];
+        if (!val || !val[l] || (Array.isArray(val[l]) && !val[l].length)) fail(`${c.id}: missing ${key}.${l}`);
+      }
+      if (c.desc[l] && c.desc[l].length > 175) fail(`${c.id}: desc.${l} is ${c.desc[l].length} chars (max 175)`);
+      for (const f of c.fields) if (!f.label[l]) fail(`${c.id}.${f.id}: missing label.${l}`);
+    }
+    c.related.forEach((id) => { if (!calcById(id)) fail(`${c.id}: unknown related id ${id}`); });
+    if (!Array.isArray(c.sources)) fail(`${c.id}: sources list missing (use [] only if the page makes no factual claims from outside sources)`);
+    else c.sources.forEach((s) => { if (!/^https:\/\//.test(s.u) || !s.t) fail(`${c.id}: bad source entry ${JSON.stringify(s)}`); });
+  }
+  if (errors.length) return;
+
+  fs.rmSync(OUT, { recursive: true, force: true });
+  const urls = []; // {path, alts}
+  const write = (p, content) => {
+    const file = p.endsWith('/') ? path.join(OUT, p, 'index.html') : path.join(OUT, p);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  };
+  for (const lang of LANGS) {
+    write(homePath(lang), homePage(lang));
+    const alts = (fn) => Object.fromEntries(LANGS.map((l) => [l, fn(l)]));
+    urls.push({ path: homePath(lang), alts: alts(homePath) });
+    for (const c of CALCS) { write(calcPath(c, lang), calcPage(c, lang)); urls.push({ path: calcPath(c, lang), alts: alts((l) => calcPath(c, l)) }); }
+    for (const key of ['about', 'privacy']) { write(legalPath(key, lang), legalPage(key, lang)); urls.push({ path: legalPath(key, lang), alts: alts((l) => legalPath(key, l)) }); }
+  }
+  if (ENABLE_DE) { write(impressumPath(), impressumPage()); urls.push({ path: impressumPath(), alts: null }); }
+
+  // duplicate path check
+  const seen = new Set();
+  for (const u of urls) { if (seen.has(u.path)) fail(`duplicate URL ${u.path}`); seen.add(u.path); }
+
+  const sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'];
+  for (const u of urls) {
+    sm.push(`<url><loc>${abs(u.path)}</loc><lastmod>${SITE.updated}</lastmod>`);
+    if (u.alts && LANGS.length > 1) {
+      for (const [l, p] of Object.entries(u.alts)) sm.push(`<xhtml:link rel="alternate" hreflang="${l}" href="${abs(p)}"/>`);
+      sm.push(`<xhtml:link rel="alternate" hreflang="x-default" href="${abs(u.alts.en)}"/>`);
+    }
+    sm.push('</url>');
+  }
+  sm.push('</urlset>');
+  write('/sitemap.xml', sm.join('\n') + '\n');
+  write('/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
+  write('/style.css', CSS);
+  write('/favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1f4d8f"/><text x="16" y="22" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">cE</text></svg>\n');
+  write('/_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/style.css\n  Cache-Control: public, max-age=3600\n`);
+  write('/404.html', layout({ lang: 'en', title: `${UI.en.pageNotFound} | ${SITE.name}`, desc: UI.en.pageNotFound, path: '/404.html', alts: null, noindex: true,
+    body: `<h1>${esc(UI.en.pageNotFound)}</h1><p><a href="/">${esc(UI.en.backHome)}</a></p>` }));
+
+  // link check: every internal href must exist in the output
+  const files = [];
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : files.push(p); } })(OUT);
+  for (const f of files.filter((x) => x.endsWith('.html'))) {
+    const html = fs.readFileSync(f, 'utf8');
+    for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+      const t = m[1];
+      const target = t.endsWith('/') ? path.join(OUT, t, 'index.html') : path.join(OUT, t);
+      if (!fs.existsSync(target)) fail(`${f}: broken internal link ${t}`);
+    }
+    if (/undefined|\[object|\{\w+\}/.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) fail(`${f}: leftover placeholder or undefined in text`);
+  }
+}
+
+main();
+if (errors.length) {
+  console.error('\nBUILD FAILED:\n' + errors.map((e) => ' - ' + e).join('\n') + '\n');
+  process.exit(1);
+}
+console.log(`OK: built ${LANGS.join('+')} to ./${OUT}`);
