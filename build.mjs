@@ -67,6 +67,12 @@ function runTests() {
   expect('lel zero LEL', run('lel', { lel: 0 }), null);
   r = run('ach'); expect('ach', r.ach, '5.00'); expect('ach vol', r.vol, '240.0'); expect('ach min', r.min, '12.0'); expect('ach t90', r.t, '27.6');
   r = run('ach', { red: 99 }); expect('ach t99', r.t, '55.3');
+  // f19: EPA Method 19 Eq. 19-1/19-6 with Table 19-1/19-2 values; expected values from an independent Python calculation (2026-12-07)
+  r = run('f19'); expect('f19 NOx gas 3% O2', r.e, '0.0364'); expect('f19 ng/J', r.ng, '15.66'); expect('f19 Fd gas', r.f, '8710'); expect('f19 O2 factor', r.k, '1.1676');
+  r = run('f19', { dil: 15 }); expect('f19 NOx gas 15% O2', r.e, '0.1105');
+  r = run('f19', { fuel: 'bit', cu: 'so2', c: 200, basis: 'co2', dil: 12 }); expect('f19 SO2 coal CO2 basis', r.e, '0.4980'); expect('f19 Fc bituminous', r.f, '1800');
+  r = run('f19', { fuel: 'oil', cu: 'mg', c: 50 }); expect('f19 mg/scm oil', r.e, '0.0335');
+  expect('f19 O2 at air', run('f19', { dil: 20.9 }), null);
 }
 
 // ---- helpers ----

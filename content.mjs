@@ -42,7 +42,7 @@ export const UI = {
     homeTitle: 'calcehs – calculators for gas, emissions, noise and exposure',
     homeH1: 'Calculators for environmental, health and safety work',
     homeLead: 'Free, browser-based calculators for gas concentrations, stack emission corrections, ventilation, noise and exposure averages. Every page shows the formula it uses, the assumptions behind it and a worked example.',
-    homeDesc: 'Free EHS calculators: ppm to mg/m³, oxygen correction, normal volume, dilution, decibel addition, duct airflow, air changes per hour, %LEL to ppm, emission rate, pressure units and 8-hour TWA.',
+    homeDesc: 'Free EHS calculators: ppm to mg/m³, oxygen correction, normal volume, dilution, decibel addition, duct airflow, air changes per hour, %LEL to ppm, emission rate, lb/MMBtu with F factors, pressure units and 8-hour TWA.',
     pageNotFound: 'Page not found',
     backHome: 'Back to all calculators',
   },
@@ -276,7 +276,7 @@ export const CALCS = [
       { t: '13. BImSchV, Anlage 5, Umrechnungsformel (formula defined with E_B, E_M, O_B, O_M)', u: 'https://www.gesetze-im-internet.de/bimschv_13_2021/anlage_5.html' },
       { t: 'Directive 2010/75/EU, Annex V, Part 1 (reference oxygen contents 6 %, 3 %, 15 %; UK-retained text)', u: 'https://legislation.gov.uk/eudr/2010/75/annex/V/part/1/division/1' },
     ],
-    related: ['norm', 'gas', 'rate'],
+    related: ['norm', 'gas', 'f19', 'rate'],
   },
 
   // 3 ------------------------------------------------------------------------
@@ -769,7 +769,7 @@ export const CALCS = [
       { q: 'Welchen Volumenstrom nehme ich, Betriebs- oder Normzustand?', a: 'Den, der zur Konzentration passt. Bezieht sich die Konzentration auf Normkubikmeter, nehmen Sie den Normvolumenstrom; gilt sie im Betriebszustand, den Betriebsvolumenstrom.' },
     ]),
     sources: [],
-    related: ['norm', 'o2', 'duct'],
+    related: ['norm', 'o2', 'f19', 'duct'],
   },
 
   // 10 -----------------------------------------------------------------------
@@ -909,10 +909,109 @@ export const CALCS = [
     sources: [],
     related: ['duct', 'twa', 'dil'],
   },
+  {
+    id: 'f19',
+    slug: L('lb-mmbtu-f-factor-calculator', 'lb-mmbtu-f-faktor-rechner'),
+    nav: L('lb/MMBtu (F factor)', 'lb/MMBtu (F-Faktor)'),
+    short: L('Convert a stack concentration (ppm NOx, ppm SO₂ or mg/scm) to an emission rate in lb/MMBtu with EPA Method 19 F factors.',
+             'Eine Abgaskonzentration (ppm NOx, ppm SO₂ oder mg/m³) mit den F-Faktoren der EPA-Methode 19 in eine Emissionsrate in lb/MMBtu umrechnen.'),
+    title: L('lb/MMBtu Calculator – EPA Method 19 F Factor Emission Rate', 'lb/MMBtu-Rechner – Emissionsrate mit F-Faktor nach EPA-Methode 19'),
+    h1: L('lb/MMBtu calculator (EPA Method 19 F factor)', 'lb/MMBtu-Rechner (F-Faktor nach EPA-Methode 19)'),
+    desc: L('Convert ppm NOx, ppm SO₂ or mg/scm to lb/MMBtu and ng/J with EPA Method 19 F factors (Fd or Fc) for gas, oil, coal and wood. Equations 19-1 and 19-6, example, FAQ.',
+            'ppm NOx, ppm SO₂ oder mg/m³ mit den F-Faktoren der EPA-Methode 19 (Fd oder Fc) in lb/MMBtu und ng/J umrechnen, für Gas, Öl, Kohle und Holz. Gleichungen 19-1 und 19-6.'),
+    lead: L('US emission limits for boilers and other combustion units are often written in pounds per million Btu of heat input (lb/MMBtu). EPA Method 19 turns a measured stack concentration into that rate with an F factor, the volume of combustion gas produced per unit of fuel heat, so you do not need the stack flow or the fuel rate.',
+            'US-Emissionsgrenzwerte für Kessel und andere Feuerungen sind oft in Pfund je Million Btu Wärmezufuhr (lb/MMBtu) angegeben. Die EPA-Methode 19 rechnet eine gemessene Abgaskonzentration mit einem F-Faktor – dem Abgasvolumen je Wärmeeinheit des Brennstoffs – in diese Rate um; Abgasvolumenstrom und Brennstoffmenge werden dafür nicht gebraucht.'),
+    fields: [
+      { id: 'fuel', type: 'select', span: true, def: 'ng', label: L('Fuel (EPA Method 19, Table 19-2)', 'Brennstoff (EPA-Methode 19, Tabelle 19-2)'),
+        options: [
+          { v: 'ng', t: L('Natural gas (Fd 8,710 / Fc 1,040)', 'Erdgas (Fd 8.710 / Fc 1.040)') },
+          { v: 'pr', t: L('Propane (Fd 8,710 / Fc 1,190)', 'Propan (Fd 8.710 / Fc 1.190)') },
+          { v: 'bu', t: L('Butane (Fd 8,710 / Fc 1,250)', 'Butan (Fd 8.710 / Fc 1.250)') },
+          { v: 'oil', t: L('Oil – crude, residual or distillate (Fd 9,190 / Fc 1,420)', 'Öl – Roh-, Rückstands- oder Destillatöl (Fd 9.190 / Fc 1.420)') },
+          { v: 'bit', t: L('Coal, bituminous (Fd 9,780 / Fc 1,800)', 'Steinkohle, bituminös (Fd 9.780 / Fc 1.800)') },
+          { v: 'ant', t: L('Coal, anthracite (Fd 10,100 / Fc 1,970)', 'Anthrazit (Fd 10.100 / Fc 1.970)') },
+          { v: 'lig', t: L('Coal, lignite (Fd 9,860 / Fc 1,910)', 'Braunkohle (Fd 9.860 / Fc 1.910)') },
+          { v: 'wood', t: L('Wood (Fd 9,240 / Fc 1,830)', 'Holz (Fd 9.240 / Fc 1.830)') },
+          { v: 'bark', t: L('Wood bark (Fd 9,600 / Fc 1,920)', 'Rinde (Fd 9.600 / Fc 1.920)') },
+          { v: 'msw', t: L('Municipal solid waste (Fd 9,570 / Fc 1,820)', 'Siedlungsabfall (Fd 9.570 / Fc 1.820)') },
+          { v: 'custom', t: L('Other – enter my own F factor', 'Anderer – eigenen F-Faktor eingeben') },
+        ] },
+      { id: 'fcus', type: 'number', span: true, def: 8710, showIf: ['fuel', 'custom'], label: L('Your F factor, scf/MMBtu (Fd for the O₂ basis, Fc for the CO₂ basis)', 'Eigener F-Faktor, scf/MMBtu (Fd bei O₂-Bezug, Fc bei CO₂-Bezug)') },
+      { id: 'cu', type: 'select', def: 'nox', label: L('Concentration unit (dry basis)', 'Einheit der Konzentration (trocken)'),
+        options: [
+          { v: 'nox', t: L('ppm NOx (as NO₂)', 'ppm NOx (als NO₂)') },
+          { v: 'so2', t: L('ppm SO₂', 'ppm SO₂') },
+          { v: 'mg', t: L('mg/scm (at 20 °C, 760 mm Hg)', 'mg/m³ (bei 20 °C, 760 mm Hg)') },
+        ] },
+      { id: 'c', type: 'number', def: 30, label: L('Measured concentration, dry', 'Gemessene Konzentration, trocken') },
+      { id: 'basis', type: 'select', def: 'o2', label: L('Diluent measured', 'Gemessenes Bezugsgas'),
+        options: [{ v: 'o2', t: L('O₂, dry (Eq. 19-1)', 'O₂, trocken (Gl. 19-1)') }, { v: 'co2', t: L('CO₂, dry (Eq. 19-6)', 'CO₂, trocken (Gl. 19-6)') }] },
+      { id: 'dil', type: 'number', def: 3, label: L('O₂ or CO₂ reading, vol-% dry', 'O₂- bzw. CO₂-Messwert, Vol.-% trocken') },
+    ],
+    rows: { e: L('Emission rate', 'Emissionsrate'), ng: L('Emission rate', 'Emissionsrate'), f: L('F factor used', 'Verwendeter F-Faktor'), k: L('Diluent factor', 'Bezugsfaktor') },
+    compute: function (v, F) {
+      var T = { ng: [8710, 1040], pr: [8710, 1190], bu: [8710, 1250], oil: [9190, 1420], bit: [9780, 1800], ant: [10100, 1970],
+        lig: [9860, 1910], wood: [9240, 1830], bark: [9600, 1920], msw: [9570, 1820] };
+      var co2 = v.basis === 'co2';
+      var f = v.fuel === 'custom' ? v.fcus : (T[v.fuel] ? T[v.fuel][co2 ? 1 : 0] : null);
+      var c = v.c, d = v.dil;
+      if (f === null || c === null || d === null || f <= 0 || c < 0 || d <= 0) return null;
+      var perUnit = { nox: 1.194e-7, so2: 1.660e-7, mg: 1e6 / 1.602e13 }[v.cu];
+      if (!perUnit) return null;
+      var k;
+      if (co2) { if (d > 100) return null; k = 100 / d; }
+      else { if (d >= 20.9) return null; k = 20.9 / (20.9 - d); }
+      var e = c * perUnit * f * k;
+      return [
+        { k: 'e', v: F(e, 4), u: 'lb/MMBtu' },
+        { k: 'ng', v: F(e * 453.59237 / 1055.05585262 * 1000, 2), u: 'ng/J', minor: true },
+        { k: 'f', v: F(f, 0), u: 'scf/MMBtu', minor: true },
+        { k: 'k', v: F(k, 4), u: '', minor: true },
+      ];
+    },
+    formula: `O₂ basis (Eq. 19-1): E = C<sub>d</sub> × F<sub>d</sub> × 20.9 / (20.9 − %O₂<sub>d</sub>)<br>CO₂ basis (Eq. 19-6): E = C<sub>d</sub> × F<sub>c</sub> × 100 / %CO₂<sub>d</sub><br>C<sub>d</sub> in lb/scf: ppm NOx × 1.194 × 10⁻⁷ · ppm SO₂ × 1.660 × 10⁻⁷ · mg/scm × 10⁶ / 1.602 × 10¹³ (Table 19-1)<br>1 lb/MMBtu ≈ 429.92 ng/J`,
+    how: L([
+      `An F factor is the volume of flue gas that burning a fuel produces per million Btu of heat. Method 19 gives a dry factor F<sub>d</sub> (all combustion products except water) and a carbon factor F<sub>c</sub> (carbon dioxide only), in standard cubic feet per million Btu at 20 °C and 760 mm Hg. Multiplying a pollutant concentration in lb/scf by F<sub>d</sub> gives pounds of pollutant per million Btu for gas that contains no excess air.`,
+      `Real flue gas is diluted with excess air. The term 20.9 / (20.9 − %O₂) scales the result back to zero excess air, using the dry oxygen reading measured with the pollutant. With a CO₂ analyser instead, 100 / %CO₂ does the same with F<sub>c</sub>. This calculator covers the two dry-basis equations; Method 19 has further equations for wet or mixed wet/dry readings, for fuel mixtures and for fuel-sampling methods.`,
+      `The concentration must be in lb/scf, so ppm and mg/scm values are converted with the factors of Table 19-1. The table values for ppm already include the molar mass of SO₂ or of NOx expressed as NO₂, which is why the unit choice matters. The ng/J line is the same result converted with 1 lb = 453.59237 g and 1 Btu = 1055.056 J.`,
+    ], [
+      `Ein F-Faktor ist das Abgasvolumen, das bei der Verbrennung eines Brennstoffs je Million Btu Wärme entsteht. Die Methode 19 nennt einen trockenen Faktor F<sub>d</sub> (alle Verbrennungsprodukte außer Wasser) und einen Kohlenstofffaktor F<sub>c</sub> (nur Kohlendioxid), in Standard-Kubikfuß je Million Btu bei 20 °C und 760 mm Hg. Konzentration in lb/scf mal F<sub>d</sub> ergibt Pfund Schadstoff je Million Btu für Abgas ohne Luftüberschuss.`,
+      `Echtes Abgas ist durch Luftüberschuss verdünnt. Der Term 20,9 / (20,9 − %O₂) rechnet mit dem zugleich gemessenen trockenen Sauerstoffgehalt auf null Luftüberschuss zurück. Mit einem CO₂-Analysator leistet 100 / %CO₂ dasselbe mit F<sub>c</sub>. Der Rechner deckt die beiden Gleichungen für trockene Messwerte ab; die Methode 19 enthält weitere Gleichungen für feuchte oder gemischte Messwerte, für Brennstoffgemische und für Verfahren mit Brennstoffproben.`,
+      `Die Konzentration muss in lb/scf vorliegen; ppm- und mg/m³-Werte werden daher mit den Faktoren der Tabelle 19-1 umgerechnet. Die ppm-Faktoren enthalten bereits die molare Masse von SO₂ bzw. von NOx als NO₂ – deshalb kommt es auf die gewählte Einheit an. Die Zeile in ng/J ist dasselbe Ergebnis, umgerechnet mit 1 lb = 453,59237 g und 1 Btu = 1055,056 J. In Europa werden Grenzwerte für Feuerungen meist in mg/m³ bei Bezugs-O₂ angegeben; dafür ist der Rechner für den Sauerstoffbezug gedacht.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A natural gas boiler with 30 ppm NOx and 3 % O₂, both dry: C = 30 × 1.194 × 10⁻⁷ = 3.582 × 10⁻⁶ lb/scf. E = 3.582 × 10⁻⁶ × 8,710 × 20.9 / (20.9 − 3) = {e}, or {ng}.`,
+      `Ein Erdgaskessel mit 30 ppm NOx und 3 % O₂, beides trocken: C = 30 × 1,194 × 10⁻⁷ = 3,582 × 10⁻⁶ lb/scf. E = 3,582 × 10⁻⁶ × 8.710 × 20,9 / (20,9 − 3) = {e} bzw. {ng}.`) },
+    mistakes: L([
+      `Mixing a wet concentration with a dry O₂ reading. Equations 19-1 and 19-6 need both values on a dry basis.`,
+      `Entering mg/m³ at 0 °C (Nm³). Method 19 standard conditions are 20 °C and 760 mm Hg; convert first, otherwise the result is about 7 % high.`,
+      `Using F<sub>d</sub> with a CO₂ reading or F<sub>c</sub> with an O₂ reading. The fuel list picks the right one for the basis you choose.`,
+      `Choosing ppm SO₂ for a NOx reading or the other way round. The Table 19-1 factors differ because the molar masses differ.`,
+    ], [
+      `Eine feuchte Konzentration mit einem trockenen O₂-Wert kombinieren. Die Gleichungen 19-1 und 19-6 verlangen beide Werte trocken.`,
+      `mg/m³ bei 0 °C (Nm³) eingeben. Die Standardbedingungen der Methode 19 sind 20 °C und 760 mm Hg; vorher umrechnen, sonst liegt das Ergebnis etwa 7 % zu hoch.`,
+      `F<sub>d</sub> mit einem CO₂-Wert oder F<sub>c</sub> mit einem O₂-Wert verwenden. Die Brennstoffliste wählt den passenden Faktor zum gewählten Bezugsgas.`,
+      `ppm SO₂ für einen NOx-Wert wählen oder umgekehrt. Die Faktoren der Tabelle 19-1 unterscheiden sich, weil die molaren Massen verschieden sind.`,
+    ]),
+    faq: L([
+      { q: 'How do I convert ppm NOx to lb/MMBtu?', a: 'Multiply ppm NOx by 1.194 × 10⁻⁷ to get lb/scf, then by the dry F factor of the fuel and by 20.9 / (20.9 − %O₂ dry). For natural gas the F factor is 8,710 scf/MMBtu.' },
+      { q: 'What F factor should I use for natural gas?', a: 'EPA Method 19 Table 19-2 lists Fd = 8,710 dscf/MMBtu and Fc = 1,040 scf/MMBtu for natural gas. The rule or permit that applies to your unit may require a fuel-specific F factor instead.' },
+      { q: 'What does 20.9 / (20.9 − %O₂) do?', a: 'It removes the dilution caused by excess air. 20.9 is the oxygen content of dry air used in Method 19; at 0 % O₂ the factor is 1.' },
+    ], [
+      { q: 'Wie rechne ich ppm NOx in lb/MMBtu um?', a: 'ppm NOx mal 1,194 × 10⁻⁷ ergibt lb/scf; das mit dem trockenen F-Faktor des Brennstoffs und mit 20,9 / (20,9 − %O₂ trocken) multiplizieren. Für Erdgas beträgt der F-Faktor 8.710 scf/MMBtu.' },
+      { q: 'Welchen F-Faktor verwende ich für Erdgas?', a: 'Die Tabelle 19-2 der EPA-Methode 19 nennt für Erdgas Fd = 8.710 dscf/MMBtu und Fc = 1.040 scf/MMBtu. Die für Ihre Anlage geltende Vorschrift kann stattdessen einen brennstoffspezifischen F-Faktor verlangen.' },
+      { q: 'Was bewirkt 20,9 / (20,9 − %O₂)?', a: 'Er rechnet die Verdünnung durch Luftüberschuss heraus. 20,9 ist der in der Methode 19 verwendete Sauerstoffgehalt trockener Luft; bei 0 % O₂ ist der Faktor 1.' },
+    ]),
+    sources: [
+      { t: 'US EPA, Method 19 (40 CFR Part 60, Appendix A-7): Eq. 19-1, Eq. 19-6, Table 19-1, Table 19-2', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_19.pdf' },
+      { t: 'eCFR, 40 CFR Part 60, Appendix A-7 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-7%20to%20Part%2060' },
+    ],
+    related: ['o2', 'gas', 'rate', 'norm'],
+  },
 ];
 
 // Order on the home page. Specialist EHS calculators come first because that is where the
 // large general-purpose calculator sites are weakest; generic conversions come last.
 // This is a hypothesis: no keyword-volume data could be obtained (see README).
-const ORDER = ['gas', 'norm', 'o2', 'rate', 'twa', 'lel', 'dil', 'db', 'duct', 'ach', 'pres'];
+const ORDER = ['gas', 'norm', 'o2', 'f19', 'rate', 'twa', 'lel', 'dil', 'db', 'duct', 'ach', 'pres'];
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
