@@ -14,6 +14,8 @@ export const SITE = {
   contactEmail: '',
   // Required for German pages (the build stops if enableDe is true and a field is empty).
   impressum: { name: '', address: '', email: '' },
+  // Google AdSense publisher ID. Adds the site-verification meta tag and /ads.txt. No ad code is loaded by this alone.
+  adsenseClient: 'ca-pub-6314440172029214',
 };
 
 export const UI = {
@@ -101,13 +103,13 @@ export const LEGAL = {
 <h2>Hosting and server logs</h2>
 <p>The site is delivered through Cloudflare. As with any web server, technical data such as your IP address, the requested page, the time and your browser type may be processed by the hosting provider to deliver the pages and to protect them against abuse.</p>
 <h2>Cookies, analytics and advertising</h2>
-<p>The calculators do not set cookies and do not store anything about you. This page will be updated before any analytics or advertising is added to the site.</p>
+<p>The calculators do not set cookies and do not store anything about you. The site has been submitted to Google AdSense for review. At this stage only a verification tag and an ads.txt file are published; no ads are shown, no advertising code is loaded and no advertising cookies are set. This page will be updated before any ads or analytics are switched on.</p>
 <p>This text is a plain-language description of how the site works. It is not legal advice.</p>`,
       `<p>Diese Website besteht aus statischen Seiten mit Rechnern, die vollständig in Ihrem Browser laufen. Die eingegebenen Werte werden auf Ihrem Gerät verarbeitet und nicht an unseren Server übertragen.</p>
 <h2>Hosting und Server-Logs</h2>
 <p>Die Website wird über Cloudflare ausgeliefert. Wie bei jedem Webserver können technische Daten wie Ihre IP-Adresse, die aufgerufene Seite, der Zeitpunkt und der Browsertyp vom Hosting-Anbieter verarbeitet werden, um die Seiten auszuliefern und vor Missbrauch zu schützen.</p>
 <h2>Cookies, Analyse und Werbung</h2>
-<p>Die Rechner setzen keine Cookies und speichern nichts über Sie. Diese Seite wird aktualisiert, bevor Analyse- oder Werbedienste eingebunden werden.</p>
+<p>Die Rechner setzen keine Cookies und speichern nichts über Sie. Die Website wurde bei Google AdSense zur Prüfung eingereicht. Derzeit sind nur ein Bestätigungs-Tag und eine ads.txt-Datei veröffentlicht; es wird keine Werbung angezeigt, kein Werbecode geladen und es werden keine Werbe-Cookies gesetzt. Diese Seite wird aktualisiert, bevor Werbung oder Analysedienste eingeschaltet werden.</p>
 <p>Dieser Text beschreibt in einfachen Worten, wie die Website funktioniert. Er ist keine Rechtsberatung.</p>`
     ),
   },

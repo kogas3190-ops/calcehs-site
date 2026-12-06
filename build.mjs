@@ -170,6 +170,7 @@ function layout({ lang, title, desc, path: pagePath, alts, body, script, noindex
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${abs(pagePath)}">
+${SITE.adsenseClient ? `<meta name="google-adsense-account" content="${esc(SITE.adsenseClient)}">` : ''}
 ${altLinks}
 ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website">
@@ -367,6 +368,10 @@ function main() {
   }
   sm.push('</urlset>');
   write('/sitemap.xml', sm.join('\n') + '\n');
+  if (SITE.adsenseClient) {
+    if (!/^ca-pub-\d{16}$/.test(SITE.adsenseClient)) throw new Error('SITE.adsenseClient must look like ca-pub-0000000000000000');
+    write('/ads.txt', `google.com, ${SITE.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
+  }
   write('/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
   write('/style.css', CSS);
   write('/favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1f4d8f"/><text x="16" y="22" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">cE</text></svg>\n');
