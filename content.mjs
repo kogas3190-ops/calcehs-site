@@ -345,7 +345,7 @@ export const CALCS = [
       { t: 'Directive 2010/75/EU, Annex V, Part 1 (273.15 K, 101.3 kPa, water vapour correction; UK-retained text)', u: 'https://legislation.gov.uk/eudr/2010/75/annex/V/part/1/division/1' },
       { t: '40 CFR 60.2, definition of standard conditions (293 K, 101.3 kPa)', u: 'https://www.law.cornell.edu/cfr/text/40/60.2' },
     ],
-    related: ['o2', 'gas', 'rate', 'duct'],
+    related: ['o2', 'gas', 'rate', 'f19', 'duct'],
   },
 
   // 4 ------------------------------------------------------------------------
@@ -786,7 +786,25 @@ export const CALCS = [
     lead: L('A reading in %LEL says how far the gas concentration has gone towards its lower explosive limit (LEL). To compare it with a ppm value you need the LEL of the gas in vol-%; the rest is arithmetic.',
             'Eine Anzeige in % UEG gibt an, welchen Anteil der unteren Explosionsgrenze (UEG) die Gaskonzentration erreicht hat. Um sie mit einem ppm-Wert zu vergleichen, braucht man die UEG des Gases in Vol.-%; der Rest ist Rechnen.'),
     fields: [
-      { id: 'lel', type: 'number', def: 2.1, label: L('Lower explosive limit (LEL) of the gas, vol-%', 'Untere Explosionsgrenze (UEG) des Gases, Vol.-%') },
+      { id: 'gas', type: 'select', span: true, sets: 'lel', def: 2.1, label: L('Gas (LEL from the NIOSH Pocket Guide)', 'Gas (UEG laut NIOSH Pocket Guide)'),
+        options: [
+          { v: 2.5, t: L('Acetone · 2.5 vol-%', 'Aceton · 2,5 Vol.-%') },
+          { v: 15, t: L('Ammonia · 15 vol-%', 'Ammoniak · 15 Vol.-%') },
+          { v: 1.6, t: L('n-Butane · 1.6 vol-%', 'n-Butan · 1,6 Vol.-%') },
+          { v: 12.5, t: L('Carbon monoxide · 12.5 vol-%', 'Kohlenmonoxid · 12,5 Vol.-%') },
+          { v: 3.3, t: L('Ethanol · 3.3 vol-%', 'Ethanol · 3,3 Vol.-%') },
+          { v: 2, t: L('Ethyl acetate · 2.0 vol-%', 'Ethylacetat · 2,0 Vol.-%') },
+          { v: 1.1, t: L('n-Hexane · 1.1 vol-%', 'n-Hexan · 1,1 Vol.-%') },
+          { v: 4, t: L('Hydrogen sulfide · 4.0 vol-%', 'Schwefelwasserstoff · 4,0 Vol.-%') },
+          { v: 2, t: L('Isopropyl alcohol · 2.0 vol-%', 'Isopropanol · 2,0 Vol.-%') },
+          { v: 6, t: L('Methanol · 6.0 vol-%', 'Methanol · 6,0 Vol.-%') },
+          { v: 1.5, t: L('n-Pentane · 1.5 vol-%', 'n-Pentan · 1,5 Vol.-%') },
+          { v: 2.1, t: L('Propane · 2.1 vol-%', 'Propan · 2,1 Vol.-%') },
+          { v: 1.1, t: L('Toluene · 1.1 vol-%', 'Toluol · 1,1 Vol.-%') },
+          { v: 0.9, t: L('o-Xylene · 0.9 vol-%', 'o-Xylol · 0,9 Vol.-%') },
+          { v: '', t: L('Other – enter the LEL', 'Anderes Gas – UEG eingeben') },
+        ] },
+      { id: 'lel', type: 'number', def: 2.1, resetSel: 'gas', label: L('Lower explosive limit (LEL) of the gas, vol-%', 'Untere Explosionsgrenze (UEG) des Gases, Vol.-%') },
       { id: 'dir', type: 'select', def: 'toPpm', label: L('Direction', 'Richtung'),
         options: [{ v: 'toPpm', t: L('%LEL → ppm', '% UEG → ppm') }, { v: 'toLel', t: L('ppm → %LEL', 'ppm → % UEG') }] },
       { id: 'val', type: 'number', span: true, def: 10, label: L('Value to convert (%LEL or ppm)', 'Umzurechnender Wert (% UEG oder ppm)') },
@@ -816,8 +834,8 @@ export const CALCS = [
       `Das Ergebnis ist nur so gut wie die eingegebene UEG. Verwenden Sie den Wert, auf den Ihr Gerät kalibriert ist, oder den Wert aus dem Sicherheitsdatenblatt des Stoffes, denn veröffentlichte UEG-Werte für denselben Stoff können je nach Quelle abweichen. Ein auf ein Gas kalibriertes Gerät zeigt bei einem anderen Gas nicht dessen wahren % UEG-Wert an; dann gelten die Querempfindlichkeits- oder Korrekturfaktoren des Herstellers, nicht diese Umrechnung.`,
     ]),
     example: { inputs: {}, text: L(
-      `A gas with an LEL of 2.1 vol-% (the value used here is only an example; take yours from the SDS or the detector manual) and a reading of 10 %LEL: 10 / 100 × 2.1 = {vol}, which is {ppm}.`,
-      `Ein Gas mit einer UEG von 2,1 Vol.-% (der Wert dient nur als Beispiel; entnehmen Sie Ihren dem Sicherheitsdatenblatt oder der Gerätebeschreibung) und eine Anzeige von 10 % UEG: 10 / 100 × 2,1 = {vol}, also {ppm}.`) },
+      `Propane, LEL 2.1 vol-% in the NIOSH Pocket Guide, and a reading of 10 %LEL: 10 / 100 × 2.1 = {vol}, which is {ppm}.`,
+      `Propan, UEG 2,1 Vol.-% laut NIOSH Pocket Guide, und eine Anzeige von 10 % UEG: 10 / 100 × 2,1 = {vol}, also {ppm}.`) },
     mistakes: L([
       `%LEL and vol-% are different: 10 %LEL is a tenth of the LEL, not 10 vol-% of gas.`,
       `Use the LEL of the gas the detector is calibrated for.`,
@@ -832,14 +850,19 @@ export const CALCS = [
     faq: L([
       { q: 'How many ppm is 1 %LEL?', a: 'It depends on the gas: 1 %LEL equals the LEL in vol-% times 100 ppm. For a gas with an LEL of 5 vol-%, 1 %LEL is 500 ppm.' },
       { q: 'How do I convert ppm to %LEL?', a: 'Divide the ppm value by 10,000 to get vol-%, then divide by the LEL in vol-% and multiply by 100.' },
-      { q: 'Where do I find the LEL of my gas?', a: 'In the safety data sheet of the substance or in the documentation of your gas detector. Use the value the detector is calibrated for when you convert its readings.' },
+      { q: 'Where do I find the LEL of my gas?', a: 'The gas list above takes LEL values from the NIOSH Pocket Guide to Chemical Hazards. The safety data sheet of the substance and the documentation of your gas detector also give it. When you convert detector readings, use the value the detector is calibrated for, because references can differ.' },
     ], [
       { q: 'Wie viele ppm sind 1 % UEG?', a: 'Das hängt vom Gas ab: 1 % UEG entspricht der UEG in Vol.-% mal 100 ppm. Bei einer UEG von 5 Vol.-% sind 1 % UEG also 500 ppm.' },
       { q: 'Wie rechne ich ppm in % UEG um?', a: 'Den ppm-Wert durch 10.000 teilen, um Vol.-% zu erhalten, dann durch die UEG in Vol.-% teilen und mit 100 multiplizieren.' },
       { q: 'Wo finde ich die UEG meines Gases?', a: 'Im Sicherheitsdatenblatt des Stoffes oder in der Dokumentation Ihres Gaswarngeräts. Für die Umrechnung von Anzeigen gilt der Wert, auf den das Gerät kalibriert ist.' },
     ]),
-    sources: [],
-    related: ['gas', 'twa', 'dil'],
+    sources: [
+      { t: 'NIOSH Pocket Guide to Chemical Hazards – lower explosive limits (LEL) of the listed gases and vapours, e.g. propane', u: 'https://www.cdc.gov/niosh/npg/npgd0524.html' },
+      { t: 'NIOSH Pocket Guide – acetone', u: 'https://www.cdc.gov/niosh/npg/npgd0004.html' },
+      { t: 'NIOSH Pocket Guide – toluene', u: 'https://www.cdc.gov/niosh/npg/npgd0619.html' },
+      { t: 'NIOSH Pocket Guide – hydrogen sulfide', u: 'https://www.cdc.gov/niosh/npg/npgd0337.html' },
+    ],
+    related: ['gas', 'twa', 'ach', 'dil'],
   },
 
   // 11 -----------------------------------------------------------------------
@@ -907,7 +930,7 @@ export const CALCS = [
       { q: 'Wie lange dauert es, bis die Raumluft wieder sauber ist?', a: 'In einem ideal durchmischten Raum dauert eine Abnahme um 90 % etwa 2,3 Luftwechsel, um 99 % etwa 4,6. In realen Räumen meist länger.' },
     ]),
     sources: [],
-    related: ['duct', 'twa', 'dil'],
+    related: ['duct', 'twa', 'lel', 'dil'],
   },
   {
     id: 'f19',

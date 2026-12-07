@@ -65,6 +65,12 @@ function runTests() {
   r = run('lel', { dir: 'toLel', val: 2100 }); expect('lel ppm -> %LEL', r.pct, '10.00');
   r = run('lel', { lel: 5, val: 1 }); expect('lel 1% of 5 vol-% -> ppm', r.ppm, '500');
   expect('lel zero LEL', run('lel', { lel: 0 }), null);
+  // lel presets: values from the NIOSH Pocket Guide pages opened 2026-12-08 (npgd0524, 0619, 0028, 0105, 0668, 0397)
+  { const opt = (name) => { const o = calc('lel').fields.find((f) => f.id === 'gas').options.find((x) => x.t.en.startsWith(name + ' ·')); return o ? String(o.v) : null; };
+    expect('lel preset propane', opt('Propane'), '2.1'); expect('lel preset toluene', opt('Toluene'), '1.1'); expect('lel preset ammonia', opt('Ammonia'), '15');
+    expect('lel preset CO', opt('Carbon monoxide'), '12.5'); expect('lel preset o-xylene', opt('o-Xylene'), '0.9'); expect('lel preset methanol', opt('Methanol'), '6'); }
+  r = run('lel', { lel: 15 }); expect('lel ammonia 10%LEL', r.ppm, '15000');
+  r = run('lel', { lel: 0.9, val: 50 }); expect('lel o-xylene 50%LEL', r.ppm, '4500'); expect('lel o-xylene vol', r.vol, '0.450');
   r = run('ach'); expect('ach', r.ach, '5.00'); expect('ach vol', r.vol, '240.0'); expect('ach min', r.min, '12.0'); expect('ach t90', r.t, '27.6');
   r = run('ach', { red: 99 }); expect('ach t99', r.t, '55.3');
   // f19: EPA Method 19 Eq. 19-1/19-6 with Table 19-1/19-2 values; expected values from an independent Python calculation (2026-12-07)
