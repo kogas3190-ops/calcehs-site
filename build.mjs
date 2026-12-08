@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SITE, UI, LEGAL, CALCS } from './content.mjs';
+import { EXPLAIN } from './explain.mjs';
 
 const OUT = process.env.CALCEHS_OUT || 'dist';
 const ENABLE_DE = process.env.CALCEHS_ENABLE_DE ? process.env.CALCEHS_ENABLE_DE === '1' : SITE.enableDe;
@@ -225,6 +226,15 @@ function calcPage(c, lang) {
     if (!(k in rowMap)) { fail(`${c.id}/${lang}: example placeholder ${m} has no matching row`); return m; }
     return rowMap[k];
   });
+  const x = EXPLAIN[c.id];
+  if (!x) fail(`${c.id}: no entry in explain.mjs`);
+  const seen = new Set();
+  const summary = esc(x.summary[lang]).replace(/\{(\d+)\}/g, (m, n) => {
+    if (Number(n) < 1 || Number(n) > c.how[lang].length) fail(`${c.id}/${lang}: summary note ${m} has no matching paragraph in how`);
+    const id = seen.has(n) ? '' : ` id="ref-${n}"`; seen.add(n);
+    return `<sup class="fn"><a href="#note-${n}"${id}>${n}</a></sup>`;
+  });
+  for (let i = 1; i <= c.how[lang].length; i++) if (!seen.has(String(i))) fail(`${c.id}/${lang}: note ${i} is never referenced in the summary`);
   const alts = {}; for (const l of LANGS) alts[l] = calcPath(c, l);
   const related = c.related.map((id) => {
     const r = calcById(id);
@@ -239,11 +249,13 @@ function calcPage(c, lang) {
 <form class="fields" onsubmit="return false">${c.fields.map((f) => fieldHtml(f, c, lang, vals)).join('')}</form>
 <div class="read" id="out" aria-live="polite" aria-label="${esc(u.result)}">${rowsHtml(rows, c, lang)}</div>
 </section>
-<section><h2>${esc(u.formula)}</h2><div class="eq">${c.formula}</div></section>
-<section><h2>${esc(u.how)}</h2>${c.how[lang].map((p) => `<p>${p}</p>`).join('')}</section>
+<section><h2>${esc(u.formula)}</h2><div class="eq">${x.math.join('')}</div>
+<table class="where"><caption>${esc(u.where)}</caption>${x.where[lang].map(([s, t]) => `<tr><th scope="row">${s}</th><td>${t}</td></tr>`).join('')}</table></section>
+<section><h2>${esc(u.how)}</h2><p>${summary}</p></section>
 <section><h2>${esc(u.example)}</h2><p>${example}</p></section>
 <section><h2>${esc(u.mistakes)}</h2><ul>${c.mistakes[lang].map((m) => `<li>${m}</li>`).join('')}</ul></section>
 <section><h2>${esc(u.faq)}</h2>${c.faq[lang].map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>
+<section><h2>${esc(u.notes)}</h2><ol class="notes">${c.how[lang].map((p, i) => `<li id="note-${i + 1}">${p} <a class="back" href="#ref-${i + 1}" aria-label="${esc(u.backToText)}">↩</a></li>`).join('')}</ol></section>
 ${c.sources.length ? `<section><h2>${esc(u.sources)}</h2><p class="small">${esc(u.checked)} ${esc(SITE.verified)}.</p><ul class="src">${c.sources.map((s) => `<li><a href="${esc(s.u)}" rel="noopener" target="_blank">${esc(s.t)}</a></li>`).join('')}</ul></section>` : ''}
 <section><h2>${esc(u.related)}</h2><ul class="rel">${related}</ul></section>
 <p class="stamp">${esc(u.updated)}: ${esc(SITE.updated)}</p>`;
@@ -311,7 +323,18 @@ input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(-
 .line .v{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.45rem;text-align:right;overflow-wrap:anywhere}
 .line.minor .v{font-size:1.05rem;font-weight:600}
 .line small{font-size:.8rem;font-weight:500;color:var(--ink2)}
-.eq{background:var(--panel);border-left:3px solid var(--accent);padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;overflow-x:auto;line-height:1.9}
+.eq{background:var(--panel);border-left:3px solid var(--accent);padding:6px 14px;overflow-x:auto}
+.eq math{display:block;font-size:1.3rem;margin:12px 0;text-align:left}
+math{font-family:'Cambria Math','STIX Two Math','Latin Modern Math',math}
+.where{border-collapse:collapse;margin:10px 0 0;font-size:.95rem}
+.where caption{text-align:left;font-weight:600;padding-bottom:4px}
+.where th{text-align:left;font-weight:400;padding:3px 14px 3px 0;white-space:nowrap;vertical-align:top}
+.where td{padding:3px 0;vertical-align:top}
+.fn{font-size:.75em;line-height:0}
+.fn a{text-decoration:none;padding:0 1px}
+.notes{font-size:.95rem;color:var(--ink2)}
+.notes li{margin:0 0 8px}
+.notes .back{text-decoration:none}
 ul{padding-left:1.2em;max-width:68ch}li{margin:.3em 0}
 .rel,.cards{list-style:none;padding:0;max-width:none}
 .rel li{display:flex;flex-direction:column;border-bottom:1px solid var(--rule);padding:8px 0}.rel span{font-size:.88rem;color:var(--ink2)}

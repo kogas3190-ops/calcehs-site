@@ -6,6 +6,7 @@ Source for calcehs.com: free browser-based calculators for environmental, health
 The site is generated from two files and has no dependencies.
 
 - `content.mjs` holds all texts, calculators (formulas and input fields) and settings.
+- `explain.mjs` holds each calculator's formula as typeset math (MathML), the legend of symbols and a short explanation. `{1}`, `{2}` in the short explanation point to the paragraphs of `how`, which the page shows as numbered notes.
 - `build.mjs` turns the content into static pages in `dist/` and checks the result.
 
 ## Build
@@ -28,7 +29,7 @@ German pages are built but not published while `SITE.enableDe` is `false` in `co
 
 ## Adding a calculator
 
-Add an entry to `CALCS` in `content.mjs` (fields, a pure `compute` function, English and German texts, related calculators, a `sources` list) and add a reference test for it in `runTests()` in `build.mjs`.
+Add an entry to `CALCS` in `content.mjs` (fields, a pure `compute` function, English and German texts, related calculators, a `sources` list), add its formula, symbol legend and short explanation to `EXPLAIN` in `explain.mjs` (the build stops if it is missing or if a note is never referenced), and add a reference test for it in `runTests()` in `build.mjs`.
 
 ## Verification rules
 

@@ -1,0 +1,158 @@
+// Formulas as typeset math (MathML, shown natively by current browsers) plus a short
+// explanation for each calculator. The longer explanation stays in `how` in content.mjs and is
+// shown as numbered notes; {1}, {2} … in a summary point to those notes.
+// Every formula here must say the same thing as the calculator's compute() in content.mjs.
+
+const L = (en, de) => ({ en, de });
+
+// ---- tiny MathML helpers (no dependencies) ----
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const mi = (x) => `<mi>${esc(x)}</mi>`;
+const mn = (x) => `<mn>${esc(x)}</mn>`;
+const mo = (x) => `<mo>${esc(x)}</mo>`;
+const tx = (x) => `<mtext>${esc(x)}</mtext>`;
+const row = (...a) => `<mrow>${a.join('')}</mrow>`;
+const frac = (a, b) => `<mfrac>${a}${b}</mfrac>`;
+const sub = (a, b) => `<msub>${a}${b}</msub>`;
+const sup = (a, b) => `<msup>${a}${b}</msup>`;
+const par = (...a) => row(mo('('), ...a, mo(')'));
+const v = (base, s) => sub(mi(base), tx(s));            // C_ref
+const o2 = (s) => sub(mi('O'), row(mn('2'), mo(','), tx(s)));                 // O2,ref
+const pct = (gas, s) => row(mo('%'), sub(mi(gas), row(mn('2'), mo(','), tx(s)))); // %O2,d
+const times = mo('×'), minus = mo('−'), plus = mo('+'), eqs = mo('=');
+const unit = (u) => tx(' ' + u);                     // thin space + unit text
+const eq = (...a) => `<math display="block">${row(...a)}</math>`;
+const sym = (...a) => `<math>${row(...a)}</math>`;        // inline symbol for the legend
+
+export const EXPLAIN = {
+  gas: {
+    math: [
+      eq(v('C', 'mg/m³'), eqs, frac(row(v('C', 'ppm'), times, mi('M')), v('V', 'm'))),
+      eq(v('V', 'm'), eqs, mn('22.414'), unit('L/mol'), times, frac(mi('T'), row(mn('273.15'), unit('K'))), times, frac(row(mn('101.325'), unit('kPa')), mi('P'))),
+    ],
+    where: L(
+      [[sym(v('C', 'mg/m³')), 'concentration in mg/m³'], [sym(v('C', 'ppm')), 'concentration in ppm by volume'], [sym(mi('M')), 'molar mass, g/mol'],
+       [sym(v('V', 'm')), 'molar volume of the gas, L/mol'], [sym(mi('T')), 'temperature in kelvin (°C + 273.15)'], [sym(mi('P')), 'absolute pressure, kPa']],
+      [[sym(v('C', 'mg/m³')), 'Konzentration in mg/m³'], [sym(v('C', 'ppm')), 'Konzentration in ppm (Volumenanteil)'], [sym(mi('M')), 'molare Masse, g/mol'],
+       [sym(v('V', 'm')), 'Molvolumen des Gases, L/mol'], [sym(mi('T')), 'Temperatur in Kelvin (°C + 273,15)'], [sym(mi('P')), 'absoluter Druck, kPa']]),
+    summary: L('Multiply ppm by the molar mass and divide by the molar volume.{1} The molar volume depends on temperature and pressure, so pick the same conditions as the limit you compare with.{2}',
+               'ppm mit der molaren Masse multiplizieren und durch das Molvolumen teilen.{1} Das Molvolumen hängt von Temperatur und Druck ab; wählen Sie dieselben Bedingungen wie beim verglichenen Grenzwert.{2}'),
+  },
+  o2: {
+    math: [eq(v('C', 'ref'), eqs, v('C', 'meas'), times, frac(row(o2('air'), minus, o2('ref')), row(o2('air'), minus, o2('meas'))))],
+    where: L(
+      [[sym(v('C', 'ref')), 'concentration at the reference oxygen content'], [sym(v('C', 'meas')), 'measured concentration'],
+       [sym(o2('meas')), 'measured oxygen, vol-%'], [sym(o2('ref')), 'reference oxygen, vol-%'], [sym(o2('air')), 'oxygen in air: 20.9 or 21 vol-%']],
+      [[sym(v('C', 'ref')), 'Konzentration beim Bezugs-Sauerstoffgehalt'], [sym(v('C', 'meas')), 'gemessene Konzentration'],
+       [sym(o2('meas')), 'gemessener Sauerstoff, Vol.-%'], [sym(o2('ref')), 'Bezugs-Sauerstoff, Vol.-%'], [sym(o2('air')), 'Sauerstoff in Luft: 20,9 oder 21 Vol.-%']]),
+    summary: L('The correction removes the effect of extra air in the flue gas, so a value can be compared with a limit set at a reference oxygen content.{1} Use dry oxygen with a dry concentration.{2}',
+               'Die Umrechnung rechnet den Einfluss zusätzlicher Luft im Abgas heraus, damit der Wert mit einem Grenzwert beim Bezugs-Sauerstoffgehalt vergleichbar ist.{1} Trockenen Sauerstoff mit trockener Konzentration verwenden.{2}'),
+  },
+  norm: {
+    math: [
+      eq(v('V', 'N'), eqs, mi('V'), times, frac(v('T', 'ref'), mi('T')), times, frac(mi('P'), row(mn('101.325'), unit('kPa')))),
+      eq(v('V', 'N,dry'), eqs, v('V', 'N'), times, frac(row(mn('100'), minus, mi('h')), mn('100'))),
+    ],
+    where: L(
+      [[sym(mi('V')), 'actual volume or flow'], [sym(v('V', 'N')), 'volume at reference conditions (wet)'], [sym(mi('T')), 'gas temperature, K (°C + 273.15)'],
+       [sym(v('T', 'ref')), 'reference temperature, K'], [sym(mi('P')), 'absolute pressure, kPa'], [sym(mi('h')), 'moisture, vol-%']],
+      [[sym(mi('V')), 'Betriebsvolumen oder -volumenstrom'], [sym(v('V', 'N')), 'Volumen im Bezugszustand (feucht)'], [sym(mi('T')), 'Gastemperatur, K (°C + 273,15)'],
+       [sym(v('T', 'ref')), 'Bezugstemperatur, K'], [sym(mi('P')), 'absoluter Druck, kPa'], [sym(mi('h')), 'Feuchte, Vol.-%']]),
+    summary: L('Gas shrinks when it cools and expands when pressure drops, so the actual volume is scaled to the reference temperature and to 101.325 kPa.{1} Check which reference temperature your limit uses.{2}',
+               'Gas schrumpft beim Abkühlen und dehnt sich bei sinkendem Druck aus; das Betriebsvolumen wird daher auf die Bezugstemperatur und 101,325 kPa umgerechnet.{1} Prüfen Sie, welche Bezugstemperatur Ihr Grenzwert verwendet.{2}'),
+  },
+  dil: {
+    math: [
+      eq(v('C', '1'), v('V', '1'), eqs, v('C', '2'), v('V', '2')),
+      eq(v('V', '1'), eqs, frac(row(v('C', '2'), v('V', '2')), v('C', '1')), mo(', '), v('V', 'diluent'), eqs, v('V', '2'), minus, v('V', '1')),
+    ],
+    where: L(
+      [[sym(v('C', '1')), 'stock concentration'], [sym(v('V', '1')), 'volume of stock to take'], [sym(v('C', '2')), 'target concentration'], [sym(v('V', '2')), 'final volume']],
+      [[sym(v('C', '1')), 'Stammkonzentration'], [sym(v('V', '1')), 'zu entnehmendes Stammvolumen'], [sym(v('C', '2')), 'Zielkonzentration'], [sym(v('V', '2')), 'Endvolumen']]),
+    summary: L('The amount of substance stays the same, so concentration times volume is equal before and after dilution.{1} Fill up to the final volume rather than adding the two volumes.{2}',
+               'Die Stoffmenge bleibt gleich, daher ist Konzentration mal Volumen vor und nach dem Verdünnen gleich.{1} Auf das Endvolumen auffüllen, statt die beiden Volumina zu addieren.{2}'),
+  },
+  db: {
+    math: [eq(v('L', 'total'), eqs, mn('10'), mo('⁢'), sub(mi('log'), mn('10')), par(row(mo('∑'), sup(mn('10'), row(v('L', 'i'), mo('/'), mn('10'))))), unit('dB'))],
+    where: L(
+      [[sym(v('L', 'i')), 'level of each source, dB'], [sym(v('L', 'total')), 'combined level, dB']],
+      [[sym(v('L', 'i')), 'Pegel jeder Quelle, dB'], [sym(v('L', 'total')), 'Gesamtpegel, dB']]),
+    summary: L('Decibels are logarithmic, so they are turned back into sound energy, added, and converted to dB again.{1} Only combine levels with the same weighting measured at the same place.{2}',
+               'Dezibel sind logarithmisch; sie werden in Schallenergie zurückgerechnet, addiert und wieder in dB umgerechnet.{1} Nur Pegel mit gleicher Bewertung am selben Ort zusammenfassen.{2}'),
+  },
+  duct: {
+    math: [
+      eq(mi('Q'), eqs, mi('v'), times, mi('A'), times, mn('3600')),
+      eq(v('A', 'round'), eqs, frac(row(mi('π'), sup(mi('d'), mn('2'))), mn('4')), mo(', '), v('A', 'rect'), eqs, mi('w'), times, mi('h')),
+    ],
+    where: L(
+      [[sym(mi('Q')), 'airflow, m³/h (1 m³/h = 0.588578 CFM)'], [sym(mi('v')), 'mean air velocity, m/s'], [sym(mi('A')), 'inside cross-section, m²'],
+       [sym(mi('d')), 'inside diameter, m'], [sym(row(mi('w'), mo(','), mi('h'))), 'inside width and height, m']],
+      [[sym(mi('Q')), 'Volumenstrom, m³/h (1 m³/h = 0,588578 CFM)'], [sym(mi('v')), 'mittlere Luftgeschwindigkeit, m/s'], [sym(mi('A')), 'lichter Querschnitt, m²'],
+       [sym(mi('d')), 'Innendurchmesser, m'], [sym(row(mi('w'), mo(','), mi('h'))), 'Innenbreite und -höhe, m']]),
+    summary: L('Airflow is mean velocity times the inside cross-section.{1} Use a mean velocity from a traverse, not a single reading in the centre.{2}',
+               'Der Volumenstrom ist mittlere Geschwindigkeit mal lichter Querschnitt.{1} Eine mittlere Geschwindigkeit aus einer Netzmessung verwenden, nicht einen Einzelwert in Kanalmitte.{2}'),
+  },
+  pres: {
+    math: [eq(v('p', 'to'), eqs, v('p', 'from'), times, frac(v('k', 'from'), v('k', 'to')))],
+    where: L(
+      [[sym(mi('k')), 'size of the unit in pascal: 1 atm = 101 325 Pa, 1 bar = 100 000 Pa, 1 psi = 6 894.757 Pa, 1 mmHg = 133.3224 Pa, 1 inH₂O = 249.0889 Pa, 1 mmH₂O = 9.80665 Pa, 1 kgf/cm² = 98 066.5 Pa']],
+      [[sym(mi('k')), 'Größe der Einheit in Pascal: 1 atm = 101 325 Pa, 1 bar = 100 000 Pa, 1 psi = 6 894,757 Pa, 1 mmHg = 133,3224 Pa, 1 inH₂O = 249,0889 Pa, 1 mmWS = 9,80665 Pa, 1 kgf/cm² = 98 066,5 Pa']]),
+    summary: L('Every value is converted to pascal first and then to the other units.{1} The conversion does not change gauge pressure into absolute pressure.{2}',
+               'Jeder Wert wird zuerst in Pascal und dann in die anderen Einheiten umgerechnet.{1} Die Umrechnung macht aus Überdruck keinen Absolutdruck.{2}'),
+  },
+  twa: {
+    math: [eq(mi('TWA'), eqs, frac(row(mo('∑'), par(v('C', 'i'), times, v('t', 'i'))), row(mn('480'), unit('min'))))],
+    where: L(
+      [[sym(v('C', 'i')), 'concentration in period i'], [sym(v('t', 'i')), 'duration of period i, min'], [sym(mn('480')), 'minutes in an 8-hour shift (or the sampled minutes, if you choose to average over sampled time only)']],
+      [[sym(v('C', 'i')), 'Konzentration im Zeitraum i'], [sym(v('t', 'i')), 'Dauer des Zeitraums i, min'], [sym(mn('480')), 'Minuten einer 8-Stunden-Schicht (oder die gemessenen Minuten, wenn nur über die Messzeit gemittelt wird)']]),
+    summary: L('Each concentration is weighted by how long it lasted and the total is spread over 8 hours.{1} Decide how unsampled time is treated before comparing with a limit.{2}',
+               'Jede Konzentration wird mit ihrer Dauer gewichtet und die Summe auf 8 Stunden verteilt.{1} Vor dem Vergleich mit einem Grenzwert festlegen, wie nicht gemessene Zeit behandelt wird.{2}'),
+  },
+  rate: {
+    math: [
+      eq(v('E', 'g/h'), eqs, frac(row(mi('C'), times, mi('Q')), mn('1000'))),
+      eq(v('E', 't/yr'), eqs, frac(row(v('E', 'g/h'), times, mi('h')), sup(mn('10'), mn('6')))),
+    ],
+    where: L(
+      [[sym(mi('C')), 'concentration, mg/m³'], [sym(mi('Q')), 'gas flow, m³/h, on the same basis as C'], [sym(mi('h')), 'operating hours per year'], [sym(mi('E')), 'emission rate']],
+      [[sym(mi('C')), 'Konzentration, mg/m³'], [sym(mi('Q')), 'Volumenstrom, m³/h, auf derselben Basis wie C'], [sym(mi('h')), 'Betriebsstunden pro Jahr'], [sym(mi('E')), 'Emissionsmassenstrom']]),
+    summary: L('Concentration times flow gives the mass emitted per hour; times operating hours gives the yearly total.{1} Concentration and flow must describe the same gas, dry or wet, normal or actual.{2}',
+               'Konzentration mal Volumenstrom ergibt die Masse pro Stunde, mal Betriebsstunden die Jahresfracht.{1} Konzentration und Volumenstrom müssen dasselbe Gas beschreiben, trocken oder feucht, Norm- oder Betriebszustand.{2}'),
+  },
+  lel: {
+    math: [
+      eq(tx('vol-%'), eqs, frac(tx('%LEL'), mn('100')), times, tx('LEL')),
+      eq(tx('ppm'), eqs, tx('vol-%'), times, mn('10 000')),
+    ],
+    where: L(
+      [[sym(tx('%LEL')), 'detector reading as a share of the lower explosive limit'], [sym(tx('LEL')), 'lower explosive limit of the gas, vol-%']],
+      [[sym(tx('%UEG')), 'Anzeige als Anteil der unteren Explosionsgrenze'], [sym(tx('UEG')), 'untere Explosionsgrenze des Gases, Vol.-%']]),
+    summary: L('A %LEL reading is a share of the lower explosive limit; multiply by the LEL to get vol-%, and by 10,000 to get ppm.{1} Use the LEL the detector is calibrated for.{2}',
+               'Eine % UEG-Anzeige ist ein Anteil der unteren Explosionsgrenze; mal UEG ergibt Vol.-%, mal 10.000 ergibt ppm.{1} Die UEG verwenden, auf die das Gerät kalibriert ist.{2}'),
+  },
+  ach: {
+    math: [
+      eq(tx('ACH'), eqs, frac(mi('Q'), mi('V')), mo(', '), mi('V'), eqs, mi('L'), times, mi('W'), times, mi('H')),
+      eq(mi('t'), eqs, frac(mn('60'), tx('ACH')), times, mi('ln'), mo('⁡'), par(frac(mn('100'), row(mn('100'), minus, mi('R'))))),
+    ],
+    where: L(
+      [[sym(mi('Q')), 'airflow, m³/h'], [sym(mi('V')), 'room volume, m³'], [sym(mi('t')), 'time to remove the contaminant, min'], [sym(mi('R')), 'reduction to reach, %']],
+      [[sym(mi('Q')), 'Volumenstrom, m³/h'], [sym(mi('V')), 'Raumvolumen, m³'], [sym(mi('t')), 'Zeit bis zur Absenkung, min'], [sym(mi('R')), 'angestrebte Absenkung, %']]),
+    summary: L('Air changes per hour is airflow divided by room volume.{1} The clearance time assumes clean supply air and perfect mixing, so the real time is longer.{2}',
+               'Die Luftwechselrate ist Volumenstrom geteilt durch Raumvolumen.{1} Die Abklingzeit setzt saubere Zuluft und ideale Durchmischung voraus; in der Praxis dauert es länger.{2}'),
+  },
+  f19: {
+    math: [
+      eq(mi('E'), eqs, v('C', 'd'), times, v('F', 'd'), times, frac(mn('20.9'), row(mn('20.9'), minus, pct('O', 'd')))),
+      eq(mi('E'), eqs, v('C', 'd'), times, v('F', 'c'), times, frac(mn('100'), pct('CO', 'd'))),
+    ],
+    where: L(
+      [[sym(mi('E')), 'emission rate, lb/MMBtu (× 429.92 = ng/J)'], [sym(v('C', 'd')), 'dry concentration, lb/scf: ppm NOx × 1.194 × 10⁻⁷, ppm SO₂ × 1.660 × 10⁻⁷, mg/scm × 6.242 × 10⁻⁸'],
+       [sym(v('F', 'd')), 'dry F factor, scf/MMBtu (O₂ basis, Eq. 19-1)'], [sym(v('F', 'c')), 'carbon F factor, scf/MMBtu (CO₂ basis, Eq. 19-6)'], [sym(row(pct('O', 'd'), mo(','), pct('CO', 'd'))), 'dry O₂ or CO₂ reading, vol-%']],
+      [[sym(mi('E')), 'Emissionsrate, lb/MMBtu (× 429,92 = ng/J)'], [sym(v('C', 'd')), 'trockene Konzentration, lb/scf: ppm NOx × 1,194 × 10⁻⁷, ppm SO₂ × 1,660 × 10⁻⁷, mg/m³ × 6,242 × 10⁻⁸'],
+       [sym(v('F', 'd')), 'trockener F-Faktor, scf/MMBtu (O₂-Bezug, Gl. 19-1)'], [sym(v('F', 'c')), 'Kohlenstoff-F-Faktor, scf/MMBtu (CO₂-Bezug, Gl. 19-6)'], [sym(row(pct('O', 'd'), mo(','), pct('CO', 'd'))), 'trockener O₂- bzw. CO₂-Messwert, Vol.-%']]),
+    summary: L('The F factor is the flue gas volume a fuel produces per million Btu; multiplied by the concentration it gives pounds per million Btu.{1} The O₂ or CO₂ term removes the dilution by excess air.{2} Concentrations are first converted to lb/scf.{3}',
+               'Der F-Faktor ist das Abgasvolumen je Million Btu Brennstoffwärme; mal Konzentration ergibt er Pfund je Million Btu.{1} Der O₂- bzw. CO₂-Term rechnet die Verdünnung durch Luftüberschuss heraus.{2} Konzentrationen werden zuerst in lb/scf umgerechnet.{3}'),
+  },
+};

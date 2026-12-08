@@ -27,6 +27,9 @@ export const UI = {
     calculator: 'Calculator',
     formula: 'Formula',
     how: 'How it works',
+    where: 'Where',
+    notes: 'Notes',
+    backToText: 'Back to the text',
     example: 'Worked example',
     mistakes: 'Check before you use the result',
     faq: 'Frequently asked questions',
@@ -54,6 +57,9 @@ export const UI = {
     calculator: 'Rechner',
     formula: 'Formel',
     how: 'So wird gerechnet',
+    where: 'Dabei ist',
+    notes: 'Anmerkungen',
+    backToText: 'Zurück zum Text',
     example: 'Rechenbeispiel',
     mistakes: 'Vor der Verwendung prüfen',
     faq: 'Häufige Fragen',
@@ -169,7 +175,6 @@ export const CALCS = [
         { k: 'vm', v: F(vm, 3), u: 'L/mol', minor: true },
       ];
     },
-    formula: `mg/m³ = ppm × M / V<sub>m</sub><br>V<sub>m</sub> = 22.414 L/mol × (T / 273.15 K) × (101.325 kPa / P)`,
     how: L([
       `One mole of an ideal gas occupies 22.414 L at 0 °C and 101.325 kPa. The molar volume grows with temperature and shrinks with pressure, which is why the same reading in ppm corresponds to different mg/m³ values in a cold stack and in a warm laboratory. M is the molar mass in g/mol, T the gas temperature in kelvin and P the absolute pressure.`,
       `Many tables use 24.45 L/mol, a rounded value for 25 °C and one atmosphere (the ideal-gas value is 24.465 L/mol, so the difference is 0.06 %). Reference conditions differ between sources. The NIOSH Pocket Guide converts at 25 °C and 1 atmosphere. Germany's TRGS 900 relates the molar volume to 20 °C and 101.3 kPa (24.1 L/mol) for gases and vapours, and gives mg/m³ values for particulates at workplace conditions instead. Use the conditions stated in the document that sets your limit. Here ppm means parts per million by volume.`,
@@ -239,7 +244,6 @@ export const CALCS = [
         { k: 'factor', v: F(f, 4), u: '', minor: true },
       ];
     },
-    formula: `C<sub>ref</sub> = C<sub>meas</sub> × (O<sub>2,air</sub> − O<sub>2,ref</sub>) / (O<sub>2,air</sub> − O<sub>2,meas</sub>)<br>O<sub>2,air</sub> = 20.9 % (or 21 %, see below)`,
     how: L([
       `The formula scales the measured value by the amount of dilution air in the flue gas. Air contains about 20.9 % oxygen, and US EPA methods use 20.9 in this equation. The calculator lets you choose 20.9 or 21, because the constant is part of the wording of each regulation. The German ordinances for large combustion plants and for waste incineration (13. and 17. BImSchV, Anlage 5), for example, define the conversion with the symbols E_B, E_M, O_B and O_M, so take the constant from the text of the rule that applies to you. The more oxygen the measurement shows, the more the flue gas has been diluted, and the larger the correction becomes.`,
       `Limits are usually written for dry gas at normal conditions. If your measurement was made wet or at actual conditions, convert it to a dry normal basis first (see the normal volume calculator), then apply the oxygen correction. Concentration and oxygen must refer to the same basis.`,
@@ -310,7 +314,6 @@ export const CALCS = [
       if (h !== null && h >= 0 && h < 100) rows.push({ k: 'dry', v: F(wet * (100 - h) / 100, 1), u: '', minor: true });
       return rows;
     },
-    formula: `V<sub>N</sub> = V × (T<sub>ref</sub> / T) × (P / 101.325 kPa)<br>V<sub>N,dry</sub> = V<sub>N</sub> × (100 − H<sub>2</sub>O) / 100`,
     how: L([
       `T is the actual gas temperature in kelvin (°C + 273.15) and P the absolute pressure in kPa. A gauge reading must first be corrected with the barometric pressure. T<sub>ref</sub> is the reference temperature of the chosen normal condition; the reference pressure is 101.325 kPa.`,
       `“Normal” is not one single definition. The EU Industrial Emissions Directive (Annex V) states emission limit values at 273.15 K and 101.3 kPa after correction for the water vapour content of the waste gases. US federal rules define standard conditions as 293 K (68 °F) and 101.3 kPa (40 CFR 60.2). The calculator uses 101.325 kPa as reference pressure, which differs from 101.3 kPa by 0.025 %, and offers 0, 20 and 25 °C as reference temperature. Use the one your regulation or permit names, and state it next to the result.`,
@@ -377,7 +380,6 @@ export const CALCS = [
         { k: 'f', v: F(c1 / c2, 1), u: '×', minor: true },
       ];
     },
-    formula: `C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub><br>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub> / C<sub>1</sub><br>V<sub>dil</sub> = V<sub>2</sub> − V<sub>1</sub>`,
     how: L([
       `The amount of solute is the same before and after dilution, so concentration times volume is conserved. Both concentrations must be in the same unit (mg/L, mol/L, % and so on) and both volumes in the same unit. The target concentration cannot be higher than the stock concentration.`,
       `The diluent figure assumes that volumes add up. Strong acids, alcohol–water mixtures and some other solutions contract on mixing. In practice, pipette the stock into a volumetric flask and fill up to the mark instead of measuring out the diluent separately.`,
@@ -444,7 +446,6 @@ export const CALCS = [
         { k: 'inc', v: F(tot - mx, 1), u: 'dB', minor: true },
       ];
     },
-    formula: `L<sub>total</sub> = 10 · log<sub>10</sub>( Σ 10<sup>L<sub>i</sub> / 10</sup> )`,
     how: L([
       `Each level is converted back to a relative sound energy (10<sup>L/10</sup>), the energies are added, and the sum is converted to decibels again. Two equal levels give +3 dB, ten equal levels +10 dB. A source that is 10 dB below the loudest one adds less than 0.5 dB.`,
       `The method applies to uncorrelated sources measured or calculated at the same position and with the same frequency weighting. Do not mix dB(A) with dB(C) or with unweighted levels. Removing background noise from a measurement is a subtraction of energies, which is a different calculation.`,
@@ -522,7 +523,6 @@ export const CALCS = [
         { k: 'area', v: F(area, 4), u: 'm²', minor: true },
       ];
     },
-    formula: `Q = v × A<br>A = π · d² / 4&nbsp;&nbsp;&nbsp;(d)<br>A = w × h&nbsp;&nbsp;&nbsp;(w, h)<br>1 m³/h = 0.588578 CFM`,
     how: L([
       `Volumetric flow equals mean velocity times cross-sectional area. Enter the inside dimensions of the duct in millimetres; the calculator converts them to square metres and returns the flow per hour and per second, plus the US unit CFM (cubic feet per minute).`,
       `Velocity in a duct is not uniform: it is highest near the centre and lower near the walls, so a centre-line reading is higher than the mean. The ratio depends on the flow and on disturbances upstream, which is why a single reading cannot be converted reliably. Measurement methods use a traverse of several points laid out over equal areas, and they differ in the number of points: a US Bureau of Reclamation guide describes a 10-point system for circular pipes and at least 16 equal rectangles for rectangular sections, an ASHRAE-based paper describes 20 velocities on two diameters, and a manufacturer guide recommends at least 25 points. Follow the method named in your regulation.`,
@@ -591,7 +591,6 @@ export const CALCS = [
                ['kgf', 'kgf/cm²', 98066.5, 5], ['atm', 'atm', 101325, 5]];
       return U.map(function (u) { return { k: u[0], t: u[1], v: F(pa / u[2], u[3], true), u: '' }; });
     },
-    formula: `1 atm = 101 325 Pa&nbsp;&nbsp;&nbsp;1 bar = 100 000 Pa&nbsp;&nbsp;&nbsp;1 psi = 6 894.757 Pa<br>1 mmHg = 133.3224 Pa&nbsp;&nbsp;&nbsp;1 mmH<sub>2</sub>O = 9.80665 Pa&nbsp;&nbsp;&nbsp;1 inH<sub>2</sub>O = 249.0889 Pa&nbsp;&nbsp;&nbsp;1 kgf/cm² = 98 066.5 Pa`,
     how: L([
       `All conversions go through pascal. Atmosphere, bar, kgf/cm² and the water-column units are exact by definition (the water-column units use the conventional 9.80665 Pa per mmH₂O). The factors for psi and mmHg are rounded to seven significant digits.`,
       `Gauge pressure is measured relative to the surrounding atmosphere; absolute pressure includes it. The gas volume calculators on this site need absolute pressure, so add the barometric pressure (about 101.3 kPa at sea level) to a gauge reading first. In US notation the same distinction appears as psig and psia.`,
@@ -668,7 +667,6 @@ export const CALCS = [
         { k: 'cov', v: F(mins, 0), u: 'min', minor: true },
       ];
     },
-    formula: `TWA = Σ ( C<sub>i</sub> × t<sub>i</sub> ) / 480 min`,
     how: L([
       `Each concentration is multiplied by its duration; the products are added and divided by the 480 minutes of the reference period. The unit of the result is the unit of the input concentrations (ppm, mg/m³ and so on). A TWA is an average: it does not replace short-term or ceiling limits, which apply to peaks.`,
       `Time that was not sampled can be treated in different ways. In an interpretation letter from 1997, OSHA calculates the balance of the exposure period as zero exposure when sampling covered most of the shift (seven of eight hours in the case discussed). Assuming that the unsampled time equals the sampled average is a different and usually higher estimate; the calculator offers it for comparison, and it is not an OSHA convention. Which treatment is appropriate depends on the standard or measurement method you follow, so check it before reporting a number.`,
@@ -737,7 +735,6 @@ export const CALCS = [
         { k: 'tyr', v: F(gh * h / 1e6, 3), u: 't', minor: true },
       ];
     },
-    formula: `E [g/h] = C [mg/m³] × Q [m³/h] / 1000<br>E [kg/h] = E [g/h] / 1000<br>E [t/yr] = E [g/h] × hours per year / 1 000 000`,
     how: L([
       `The calculation is a unit conversion: milligrams per cubic metre times cubic metres per hour gives milligrams per hour, and dividing by 1,000 gives grams per hour. The yearly figure multiplies the hourly rate by the operating hours you enter; a year has 8,760 hours (8,784 in a leap year), so continuous operation uses that number and a plant that runs part of the year uses its actual hours.`,
       `Concentration and flow must describe the same gas. If the concentration is given for dry gas at normal conditions, use the dry normal flow; if it is corrected to a reference oxygen content, do not multiply it by the measured flow, because the correction changes the concentration but not the gas that actually left the stack. For a mass balance use the measured (uncorrected) concentration with the matching flow. The normal volume calculator converts an actual flow to dry normal conditions.`,
@@ -825,7 +822,6 @@ export const CALCS = [
       rows[0].minor = false; rows[1].minor = true; rows[2].minor = true;
       return rows;
     },
-    formula: `vol-% = %LEL / 100 × LEL [vol-%]<br>ppm = vol-% × 10 000<br>%LEL = ppm / (LEL [vol-%] × 10 000) × 100`,
     how: L([
       `100 %LEL means the gas has reached its lower explosive limit. A reading of 10 %LEL therefore corresponds to one tenth of the LEL concentration. Multiply that share by the LEL in vol-% to get the gas concentration in vol-%, and multiply by 10,000 to get ppm, because 1 vol-% is 10,000 parts per million by volume.`,
       `The result is only as good as the LEL you enter. Use the value your detector is calibrated for, or the value from the safety data sheet of the substance, because published LEL figures for the same substance can differ between references. A detector calibrated on one gas and exposed to another does not show the true %LEL of the second gas; the manufacturer's cross-sensitivity or correction factors apply then, not this conversion.`,
@@ -898,7 +894,6 @@ export const CALCS = [
       if (r !== null && r > 0 && r < 100) rows.push({ k: 't', v: F(60 / ach * Math.log(100 / (100 - r)), 1), u: 'min', minor: true });
       return rows;
     },
-    formula: `ACH = Q / V&nbsp;&nbsp;&nbsp;(Q in m³/h, V = L × W × H in m³)<br>t = (60 / ACH) × ln(100 / (100 − reduction %))&nbsp;&nbsp;&nbsp;in minutes`,
     how: L([
       `Divide the airflow in m³/h by the room volume in m³ to get air changes per hour. One air change takes 60 / ACH minutes.`,
       `The clearance time comes from a simple mass balance for a room in which supply air is clean and mixes instantly and completely with the room air, and in which the source has stopped. The concentration then falls exponentially: C(t) = C₀ × e^(−ACH × t). Solving for the time to reach a given reduction gives the formula above, so a 90 % reduction takes about 2.3 air changes and a 99 % reduction about 4.6. Real rooms are not perfectly mixed; corners, partitions and short-circuiting between supply and exhaust slow the clearance, so treat the result as a lower bound, not a guarantee.`,
@@ -992,7 +987,6 @@ export const CALCS = [
         { k: 'k', v: F(k, 4), u: '', minor: true },
       ];
     },
-    formula: `O₂ basis (Eq. 19-1): E = C<sub>d</sub> × F<sub>d</sub> × 20.9 / (20.9 − %O₂<sub>d</sub>)<br>CO₂ basis (Eq. 19-6): E = C<sub>d</sub> × F<sub>c</sub> × 100 / %CO₂<sub>d</sub><br>C<sub>d</sub> in lb/scf: ppm NOx × 1.194 × 10⁻⁷ · ppm SO₂ × 1.660 × 10⁻⁷ · mg/scm × 10⁶ / 1.602 × 10¹³ (Table 19-1)<br>1 lb/MMBtu ≈ 429.92 ng/J`,
     how: L([
       `An F factor is the volume of flue gas that burning a fuel produces per million Btu of heat. Method 19 gives a dry factor F<sub>d</sub> (all combustion products except water) and a carbon factor F<sub>c</sub> (carbon dioxide only), in standard cubic feet per million Btu at 20 °C and 760 mm Hg. Multiplying a pollutant concentration in lb/scf by F<sub>d</sub> gives pounds of pollutant per million Btu for gas that contains no excess air.`,
       `Real flue gas is diluted with excess air. The term 20.9 / (20.9 − %O₂) scales the result back to zero excess air, using the dry oxygen reading measured with the pollutant. With a CO₂ analyser instead, 100 / %CO₂ does the same with F<sub>c</sub>. This calculator covers the two dry-basis equations; Method 19 has further equations for wet or mixed wet/dry readings, for fuel mixtures and for fuel-sampling methods.`,
