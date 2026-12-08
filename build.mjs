@@ -80,6 +80,10 @@ function runTests() {
   r = run('f19', { fuel: 'bit', cu: 'so2', c: 200, basis: 'co2', dil: 12 }); expect('f19 SO2 coal CO2 basis', r.e, '0.4980'); expect('f19 Fc bituminous', r.f, '1800');
   r = run('f19', { fuel: 'oil', cu: 'mg', c: 50 }); expect('f19 mg/scm oil', r.e, '0.0335');
   expect('f19 O2 at air', run('f19', { dil: 20.9 }), null);
+  // m2: EPA Method 2 Eq. 2-6/2-7/2-8 (Kp 85.49, 528 °R, 29.92 in. Hg), Method 3 Eq. 3-1, 13.6 from Method 5; expected values from an independent Python calculation (2026-12-09)
+  r = run('m2'); expect('m2 vs', r.vs, '48.48'); expect('m2 dscfm', r.q, '22828'); expect('m2 m/s', r.vm, '14.78'); expect('m2 dscm/h', r.qm, '38784'); expect('m2 Ms', r.ms, '27.90'); expect('m2 Ps', r.ps, '29.883');
+  r = run('m2', { mdm: 'calc', co2: 12, o2: 6, bws: 15, dp: 1.2, ts: 400, d: 60 }); expect('m2 combustion vs', r.vs, '79.28'); expect('m2 combustion dscfm', r.q, '48680'); expect('m2 combustion Ms', r.ms, '28.34');
+  expect('m2 moisture 100%', run('m2', { bws: 100 }), null);
 }
 
 // ---- helpers ----

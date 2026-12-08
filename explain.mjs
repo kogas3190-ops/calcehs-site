@@ -16,6 +16,7 @@ const frac = (a, b) => `<mfrac>${a}${b}</mfrac>`;
 const sub = (a, b) => `<msub>${a}${b}</msub>`;
 const sup = (a, b) => `<msup>${a}${b}</msup>`;
 const par = (...a) => row(mo('('), ...a, mo(')'));
+const sqrt = (...a) => `<msqrt>${row(...a)}</msqrt>`;
 const v = (base, s) => sub(mi(base), tx(s));            // C_ref
 const o2 = (s) => sub(mi('O'), row(mn('2'), mo(','), tx(s)));                 // O2,ref
 const pct = (gas, s) => row(mo('%'), sub(mi(gas), row(mn('2'), mo(','), tx(s)))); // %O2,d
@@ -154,5 +155,23 @@ export const EXPLAIN = {
        [sym(v('F', 'd')), 'trockener F-Faktor, scf/MMBtu (O₂-Bezug, Gl. 19-1)'], [sym(v('F', 'c')), 'Kohlenstoff-F-Faktor, scf/MMBtu (CO₂-Bezug, Gl. 19-6)'], [sym(row(pct('O', 'd'), mo(','), pct('CO', 'd'))), 'trockener O₂- bzw. CO₂-Messwert, Vol.-%']]),
     summary: L('The F factor is the flue gas volume a fuel produces per million Btu; multiplied by the concentration it gives pounds per million Btu.{1} The O₂ or CO₂ term removes the dilution by excess air.{2} Concentrations are first converted to lb/scf.{3}',
                'Der F-Faktor ist das Abgasvolumen je Million Btu Brennstoffwärme; mal Konzentration ergibt er Pfund je Million Btu.{1} Der O₂- bzw. CO₂-Term rechnet die Verdünnung durch Luftüberschuss heraus.{2} Konzentrationen werden zuerst in lb/scf umgerechnet.{3}'),
+  },
+  m2: {
+    math: [
+      eq(v('v', 's'), eqs, v('K', 'p'), times, v('C', 'p'), times, sub(par(sqrt(mi('Δp'))), tx('avg')), times, sqrt(frac(v('T', 's'), row(v('P', 's'), times, v('M', 's'))))),
+      eq(v('M', 's'), eqs, v('M', 'd'), par(mn('1'), minus, v('B', 'ws')), plus, mn('18.0'), times, v('B', 'ws')),
+      eq(v('Q', 'sd'), eqs, mn('3600'), par(mn('1'), minus, v('B', 'ws')), times, v('v', 's'), times, mi('A'), times, frac(row(mn('528'), unit('°R')), v('T', 's')), times, frac(v('P', 's'), row(mn('29.92'), unit('in. Hg')))),
+    ],
+    where: L(
+      [[sym(v('v', 's')), 'stack gas velocity, ft/s'], [sym(v('K', 'p')), '85.49, the Method 2 constant for US units'], [sym(v('C', 'p')), 'pitot tube coefficient (0.84 baseline for a Type S tube)'],
+       [sym(mi('Δp')), 'velocity head, in. H₂O'], [sym(v('T', 's')), 'stack temperature, °R (°F + 460)'], [sym(v('P', 's')), 'absolute stack pressure, in. Hg (barometric + static ÷ 13.6)'],
+       [sym(v('M', 's')), 'molecular weight of the wet gas, lb/lb-mol'], [sym(v('M', 'd')), 'dry molecular weight: 29.0 for air, or 0.440 %CO₂ + 0.320 %O₂ + 0.280 (%N₂ + %CO)'],
+       [sym(v('B', 'ws')), 'water vapour fraction by volume'], [sym(mi('A')), 'stack cross-section, ft²'], [sym(v('Q', 'sd')), 'dry standard flow, dscf/h (÷ 60 = dscfm)']],
+      [[sym(v('v', 's')), 'Abgasgeschwindigkeit, ft/s'], [sym(v('K', 'p')), '85,49, Konstante der Methode 2 für US-Einheiten'], [sym(v('C', 'p')), 'Pitot-Beiwert (Grundwert 0,84 für ein Typ-S-Rohr)'],
+       [sym(mi('Δp')), 'Staudruck, in. H₂O'], [sym(v('T', 's')), 'Abgastemperatur, °R (°F + 460)'], [sym(v('P', 's')), 'absoluter Druck im Kamin, in. Hg (Luftdruck + statischer Druck ÷ 13,6)'],
+       [sym(v('M', 's')), 'Molmasse des feuchten Gases, lb/lb-mol'], [sym(v('M', 'd')), 'trockene Molmasse: 29,0 für Luft oder 0,440 %CO₂ + 0,320 %O₂ + 0,280 (%N₂ + %CO)'],
+       [sym(v('B', 'ws')), 'Wasserdampfanteil (Volumen)'], [sym(mi('A')), 'Kaminquerschnitt, ft²'], [sym(v('Q', 'sd')), 'trockener Normvolumenstrom, dscf/h (÷ 60 = dscfm)']]),
+    summary: L('Velocity grows with the square root of the pitot reading and of temperature, and falls with pressure and gas density.{1} For a traverse, average √Δp, not Δp.{2} The wet molecular weight combines the dry gas with water.{3} The flow is then reduced to dry gas at 68 °F and 29.92 in. Hg.{4}',
+               'Die Geschwindigkeit steigt mit der Wurzel aus Staudruck und Temperatur und sinkt mit Druck und Gasdichte.{1} Bei einer Netzmessung √Δp mitteln, nicht Δp.{2} Die feuchte Molmasse kombiniert trockenes Gas und Wasser.{3} Der Volumenstrom wird dann auf trockenes Gas bei 68 °F und 29,92 in. Hg umgerechnet.{4}'),
   },
 };

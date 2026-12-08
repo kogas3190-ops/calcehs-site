@@ -558,7 +558,7 @@ export const CALCS = [
       { t: 'Fluke, duct traversal airflow measurement (minimum of 25 points)', u: 'https://fluke.com/en-gb/learn/blog/hvac/duct-traversal-airflow-measurement' },
       { t: 'AIVC, ASHRAE-based paper on pitot traverse and velocity ratios (20-point traverse)', u: 'https://www.aivc.org/sites/default/files/airbase_4800.pdf' },
     ],
-    related: ['norm', 'pres', 'ach', 'rate'],
+    related: ['norm', 'm2', 'pres', 'ach', 'rate'],
   },
 
   // 7 ------------------------------------------------------------------------
@@ -766,7 +766,7 @@ export const CALCS = [
       { q: 'Welchen Volumenstrom nehme ich, Betriebs- oder Normzustand?', a: 'Den, der zur Konzentration passt. Bezieht sich die Konzentration auf Normkubikmeter, nehmen Sie den Normvolumenstrom; gilt sie im Betriebszustand, den Betriebsvolumenstrom.' },
     ]),
     sources: [],
-    related: ['norm', 'o2', 'f19', 'duct'],
+    related: ['norm', 'o2', 'f19', 'm2', 'duct'],
   },
 
   // 10 -----------------------------------------------------------------------
@@ -1023,12 +1023,114 @@ export const CALCS = [
       { t: 'US EPA, Method 19 (40 CFR Part 60, Appendix A-7): Eq. 19-1, Eq. 19-6, Table 19-1, Table 19-2', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_19.pdf' },
       { t: 'eCFR, 40 CFR Part 60, Appendix A-7 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-7%20to%20Part%2060' },
     ],
-    related: ['o2', 'gas', 'rate', 'norm'],
+    related: ['o2', 'gas', 'rate', 'm2', 'norm'],
+  },
+  {
+    id: 'm2',
+    slug: L('stack-gas-velocity-calculator', 'abgasgeschwindigkeit-rechner'),
+    nav: L('Stack gas velocity (Method 2)', 'Abgasgeschwindigkeit (Methode 2)'),
+    short: L('Stack gas velocity and dry standard flow (dscfm) from a pitot velocity head, with EPA Method 2 equations 2-6 to 2-8.',
+             'Abgasgeschwindigkeit und trockener Normvolumenstrom (dscfm) aus dem Staudruck eines Pitotrohrs, mit den Gleichungen 2-6 bis 2-8 der EPA-Methode 2.'),
+    title: L('Stack Gas Velocity Calculator – EPA Method 2 Pitot (ft/s, dscfm)', 'Abgasgeschwindigkeit-Rechner – Pitotrohr nach EPA-Methode 2 (ft/s, dscfm)'),
+    h1: L('Stack gas velocity calculator (EPA Method 2)', 'Abgasgeschwindigkeit-Rechner (EPA-Methode 2)'),
+    desc: L('Stack gas velocity (ft/s, m/s) and dry standard flow (dscfm) from Type S pitot Δp, temperature, pressure, moisture and molecular weight. EPA Method 2, Eq. 2-6 to 2-8.',
+            'Abgasgeschwindigkeit (ft/s, m/s) und trockener Normvolumenstrom (dscfm) aus Pitot-Δp, Temperatur, Druck, Feuchte und Molmasse. EPA-Methode 2, Gl. 2-6 bis 2-8.'),
+    lead: L('EPA Method 2 measures how fast gas moves up a stack with a Type S pitot tube, then turns that velocity into a dry flow rate at standard conditions. That flow is what you multiply by a concentration to get an emission rate in lb/h. Enter your field readings in US units; the results are shown in US and metric units.',
+            'Die EPA-Methode 2 misst mit einem Pitotrohr Typ S, wie schnell das Abgas im Kamin strömt, und rechnet diese Geschwindigkeit in einen trockenen Volumenstrom bei Standardbedingungen um. Diesen Volumenstrom multipliziert man mit einer Konzentration, um eine Emissionsrate zu erhalten. Die Eingaben erfolgen in US-Einheiten wie im Messprotokoll; die Ergebnisse stehen in US- und SI-Einheiten.'),
+    fields: [
+      { id: 'dp', type: 'number', def: 0.5, label: L('Velocity head Δp, in. H₂O', 'Staudruck Δp, in. H₂O') },
+      { id: 'ts', type: 'number', def: 300, label: L('Stack temperature, °F', 'Abgastemperatur, °F') },
+      { id: 'cp', type: 'number', def: 0.84, label: L('Pitot coefficient Cp', 'Pitot-Beiwert Cp') },
+      { id: 'pbar', type: 'number', def: 29.92, label: L('Barometric pressure, in. Hg', 'Luftdruck, in. Hg') },
+      { id: 'pg', type: 'number', def: -0.5, label: L('Stack static pressure, in. H₂O (negative = suction)', 'Statischer Druck im Kamin, in. H₂O (negativ = Unterdruck)') },
+      { id: 'bws', type: 'number', def: 10, label: L('Moisture Bws, vol-%', 'Feuchte Bws, Vol.-%') },
+      { id: 'mdm', type: 'select', span: true, def: 'air', label: L('Dry molecular weight Md', 'Trockene Molmasse Md'),
+        options: [{ v: 'air', t: L('Essentially air: 29.0 (Method 2, section 8.6)', 'Im Wesentlichen Luft: 29,0 (Methode 2, Abschnitt 8.6)') },
+                  { v: 'calc', t: L('Combustion gas: from CO₂ and O₂ (Method 3, Eq. 3-1)', 'Verbrennungsabgas: aus CO₂ und O₂ (Methode 3, Gl. 3-1)') }] },
+      { id: 'co2', type: 'number', def: 12, showIf: ['mdm', 'calc'], label: L('CO₂, vol-% dry', 'CO₂, Vol.-% trocken') },
+      { id: 'o2', type: 'number', def: 6, showIf: ['mdm', 'calc'], label: L('O₂, vol-% dry', 'O₂, Vol.-% trocken') },
+      { id: 'shape', type: 'select', def: 'round', label: L('Stack shape', 'Kaminquerschnitt'),
+        options: [{ v: 'round', t: L('Round', 'Rund') }, { v: 'rect', t: L('Rectangular', 'Rechteckig') }] },
+      { id: 'd', type: 'number', def: 48, showIf: ['shape', 'round'], label: L('Inside diameter, in.', 'Innendurchmesser, in.') },
+      { id: 'w', type: 'number', def: 48, showIf: ['shape', 'rect'], label: L('Inside width, in.', 'Innenbreite, in.') },
+      { id: 'h', type: 'number', def: 36, showIf: ['shape', 'rect'], label: L('Inside length, in.', 'Innenlänge, in.') },
+    ],
+    rows: { vs: L('Stack gas velocity', 'Abgasgeschwindigkeit'), vm: L('Stack gas velocity', 'Abgasgeschwindigkeit'), q: L('Dry standard flow', 'Trockener Normvolumenstrom'),
+            qm: L('Dry standard flow', 'Trockener Normvolumenstrom'), ms: L('Wet molecular weight Ms', 'Feuchte Molmasse Ms'), ps: L('Absolute stack pressure Ps', 'Absoluter Druck im Kamin Ps') },
+    compute: function (v, F) {
+      var dp = v.dp, ts = v.ts, cp = v.cp, pbar = v.pbar, pg = v.pg, b = v.bws;
+      if (dp === null || ts === null || cp === null || pbar === null || pg === null || b === null) return null;
+      if (dp < 0 || cp <= 0 || pbar <= 0 || b < 0 || b >= 100 || ts <= -460) return null;
+      var md;
+      if (v.mdm === 'calc') {
+        if (v.co2 === null || v.o2 === null || v.co2 < 0 || v.o2 < 0 || v.co2 + v.o2 > 100) return null;
+        md = 0.440 * v.co2 + 0.320 * v.o2 + 0.280 * (100 - v.co2 - v.o2);
+      } else md = 29.0;
+      var area;
+      if (v.shape === 'rect') { if (v.w === null || v.h === null || v.w <= 0 || v.h <= 0) return null; area = (v.w / 12) * (v.h / 12); }
+      else { if (v.d === null || v.d <= 0) return null; area = Math.PI * Math.pow(v.d / 12, 2) / 4; }
+      var bws = b / 100, ps = pbar + pg / 13.6, T = ts + 460;
+      if (ps <= 0) return null;
+      var ms = md * (1 - bws) + 18.0 * bws;
+      var vs = 85.49 * cp * Math.sqrt(dp) * Math.sqrt(T / (ps * ms));
+      var qh = 3600 * (1 - bws) * vs * area * (528 / T) * (ps / 29.92);
+      return [
+        { k: 'vs', v: F(vs, 2), u: 'ft/s' },
+        { k: 'q', v: F(qh / 60, 0), u: 'dscfm' },
+        { k: 'vm', v: F(vs * 0.3048, 2), u: 'm/s', minor: true },
+        { k: 'qm', v: F(qh * Math.pow(0.3048, 3), 0), u: 'dscm/h (20 °C)', minor: true },
+        { k: 'ms', v: F(ms, 2), u: 'lb/lb-mol', minor: true },
+        { k: 'ps', v: F(ps, 3), u: 'in. Hg', minor: true },
+      ];
+    },
+    how: L([
+      `A pitot tube reads velocity head, the pressure difference between the opening facing the flow and the opening facing away. Velocity is proportional to the square root of that difference and to the square root of absolute temperature divided by pressure and molecular weight (Eq. 2-7). The constant 85.49 makes the units come out in ft/s; C<sub>p</sub> corrects for the shape of the Type S tube. Method 2 allows a baseline C<sub>p</sub> of 0.84 for a Type S tube built to its dimensions, otherwise the calibrated value.`,
+      `In a full traverse you read Δp at every Method 1 point and average the square roots, not the Δp values. To use this calculator for a traverse, enter the square of the average √Δp. The difference matters when the flow profile is uneven: averaging Δp first overstates the velocity.`,
+      `The molecular weight of the wet gas (Eq. 2-6) mixes the dry molecular weight with water at 18.0. For gas that is essentially air Method 2 lets you use 29.0; for combustion gas the dry value comes from Method 3: 0.440 %CO₂ + 0.320 %O₂ + 0.280 (%N₂ + %CO), with N₂ + CO taken as 100 minus CO₂ and O₂.`,
+      `The dry standard flow (Eq. 2-8) removes the water fraction and scales the actual flow to 68 °F (528 °R) and 29.92 in. Hg. Static pressure is entered in in. H₂O, as gauges show it, and converted with 13.6 in. H₂O per in. Hg (the specific gravity of mercury used in Method 5).`,
+    ], [
+      `Ein Pitotrohr misst den Staudruck, also den Druckunterschied zwischen der Öffnung gegen die Strömung und der abgewandten Öffnung. Die Geschwindigkeit ist proportional zur Wurzel dieses Unterschieds und zur Wurzel aus absoluter Temperatur geteilt durch Druck und Molmasse (Gl. 2-7). Die Konstante 85,49 liefert das Ergebnis in ft/s; C<sub>p</sub> korrigiert die Bauform des Typ-S-Rohrs. Die Methode 2 erlaubt für ein maßgerecht gebautes Typ-S-Rohr den Grundwert 0,84, sonst den kalibrierten Wert.`,
+      `Bei einer Netzmessung wird Δp an jedem Messpunkt nach Methode 1 abgelesen und der Mittelwert der Wurzeln gebildet, nicht der Mittelwert der Δp. Für eine Netzmessung geben Sie hier das Quadrat des mittleren √Δp ein. Bei ungleichmäßigem Strömungsprofil ergibt das vorherige Mitteln von Δp eine zu hohe Geschwindigkeit.`,
+      `Die Molmasse des feuchten Gases (Gl. 2-6) mischt die trockene Molmasse mit Wasser (18,0). Für Gas, das im Wesentlichen Luft ist, erlaubt die Methode 2 den Wert 29,0; für Verbrennungsabgas kommt der trockene Wert aus der Methode 3: 0,440 %CO₂ + 0,320 %O₂ + 0,280 (%N₂ + %CO), wobei N₂ + CO als 100 minus CO₂ und O₂ gilt.`,
+      `Der trockene Normvolumenstrom (Gl. 2-8) zieht den Wasseranteil ab und rechnet den Betriebsvolumenstrom auf 68 °F (528 °R) und 29,92 in. Hg um. Der statische Druck wird wie am Manometer in in. H₂O eingegeben und mit 13,6 in. H₂O je in. Hg umgerechnet (Dichteverhältnis von Quecksilber, wie in der Methode 5). In Deutschland gelten für Abgasmessungen eigene Normbedingungen (273,15 K, 101,3 kPa); der hier gezeigte Wert in m³/h bezieht sich auf 20 °C.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A 48-inch round stack at 300 °F with Δp = 0.50 in. H₂O, C<sub>p</sub> = 0.84, 29.92 in. Hg barometric, −0.5 in. H₂O static and 10 % moisture, gas essentially air: P<sub>s</sub> = 29.92 − 0.5 / 13.6 = 29.883 in. Hg and M<sub>s</sub> = 29.0 × 0.9 + 18.0 × 0.1 = 27.90. v<sub>s</sub> = 85.49 × 0.84 × √0.50 × √(760 / (29.883 × 27.90)) = {vs} ft/s, and the dry standard flow is {q} dscfm.`,
+      `Ein runder Kamin mit 48 Zoll Durchmesser, 300 °F, Δp = 0,50 in. H₂O, C<sub>p</sub> = 0,84, Luftdruck 29,92 in. Hg, statischer Druck −0,5 in. H₂O und 10 % Feuchte, Gas im Wesentlichen Luft: P<sub>s</sub> = 29,92 − 0,5 / 13,6 = 29,883 in. Hg und M<sub>s</sub> = 29,0 × 0,9 + 18,0 × 0,1 = 27,90. v<sub>s</sub> = 85,49 × 0,84 × √0,50 × √(760 / (29,883 × 27,90)) = {vs} ft/s; der trockene Normvolumenstrom beträgt {q} dscfm.`) },
+    mistakes: L([
+      `For a traverse, average √Δp over all points and enter its square here. Averaging the Δp readings gives a higher velocity.`,
+      `Use the C<sub>p</sub> of your own pitot tube. 0.84 applies only to a Type S tube that meets the Method 2 dimensions and is not affected by a probe assembly.`,
+      `Moisture is a percentage by volume from Method 4 or Method 5, not relative humidity.`,
+      `Enter the stack temperature in °F; the calculator adds 460 to get °R as Method 2 does.`,
+      `The diameter is the inside diameter at the sampling location. Method 2 asks you to measure it rather than take it from drawings.`,
+    ], [
+      `Bei einer Netzmessung √Δp über alle Punkte mitteln und hier das Quadrat eingeben. Das Mitteln der Δp-Werte ergibt eine höhere Geschwindigkeit.`,
+      `Den C<sub>p</sub>-Wert des eigenen Pitotrohrs verwenden. 0,84 gilt nur für ein Typ-S-Rohr nach den Maßen der Methode 2, das nicht durch eine Sondenanordnung beeinflusst wird.`,
+      `Die Feuchte ist ein Volumenanteil aus Methode 4 oder 5, keine relative Luftfeuchte.`,
+      `Die Abgastemperatur in °F eingeben; der Rechner addiert 460 für °R wie die Methode 2.`,
+      `Der Durchmesser ist der Innendurchmesser an der Messstelle. Die Methode 2 verlangt, ihn zu messen statt aus Zeichnungen zu übernehmen.`,
+    ]),
+    faq: L([
+      { q: 'What is the Method 2 velocity equation?', a: 'v<sub>s</sub> = K<sub>p</sub> × C<sub>p</sub> × (√Δp)<sub>avg</sub> × √(T<sub>s</sub> / (P<sub>s</sub> × M<sub>s</sub>)), with K<sub>p</sub> = 85.49 for ft/s, T<sub>s</sub> in °R, P<sub>s</sub> in in. Hg and M<sub>s</sub> in lb/lb-mol (EPA Method 2, Eq. 2-7).' },
+      { q: 'What pitot coefficient should I use for a Type S pitot tube?', a: 'Method 2 allows a baseline value of 0.84 for a Type S tube that meets its dimensional specifications; otherwise use the coefficient from calibration against a standard pitot tube (0.99 for a standard tube built to the method).' },
+      { q: 'How do I convert stack velocity to dscfm?', a: 'Multiply velocity by the stack area and by 60 to get actual cfm, then by (1 − Bws), by 528 / T<sub>s</sub> and by P<sub>s</sub> / 29.92. That is Method 2 Eq. 2-8 expressed per minute.' },
+    ], [
+      { q: 'Wie lautet die Geschwindigkeitsgleichung der Methode 2?', a: 'v<sub>s</sub> = K<sub>p</sub> × C<sub>p</sub> × (√Δp)<sub>Mittel</sub> × √(T<sub>s</sub> / (P<sub>s</sub> × M<sub>s</sub>)), mit K<sub>p</sub> = 85,49 für ft/s, T<sub>s</sub> in °R, P<sub>s</sub> in in. Hg und M<sub>s</sub> in lb/lb-mol (EPA-Methode 2, Gl. 2-7).' },
+      { q: 'Welchen Pitot-Beiwert verwende ich für ein Typ-S-Rohr?', a: 'Die Methode 2 erlaubt für ein maßgerechtes Typ-S-Rohr den Grundwert 0,84; sonst den Wert aus der Kalibrierung gegen ein Standard-Pitotrohr (0,99 für ein nach der Methode gebautes Standardrohr).' },
+      { q: 'Wie rechne ich die Geschwindigkeit in dscfm um?', a: 'Geschwindigkeit mal Querschnittsfläche mal 60 ergibt den Betriebsvolumenstrom in cfm; dann mal (1 − Bws), mal 528 / T<sub>s</sub> und mal P<sub>s</sub> / 29,92. Das ist Gl. 2-8 der Methode 2 je Minute.' },
+    ]),
+    sources: [
+      { t: 'US EPA, Method 2 (40 CFR Part 60, Appendix A-1): sections 6.1, 8.6, 12.1, Eq. 2-6, 2-7, 2-8', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_2.pdf' },
+      { t: 'US EPA, Method 3: Eq. 3-1, dry molecular weight', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_3.pdf' },
+      { t: 'US EPA, Method 5: nomenclature, 13.6 = specific gravity of mercury', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
+      { t: 'eCFR, 40 CFR Part 60, Appendix A-1 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-1%20to%20Part%2060' },
+    ],
+    related: ['f19', 'rate', 'duct', 'norm'],
   },
 ];
 
 // Order on the home page. Specialist EHS calculators come first because that is where the
 // large general-purpose calculator sites are weakest; generic conversions come last.
 // This is a hypothesis: no keyword-volume data could be obtained (see README).
-const ORDER = ['gas', 'norm', 'o2', 'f19', 'rate', 'twa', 'lel', 'dil', 'db', 'duct', 'ach', 'pres'];
+const ORDER = ['gas', 'norm', 'o2', 'f19', 'm2', 'rate', 'twa', 'lel', 'dil', 'db', 'duct', 'ach', 'pres'];
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
