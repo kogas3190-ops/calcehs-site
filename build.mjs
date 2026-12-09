@@ -3,7 +3,7 @@
 // Cloudflare: build command "node build.mjs", output directory "dist".
 import fs from 'node:fs';
 import path from 'node:path';
-import { SITE, UI, LEGAL, CALCS } from './content.mjs';
+import { SITE, UI, LEGAL, CALCS, GROUPS } from './content.mjs';
 import { EXPLAIN } from './explain.mjs';
 
 const OUT = process.env.CALCEHS_OUT || 'dist';
@@ -166,7 +166,7 @@ update();
 }
 
 // ---- layout ----
-function layout({ lang, title, desc, path: pagePath, alts, body, script, noindex }) {
+function layout({ lang, title, desc, path: pagePath, alts, body, script, noindex, side }) {
   const u = UI[lang];
   const altLinks = alts
     ? Object.entries(alts).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${abs(p)}">`).join('\n') +
@@ -203,20 +203,51 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <a class="brand" href="${homePath(lang)}">calc<b>ehs</b></a>
 <nav aria-label="Main"><a href="${homePath(lang)}#calculators">${esc(u.allCalcs)}</a> ${switchLink}</nav>
 </div></header>
-<main id="main" class="wrap">
+${side ? `<div class="wrap shell">
+<main id="main" class="content">
 ${body}
 </main>
+${side}
+</div>` : `<main id="main" class="wrap">
+${body}
+</main>`}
 <footer class="foot"><div class="wrap">
 <p>${esc(u.disclaimer)}</p>
 <p>${footLinks} · © ${new Date().getFullYear()} ${esc(SITE.name)}</p>
 </div></footer>
-${script ? `<script>${script}</script>` : ''}
+${script || side ? `<script>${[script, side ? SIDE_SCRIPT : ''].filter(Boolean).join('\n')}</script>` : ''}
 </body>
 </html>
 `;
 }
 
 // ---- pages ----
+// ---- sidebar: search, calculators by group, and (on calculator pages) the page's sections ----
+const SIDE_SCRIPT = `(function(){var q=document.getElementById('side-q');if(!q)return;var none=document.getElementById('side-none');
+q.addEventListener('input',function(){var t=q.value.trim().toLowerCase(),any=false;
+document.querySelectorAll('.side details').forEach(function(d){var hit=0;d.querySelectorAll('li').forEach(function(li){var ok=!t||li.textContent.toLowerCase().indexOf(t)>=0;li.hidden=!ok;if(ok)hit++;});
+d.hidden=t&&!hit;if(t&&hit)d.open=true;if(hit)any=true;});none.hidden=any||!t;});})();`;
+
+function sidebar(lang, current, toc) {
+  const u = UI[lang];
+  const groups = GROUPS.map((g) => {
+    const open = !current || g.ids.includes(current) ? ' open' : '';
+    const items = g.ids.map((id) => {
+      const c = calcById(id);
+      const cur = id === current ? ' aria-current="page"' : '';
+      return `<li><a href="${calcPath(c, lang)}"${cur}>${esc(c.nav[lang])}</a></li>`;
+    }).join('');
+    return `<details${open}><summary>${esc(g.name[lang])} <span class="n">(${g.ids.length})</span></summary><ul>${items}</ul></details>`;
+  }).join('');
+  const tocHtml = toc ? `<nav class="toc" aria-label="${esc(u.onThisPage)}"><p class="toc-h">${esc(u.onThisPage)}</p><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join('')}</ol></nav>` : '';
+  return `<aside class="side" aria-label="${esc(u.browse)}">
+<div class="side-box"><label class="sr" for="side-q">${esc(u.searchCalcs)}</label><input id="side-q" type="search" placeholder="${esc(u.searchCalcs)}" autocomplete="off">
+<p id="side-none" class="small" hidden>${esc(u.noMatch)}</p>
+<nav aria-label="${esc(u.allCalcs)}">${groups}</nav></div>
+${tocHtml}
+</aside>`;
+}
+
 function calcPage(c, lang) {
   const u = UI[lang];
   const vals = defaultValues(c);
@@ -248,34 +279,38 @@ function calcPage(c, lang) {
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${homePath(lang)}">calcehs</a> / <span>${esc(c.nav[lang])}</span></nav>
 <h1>${esc(c.h1[lang])}</h1>
 <p class="lead">${esc(c.lead[lang])}</p>
-<section class="tool" aria-labelledby="tool-h">
+<section class="tool" id="calculator" aria-labelledby="tool-h">
 <h2 id="tool-h" class="sr">${esc(u.calculator)}</h2>
 <form class="fields" onsubmit="return false">${c.fields.map((f) => fieldHtml(f, c, lang, vals)).join('')}</form>
 <div class="read" id="out" aria-live="polite" aria-label="${esc(u.result)}">${rowsHtml(rows, c, lang)}</div>
 </section>
-<section><h2>${esc(u.formula)}</h2><div class="eq">${x.math.join('')}</div>
+<section id="formula"><h2>${esc(u.formula)}</h2><div class="eq">${x.math.join('')}</div>
 <table class="where"><caption>${esc(u.where)}</caption>${x.where[lang].map(([s, t]) => `<tr><th scope="row">${s}</th><td>${t}</td></tr>`).join('')}</table></section>
-<section><h2>${esc(u.how)}</h2><p>${summary}</p></section>
-<section><h2>${esc(u.example)}</h2><p>${example}</p></section>
-<section><h2>${esc(u.mistakes)}</h2><ul>${c.mistakes[lang].map((m) => `<li>${m}</li>`).join('')}</ul></section>
-<section><h2>${esc(u.faq)}</h2>${c.faq[lang].map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>
-<section><h2>${esc(u.notes)}</h2><ol class="notes">${c.how[lang].map((p, i) => `<li id="note-${i + 1}">${p} <a class="back" href="#ref-${i + 1}" aria-label="${esc(u.backToText)}">↩</a></li>`).join('')}</ol></section>
-${c.sources.length ? `<section><h2>${esc(u.sources)}</h2><p class="small">${esc(u.checked)} ${esc(SITE.verified)}.</p><ul class="src">${c.sources.map((s) => `<li><a href="${esc(s.u)}" rel="noopener" target="_blank">${esc(s.t)}</a></li>`).join('')}</ul></section>` : ''}
-<section><h2>${esc(u.related)}</h2><ul class="rel">${related}</ul></section>
+<section id="how"><h2>${esc(u.how)}</h2><p>${summary}</p></section>
+<section id="example"><h2>${esc(u.example)}</h2><p>${example}</p></section>
+<section id="check"><h2>${esc(u.mistakes)}</h2><ul>${c.mistakes[lang].map((m) => `<li>${m}</li>`).join('')}</ul></section>
+<section id="faq"><h2>${esc(u.faq)}</h2>${c.faq[lang].map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>
+<section id="notes"><h2>${esc(u.notes)}</h2><ol class="notes">${c.how[lang].map((p, i) => `<li id="note-${i + 1}">${p} <a class="back" href="#ref-${i + 1}" aria-label="${esc(u.backToText)}">↩</a></li>`).join('')}</ol></section>
+${c.sources.length ? `<section id="sources"><h2>${esc(u.sources)}</h2><p class="small">${esc(u.checked)} ${esc(SITE.verified)}.</p><ul class="src">${c.sources.map((s) => `<li><a href="${esc(s.u)}" rel="noopener" target="_blank">${esc(s.t)}</a></li>`).join('')}</ul></section>` : ''}
+<section id="related"><h2>${esc(u.related)}</h2><ul class="rel">${related}</ul></section>
 <p class="stamp">${esc(u.updated)}: ${esc(SITE.updated)}</p>`;
-  return layout({ lang, title: `${c.title[lang]} | ${SITE.name}`, desc: c.desc[lang], path: calcPath(c, lang), alts, body, script: clientScript(c, lang) });
+  const toc = [['calculator', u.calculator], ['formula', u.formula], ['how', u.how], ['example', u.example], ['check', u.mistakes], ['faq', u.faq], ['notes', u.notes]];
+  if (c.sources.length) toc.push(['sources', u.sources]);
+  toc.push(['related', u.related]);
+  return layout({ lang, title: `${c.title[lang]} | ${SITE.name}`, desc: c.desc[lang], path: calcPath(c, lang), alts, body, script: clientScript(c, lang), side: sidebar(lang, c.id, toc) });
 }
 
 function homePage(lang) {
   const u = UI[lang];
   const alts = {}; for (const l of LANGS) alts[l] = homePath(l);
-  const cards = CALCS.map((c) => `<li><a href="${calcPath(c, lang)}"><strong>${esc(c.nav[lang])}</strong><span>${esc(c.short[lang])}</span></a></li>`).join('');
+  const card = (c) => `<li><a href="${calcPath(c, lang)}"><strong>${esc(c.nav[lang])}</strong><span>${esc(c.short[lang])}</span></a></li>`;
+  const groups = GROUPS.map((g) => `<section class="grp" id="${g.id}"><h3>${esc(g.name[lang])} <span class="n">(${g.ids.length})</span></h3><ul class="cards">${g.ids.map((id) => card(calcById(id))).join('')}</ul></section>`).join('');
   const body = `
 <h1>${esc(u.homeH1)}</h1>
 <p class="lead">${esc(u.homeLead)}</p>
-<section id="calculators"><h2>${esc(u.allCalcs)}</h2><ul class="cards">${cards}</ul></section>
+<section id="calculators"><h2>${esc(u.allCalcs)}</h2>${groups}</section>
 <p class="stamp">${esc(u.updated)}: ${esc(SITE.updated)}</p>`;
-  return layout({ lang, title: u.homeTitle, desc: u.homeDesc, path: homePath(lang), alts, body });
+  return layout({ lang, title: u.homeTitle, desc: u.homeDesc, path: homePath(lang), alts, body, side: sidebar(lang, null, null) });
 }
 
 function legalPage(key, lang) {
@@ -286,7 +321,7 @@ function legalPage(key, lang) {
     html += `<h2>${label}</h2><p>${esc(SITE.contactEmail)}</p>`;
   }
   const body = `<h1>${esc(LEGAL[key].title[lang])}</h1><div class="prose">${html}</div>`;
-  return layout({ lang, title: `${LEGAL[key].title[lang]} | ${SITE.name}`, desc: LEGAL[key].title[lang], path: legalPath(key, lang), alts, body });
+  return layout({ lang, title: `${LEGAL[key].title[lang]} | ${SITE.name}`, desc: LEGAL[key].title[lang], path: legalPath(key, lang), alts, body, side: sidebar(lang, null, null) });
 }
 
 function impressumPage() {
@@ -308,6 +343,27 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-app
 .brand{font-weight:700;font-size:1.15rem;color:var(--ink);text-decoration:none;letter-spacing:-.02em}.brand b{color:var(--accent)}
 .top nav{display:flex;gap:16px;font-size:.92rem}.top nav a{color:var(--ink2);text-decoration:none}.top nav a:hover{color:var(--accent)}
 main{padding-top:24px;padding-bottom:40px}
+.top .wrap,.foot .wrap{max-width:1180px}
+.shell{max-width:1180px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.shell .content{grid-column:2;grid-row:1;min-width:0}
+.side{grid-column:1;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding:24px 0 24px;font-size:.92rem}
+.side-box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.side input{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:var(--panel);padding:11px 12px}
+.side #side-none{padding:8px 12px;margin:0}
+.side details{border-bottom:1px solid var(--rule)}.side details:last-child{border-bottom:0}
+.side summary{cursor:pointer;padding:10px 12px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.side summary::-webkit-details-marker{display:none}
+.side summary::after{content:'▾';color:var(--ink2);transition:transform .15s}.side details:not([open]) summary::after{transform:rotate(-90deg)}
+.side .n{color:var(--ink2);font-weight:400;margin-right:auto}
+.side ul{list-style:none;margin:0;padding:0 0 8px}.side li{margin:0}
+.side ul a{display:block;padding:5px 12px 5px 20px;color:var(--ink);text-decoration:none;border-left:3px solid transparent}
+.side ul a:hover{color:var(--accent)}
+.side a[aria-current]{color:var(--accent);font-weight:600;border-left-color:var(--accent);background:var(--bg)}
+.toc{margin-top:16px;padding:0 4px}.toc-h{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:0 0 4px}
+.toc ol{list-style:none;padding:0;margin:0}.toc li{margin:0}.toc a{display:block;padding:3px 0;color:var(--ink2);text-decoration:none}.toc a:hover{color:var(--accent)}
+.grp h3{font-size:1rem;margin:1.4em 0 .6em}.grp .n{color:var(--ink2);font-weight:400}
+section[id]{scroll-margin-top:12px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}.shell .content,.side{grid-column:1}.side{grid-row:2;position:static;max-height:none;padding-top:0}.toc{display:none}}
 h1{font-size:clamp(1.55rem,4.5vw,2.1rem);line-height:1.2;letter-spacing:-.02em;margin:.3em 0 .4em}
 h2{font-size:1.2rem;margin:1.8em 0 .5em;letter-spacing:-.01em}
 h3{font-size:1rem;margin:1.2em 0 .2em}
@@ -373,6 +429,10 @@ function main() {
     if (!Array.isArray(c.sources)) fail(`${c.id}: sources list missing (use [] only if the page makes no factual claims from outside sources)`);
     else c.sources.forEach((s) => { if (!/^https:\/\//.test(s.u) || !s.t) fail(`${c.id}: bad source entry ${JSON.stringify(s)}`); });
   }
+  // every calculator in exactly one sidebar group
+  const inGroups = GROUPS.flatMap((g) => g.ids);
+  for (const c of CALCS) { const n = inGroups.filter((id) => id === c.id).length; if (n !== 1) fail(`${c.id}: listed in ${n} groups in GROUPS (must be exactly 1)`); }
+  inGroups.forEach((id) => { if (!calcById(id)) fail(`GROUPS: unknown calculator id ${id}`); });
   if (errors.length) return;
 
   fs.rmSync(OUT, { recursive: true, force: true });

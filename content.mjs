@@ -23,6 +23,10 @@ export const UI = {
     htmlLang: 'en', locale: { dec: '.', th: ',' },
     skip: 'Skip to content',
     allCalcs: 'All calculators',
+    onThisPage: 'On this page',
+    searchCalcs: 'Search calculators',
+    noMatch: 'No calculator matches.',
+    browse: 'Browse calculators',
     result: 'Result',
     calculator: 'Calculator',
     formula: 'Formula',
@@ -53,6 +57,10 @@ export const UI = {
     htmlLang: 'de', locale: { dec: ',', th: '.' },
     skip: 'Zum Inhalt springen',
     allCalcs: 'Alle Rechner',
+    onThisPage: 'Auf dieser Seite',
+    searchCalcs: 'Rechner suchen',
+    noMatch: 'Kein Rechner gefunden.',
+    browse: 'Rechner durchsuchen',
     result: 'Ergebnis',
     calculator: 'Rechner',
     formula: 'Formel',
@@ -1129,8 +1137,15 @@ export const CALCS = [
   },
 ];
 
-// Order on the home page. Specialist EHS calculators come first because that is where the
+// Categories for the sidebar and the home page. Every calculator must be in exactly one group
+// (checked in build.mjs). Within the site, stack-testing pages come first because that is where the
 // large general-purpose calculator sites are weakest; generic conversions come last.
-// This is a hypothesis: no keyword-volume data could be obtained (see README).
-const ORDER = ['gas', 'norm', 'o2', 'f19', 'm2', 'rate', 'twa', 'lel', 'dil', 'db', 'duct', 'ach', 'pres'];
+export const GROUPS = [
+  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'f19', 'm2', 'rate'] },
+  { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'lel', 'dil'] },
+  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'ach', 'duct'] },
+  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['db'] },
+  { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres'] },
+];
+const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
