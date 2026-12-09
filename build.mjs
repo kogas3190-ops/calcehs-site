@@ -95,6 +95,14 @@ function runTests() {
   r = run('ndose', { l1: 101, h1: 1.7, l2: null, h2: null }); expect('ndose Table G-16a 101 dBA 1.7 h', r.d, '97.6');
   r = run('ndose', { l3: 75, h3: 1 }); expect('ndose below 80 not counted', r.d, '91.0'); expect('ndose skipped hours', r.skip, '1.00');
   expect('ndose level without hours', run('ndose', { l3: 90 }), null);
+  // iso/pmc: EPA Method 5 Eq. 5-1, 5-2, 5-3, 5-6, 5-7 (K1 17.64, K2 0.04706, K3 0.0154, K4 0.002669, 2288.4 gr/ft3 -> mg/m3, 1.429e-4 lb/gr), read from the PDF pages 20-22;
+  // expected values from an independent Python calculation, which also gave Eq. 5-7 = Eq. 5-8 (K5 0.09450) within rounding (2026-12-10)
+  r = run('iso'); expect('iso I', r.i, '94.77'); expect('iso Vm(std)', r.vms, '72.588'); expect('iso Vw(std)', r.vws, '5.647'); expect('iso Bws', r.b, '7.22');
+  r = run('iso', { vm: 60, y: 1, dh: 1, tm: 70, vlc: 60, theta: 96, ts: 250, vs: 60, ps: 29.9, dn: 0.3 }); expect('iso I run 2', r.i, '49.77'); expect('iso Vm(std) run 2', r.vms, '59.897');
+  expect('iso zero velocity', run('iso', { vs: 0 }), null);
+  r = run('pmc'); expect('pmc gr/dscf', r.c, '0.00509'); expect('pmc mg/dscm', r.mg, '11.65'); expect('pmc lb/h', r.lbh, '1.00'); expect('pmc Vm(std)', r.vms, '72.588');
+  r = run('pmc', { mn: 10, vm: 30, y: 1, dh: 1, tm: 70, q: 10000 }); expect('pmc run 2 gr/dscf', r.c, '0.00514'); expect('pmc run 2 mg/dscm', r.mg, '11.77'); expect('pmc run 2 lb/h', r.lbh, '0.44');
+  expect('pmc no flow gives no lb/h', run('pmc', { q: null }).lbh, undefined);
 }
 
 // ---- helpers ----
@@ -395,6 +403,49 @@ section[id]{scroll-margin-top:12px}
 .top nav{margin-left:auto}
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 }
+h1{font-size:clamp(1.55rem,4.5vw,2.1rem);line-height:1.2;letter-spacing:-.02em;margin:.3em 0 .4em}
+h2{font-size:1.2rem;margin:1.8em 0 .5em;letter-spacing:-.01em}
+h3{font-size:1rem;margin:1.2em 0 .2em}
+p{margin:.5em 0;max-width:68ch}
+.lead{font-size:1.06rem;color:var(--ink2)}
+a{color:var(--accent)}
+.crumbs{font-size:.85rem;color:var(--ink2)}.crumbs a{color:var(--ink2)}
+.tool{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px;margin:18px 0 8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-width:0}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f[hidden]{display:none}.f.span{grid-column:1/-1}
+label{font-size:.82rem;color:var(--ink2);font-weight:600}
+input,select{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.read{min-width:0;border-top:3px solid var(--accent);align-self:stretch}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.line .k{font-size:.85rem;color:var(--ink2)}
+.line .v{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.45rem;text-align:right;overflow-wrap:anywhere}
+.line.minor .v{font-size:1.05rem;font-weight:600}
+.line small{font-size:.8rem;font-weight:500;color:var(--ink2)}
+.eq{background:var(--panel);border-left:3px solid var(--accent);padding:6px 14px;overflow-x:auto}
+.eq math{display:block;font-size:1.3rem;margin:12px 0;text-align:left}
+math{font-family:'Cambria Math','STIX Two Math','Latin Modern Math',math}
+.where{border-collapse:collapse;margin:10px 0 0;font-size:.95rem}
+.where caption{text-align:left;font-weight:600;padding-bottom:4px}
+.where th{text-align:left;font-weight:400;padding:3px 14px 3px 0;white-space:nowrap;vertical-align:top}
+.where td{padding:3px 0;vertical-align:top}
+.fn{font-size:.75em;line-height:0}
+.fn a{text-decoration:none;padding:0 1px}
+.notes{font-size:.95rem;color:var(--ink2)}
+.notes li{margin:0 0 8px}
+.notes .back{text-decoration:none}
+ul{padding-left:1.2em;max-width:68ch}li{margin:.3em 0}
+.rel,.cards{list-style:none;padding:0;max-width:none}
+.rel li{display:flex;flex-direction:column;border-bottom:1px solid var(--rule);padding:8px 0}.rel span{font-size:.88rem;color:var(--ink2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cards a{display:block;height:100%;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;text-decoration:none;color:var(--ink)}
+.cards a:hover{border-color:var(--accent)}.cards strong{display:block;margin-bottom:4px}.cards span{font-size:.9rem;color:var(--ink2)}
+.small{font-size:.88rem;color:var(--ink2)}.src li{overflow-wrap:anywhere}
+.stamp{font-size:.82rem;color:var(--ink2);margin-top:2em}
+.prose h2{font-size:1.1rem}
+.foot{border-top:1px solid var(--rule);background:var(--panel);font-size:.85rem;color:var(--ink2);padding:18px 0 28px}.foot a{color:var(--ink2)}
+@media (max-width:720px){.tool{grid-template-columns:minmax(0,1fr);padding:14px}.fields{gap:10px}}
+@media (max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
 `;
 
 // ---- build ----

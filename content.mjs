@@ -1137,7 +1137,7 @@ export const CALCS = [
       { t: 'US EPA, Method 5: nomenclature, 13.6 = specific gravity of mercury', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
       { t: 'eCFR, 40 CFR Part 60, Appendix A-1 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-1%20to%20Part%2060' },
     ],
-    related: ['m4', 'f19', 'rate', 'duct', 'norm'],
+    related: ['m4', 'iso', 'f19', 'rate', 'duct', 'norm'],
   },
   {
     id: 'm4',
@@ -1218,7 +1218,7 @@ export const CALCS = [
       { t: 'US EPA, Method 4 (40 CFR Part 60, Appendix A-3): section 12.1, Eq. 4-1 to 4-4, K1 to K4', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_4_0.pdf' },
       { t: 'eCFR, 40 CFR Part 60, Appendix A-3 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-3%20to%20Part%2060' },
     ],
-    related: ['m2', 'norm', 'f19', 'rate'],
+    related: ['m2', 'iso', 'norm', 'f19', 'rate'],
   },
   {
     id: 'ndose',
@@ -1298,13 +1298,167 @@ export const CALCS = [
     ],
     related: ['db', 'twa', 'pres', 'ach'],
   },
+  {
+    id: 'iso',
+    slug: L('isokinetic-sampling-rate-calculator', 'isokinetische-probenahme-rechner'),
+    nav: L('Isokinetic sampling % (Method 5)', 'Isokinetik in % (Methode 5)'),
+    short: L('Percent isokinetic sampling I from the run data of a particulate test, with EPA Method 5 equation 5-7 and the 90 to 110 % acceptance range.',
+             'Isokinetik I in Prozent aus den Messdaten einer Staubmessung, mit Gleichung 5-7 der EPA-Methode 5 und dem Gültigkeitsbereich 90 bis 110 %.'),
+    title: L('Isokinetic Sampling Calculator – EPA Method 5 Percent Isokinetic (%I)', 'Isokinetik-Rechner – Prozent Isokinetik nach EPA-Methode 5 (%I)'),
+    h1: L('Isokinetic sampling calculator (EPA Method 5, %I)', 'Isokinetik-Rechner (EPA-Methode 5, %I)'),
+    desc: L('Calculate percent isokinetic sampling (%I) from sample volume, meter data, condensate, run time, stack velocity and nozzle size. EPA Method 5 Eq. 5-7; valid 90 to 110 %.',
+            'Prozent Isokinetik (%I) aus Probevolumen, Zählerdaten, Kondensat, Messdauer, Abgasgeschwindigkeit und Düsengröße berechnen. EPA-Methode 5, Gl. 5-7; gültig 90 bis 110 %.'),
+    lead: L('In a particulate test the sampling nozzle must draw gas at the same speed as the gas moves in the stack, otherwise the dust it collects is not representative. Method 5 checks this after the run with the percent isokinetic variation, I. A run is acceptable when I is between 90 and 110 percent. Enter the run totals from your data sheet in US units.',
+            'Bei einer Staubmessung muss die Entnahmesonde das Gas mit derselben Geschwindigkeit ansaugen, mit der es im Kamin strömt, sonst ist der gesammelte Staub nicht repräsentativ. Die Methode 5 prüft das nach der Messung mit der isokinetischen Abweichung I in Prozent. Ein Lauf gilt als gültig, wenn I zwischen 90 und 110 Prozent liegt. Die Summenwerte des Messprotokolls in US-Einheiten eingeben.'),
+    fields: [
+      { id: 'vm', type: 'number', def: 75, label: L('Dry gas meter volume Vm, dcf', 'Gaszählervolumen Vm, dcf') },
+      { id: 'y', type: 'number', def: 0.995, label: L('Meter calibration factor Y', 'Kalibrierfaktor des Gaszählers Y') },
+      { id: 'dh', type: 'number', def: 1.8, label: L('Average orifice pressure drop ΔH, in. H₂O', 'Mittlerer Blendendruckabfall ΔH, in. H₂O') },
+      { id: 'pbar', type: 'number', def: 29.92, label: L('Barometric pressure, in. Hg', 'Luftdruck, in. Hg') },
+      { id: 'tm', type: 'number', def: 85, label: L('Average meter temperature, °F', 'Mittlere Gaszählertemperatur, °F') },
+      { id: 'vlc', type: 'number', def: 120, label: L('Liquid collected in impingers and silica gel, Vlc, ml (g)', 'In Impingern und Silicagel gesammelte Flüssigkeit, Vlc, ml (g)') },
+      { id: 'theta', type: 'number', def: 120, label: L('Total sampling time θ, min', 'Gesamte Messdauer θ, min') },
+      { id: 'ts', type: 'number', def: 300, label: L('Average stack temperature, °F', 'Mittlere Abgastemperatur, °F') },
+      { id: 'vs', type: 'number', def: 48.5, label: L('Stack gas velocity vs, ft/s', 'Abgasgeschwindigkeit vs, ft/s') },
+      { id: 'ps', type: 'number', def: 29.88, label: L('Absolute stack pressure Ps, in. Hg', 'Absoluter Druck im Kamin Ps, in. Hg') },
+      { id: 'dn', type: 'number', def: 0.25, label: L('Nozzle inside diameter, in.', 'Düseninnendurchmesser, in.') },
+    ],
+    rows: { i: L('Isokinetic variation I', 'Isokinetische Abweichung I'), vms: L('Dry sample volume Vm(std)', 'Trockenes Probevolumen Vm(std)'), vws: L('Water vapour Vw(std)', 'Wasserdampf Vw(std)'), b: L('Moisture Bws', 'Feuchte Bws') },
+    compute: function (v, F) {
+      var k = ['vm', 'y', 'dh', 'pbar', 'tm', 'vlc', 'theta', 'ts', 'vs', 'ps', 'dn'];
+      for (var i = 0; i < k.length; i++) if (v[k[i]] === null) return null;
+      if (v.vm <= 0 || v.y <= 0 || v.pbar <= 0 || v.vlc < 0 || v.theta <= 0 || v.vs <= 0 || v.ps <= 0 || v.dn <= 0 || v.tm <= -460 || v.ts <= -460) return null;
+      var Tm = v.tm + 460, Ts = v.ts + 460, pm = v.pbar + v.dh / 13.6;
+      var an = Math.PI * Math.pow(v.dn / 12, 2) / 4;
+      var vms = 17.64 * v.y * v.vm * pm / Tm, vws = 0.04706 * v.vlc;
+      var I = 100 * Ts * (0.002669 * v.vlc + (v.vm * v.y / Tm) * pm) / (60 * v.theta * v.vs * v.ps * an);
+      return [
+        { k: 'i', v: F(I, 2), u: '%' },
+        { k: 'vms', v: F(vms, 3), u: 'dscf', minor: true },
+        { k: 'vws', v: F(vws, 3), u: 'scf', minor: true },
+        { k: 'b', v: F(100 * vws / (vws + vms), 2), u: '%', minor: true },
+      ];
+    },
+    how: L([
+      `Isokinetic means the nozzle takes in gas at the stack velocity. Equation 5-7 compares what the sampling train actually drew, the metered dry gas plus the water vapour from the condensate, with what an isokinetic nozzle of that size would have drawn in the same time at the stack velocity. 100 % is a perfect match.`,
+      `The sample leaves the stack at stack temperature T<sub>s</sub> and enters the meter at meter temperature T<sub>m</sub>, so the metered volume is scaled by T<sub>s</sub> / T<sub>m</sub>. The meter volume is also corrected with the calibration factor Y and the pressure at the meter, P<sub>bar</sub> + ΔH / 13.6. The constant 0.002669 turns the condensate volume into the equivalent gas volume at the same conditions.`,
+      `Method 5 accepts a run when 90 % ≤ I ≤ 110 %. Outside that range the run is normally repeated, although the regulator may accept a run whose particulate result is low compared with the limit. The velocity must be the average from the same run, calculated with Method 2 (see the stack gas velocity calculator).`,
+    ], [
+      `Isokinetisch heißt, dass die Düse das Gas mit der Kamingeschwindigkeit ansaugt. Gleichung 5-7 vergleicht, was die Probenahmeeinrichtung tatsächlich gezogen hat – das gemessene trockene Gas plus der Wasserdampf aus dem Kondensat –, mit dem, was eine isokinetische Düse dieser Größe in derselben Zeit bei der Kamingeschwindigkeit gezogen hätte. 100 % bedeutet vollständige Übereinstimmung.`,
+      `Die Probe verlässt den Kamin bei der Abgastemperatur T<sub>s</sub> und tritt bei der Zählertemperatur T<sub>m</sub> in den Zähler ein; das gemessene Volumen wird daher mit T<sub>s</sub> / T<sub>m</sub> umgerechnet. Zusätzlich wird es mit dem Kalibrierfaktor Y und dem Druck am Zähler, P<sub>bar</sub> + ΔH / 13,6, korrigiert. Die Konstante 0,002669 rechnet das Kondensatvolumen in das entsprechende Gasvolumen um.`,
+      `Die Methode 5 akzeptiert einen Lauf bei 90 % ≤ I ≤ 110 %. Außerhalb wird der Lauf in der Regel wiederholt; die Behörde kann einen Lauf akzeptieren, dessen Staubergebnis im Vergleich zum Grenzwert niedrig ist. Die Geschwindigkeit muss der Mittelwert desselben Laufs nach Methode 2 sein (siehe Rechner für die Abgasgeschwindigkeit). In Deutschland gilt für die isokinetische Entnahme DIN EN 13284-1; die Prüfung dort wird anders formuliert.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `75 dcf through a meter with Y = 0.995, ΔH = 1.8 in. H₂O, 29.92 in. Hg and 85 °F, 120 ml of condensate, a 120 min run, 300 °F and 48.5 ft/s in the stack at 29.88 in. Hg, and a 0.25 in. nozzle (A<sub>n</sub> = 0.000341 ft²): I = {i}. The run is within 90 to 110 %. The meter volume corrected to standard conditions is {vms} and the stack moisture is {b}.`,
+      `75 dcf über einen Zähler mit Y = 0,995, ΔH = 1,8 in. H₂O, 29,92 in. Hg und 85 °F, 120 ml Kondensat, 120 min Messdauer, 300 °F und 48,5 ft/s im Kamin bei 29,88 in. Hg und eine Düse von 0,25 Zoll (A<sub>n</sub> = 0,000341 ft²): I = {i}. Der Lauf liegt im Bereich 90 bis 110 %. Das auf Standardbedingungen umgerechnete Zählervolumen beträgt {vms}, die Abgasfeuchte {b}.`) },
+    mistakes: L([
+      `Use the average stack temperature and the stack velocity from the same run. A velocity from an earlier traverse changes I directly.`,
+      `The nozzle diameter is the measured inside diameter, not the nominal size. It enters I squared.`,
+      `Vlc is the total liquid gained in the impingers plus the silica gel gain, in ml (1 g of gain counts as 1 ml).`,
+      `Meter temperature is the average at the meter, not the stack temperature.`,
+      `If a post-test leak check failed the allowed rate, correct the meter volume as described in Method 5 section 12.3 before using this result.`,
+    ], [
+      `Mittlere Abgastemperatur und Abgasgeschwindigkeit desselben Laufs verwenden. Eine Geschwindigkeit aus einer früheren Netzmessung verändert I direkt.`,
+      `Als Düsendurchmesser den gemessenen Innendurchmesser verwenden, nicht die Nenngröße. Er geht quadratisch in I ein.`,
+      `Vlc ist die gesamte Flüssigkeitszunahme in den Impingern plus die Gewichtszunahme des Silicagels, in ml (1 g zählt als 1 ml).`,
+      `Als Zählertemperatur den Mittelwert am Zähler verwenden, nicht die Abgastemperatur.`,
+      `Hat die Dichtheitsprüfung nach der Messung die zulässige Leckrate überschritten, vor der Nutzung dieses Ergebnisses das Zählervolumen nach Methode 5, Abschnitt 12.3, korrigieren.`,
+    ]),
+    faq: L([
+      { q: 'What is an acceptable isokinetic percentage?', a: 'Method 5 accepts a run when I is between 90 and 110 percent (section 12.11.3). Outside that range the run is normally rejected and repeated.' },
+      { q: 'What happens if sampling is not isokinetic?', a: 'If the nozzle draws gas slower than the stack velocity, too many large particles enter and the result is biased high; if it draws faster, large particles are under-sampled and the result is biased low.' },
+      { q: 'What is the isokinetic equation in Method 5?', a: 'I = 100 T<sub>s</sub> [K<sub>4</sub> V<sub>lc</sub> + (V<sub>m</sub> Y / T<sub>m</sub>)(P<sub>bar</sub> + ΔH / 13.6)] / (60 θ v<sub>s</sub> P<sub>s</sub> A<sub>n</sub>), with K<sub>4</sub> = 0.002669 in US units (Eq. 5-7).' },
+    ], [
+      { q: 'Welcher isokinetische Wert ist zulässig?', a: 'Die Methode 5 akzeptiert einen Lauf bei I zwischen 90 und 110 Prozent (Abschnitt 12.11.3). Außerhalb wird der Lauf normalerweise verworfen und wiederholt.' },
+      { q: 'Was passiert bei nicht isokinetischer Probenahme?', a: 'Saugt die Düse langsamer als die Kamingeschwindigkeit, gelangen zu viele große Partikel hinein, und das Ergebnis ist zu hoch; saugt sie schneller, werden große Partikel unterrepräsentiert und das Ergebnis ist zu niedrig.' },
+      { q: 'Wie lautet die Isokinetik-Gleichung der Methode 5?', a: 'I = 100 T<sub>s</sub> [K<sub>4</sub> V<sub>lc</sub> + (V<sub>m</sub> Y / T<sub>m</sub>)(P<sub>bar</sub> + ΔH / 13,6)] / (60 θ v<sub>s</sub> P<sub>s</sub> A<sub>n</sub>), mit K<sub>4</sub> = 0,002669 in US-Einheiten (Gl. 5-7).' },
+    ]),
+    sources: [
+      { t: 'US EPA, Method 5 (40 CFR Part 60, Appendix A-3): sections 12.1, 12.3, 12.11, Eq. 5-1, 5-2, 5-7, K1, K2, K4', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
+      { t: 'eCFR, 40 CFR Part 60, Appendix A-3 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-3%20to%20Part%2060' },
+    ],
+    related: ['pmc', 'm2', 'm4', 'f19'],
+  },
+  {
+    id: 'pmc',
+    slug: L('particulate-concentration-calculator', 'staubkonzentration-rechner'),
+    nav: L('Particulate concentration (Method 5)', 'Staubkonzentration (Methode 5)'),
+    short: L('Particulate concentration in gr/dscf and mg/dscm, and the mass rate in lb/h, from the filter catch and the dry sample volume, with EPA Method 5 equations 5-1 and 5-6.',
+             'Staubkonzentration in gr/dscf und mg/dscm sowie Massenstrom in lb/h aus der Filtermasse und dem trockenen Probevolumen, mit den Gleichungen 5-1 und 5-6 der EPA-Methode 5.'),
+    title: L('Particulate Concentration Calculator – EPA Method 5 gr/dscf, mg/dscm, lb/h', 'Staubkonzentration-Rechner – EPA-Methode 5 gr/dscf, mg/dscm, lb/h'),
+    h1: L('Particulate concentration calculator (EPA Method 5)', 'Staubkonzentration-Rechner (EPA-Methode 5)'),
+    desc: L('Calculate stack particulate concentration (gr/dscf, mg/dscm) and lb/h from the catch weight, sample volume and meter conditions. EPA Method 5 Eq. 5-1 and 5-6.',
+            'Staubkonzentration im Abgas (gr/dscf, mg/dscm) und lb/h aus Filtermasse, Probevolumen und Zählerdaten berechnen. EPA-Methode 5, Gl. 5-1 und 5-6.'),
+    lead: L('After a Method 5 run the filter and the probe wash are dried and weighed. The collected mass divided by the sample volume, corrected to standard dry conditions, is the particulate concentration. Multiplying by the dry flow from Method 2 gives the mass emission rate in pounds per hour.',
+            'Nach einem Lauf nach Methode 5 werden Filter und Sondenspülung getrocknet und gewogen. Die gesammelte Masse geteilt durch das auf trockene Standardbedingungen umgerechnete Probevolumen ist die Staubkonzentration. Mit dem trockenen Volumenstrom nach Methode 2 ergibt sich der Massenstrom in Pfund je Stunde.'),
+    fields: [
+      { id: 'mn', type: 'number', def: 24, label: L('Total particulate catch mn (net of acetone blank), mg', 'Gesamte Staubmasse mn (nach Abzug des Acetonblindwerts), mg') },
+      { id: 'vm', type: 'number', def: 75, label: L('Dry gas meter volume Vm, dcf', 'Gaszählervolumen Vm, dcf') },
+      { id: 'y', type: 'number', def: 0.995, label: L('Meter calibration factor Y', 'Kalibrierfaktor des Gaszählers Y') },
+      { id: 'dh', type: 'number', def: 1.8, label: L('Average orifice pressure drop ΔH, in. H₂O', 'Mittlerer Blendendruckabfall ΔH, in. H₂O') },
+      { id: 'pbar', type: 'number', def: 29.92, label: L('Barometric pressure, in. Hg', 'Luftdruck, in. Hg') },
+      { id: 'tm', type: 'number', def: 85, label: L('Average meter temperature, °F', 'Mittlere Gaszählertemperatur, °F') },
+      { id: 'q', type: 'number', def: 22828, label: L('Dry stack flow Qsd, dscfm (optional, for lb/h)', 'Trockener Abgasvolumenstrom Qsd, dscfm (optional, für lb/h)') },
+    ],
+    rows: { c: L('Concentration', 'Konzentration'), mg: L('Concentration', 'Konzentration'), lbh: L('Mass rate', 'Massenstrom'), vms: L('Dry sample volume Vm(std)', 'Trockenes Probevolumen Vm(std)') },
+    compute: function (v, F) {
+      if (v.mn === null || v.vm === null || v.y === null || v.dh === null || v.pbar === null || v.tm === null) return null;
+      if (v.mn < 0 || v.vm <= 0 || v.y <= 0 || v.pbar <= 0 || v.tm <= -460) return null;
+      var vms = 17.64 * v.y * v.vm * (v.pbar + v.dh / 13.6) / (v.tm + 460);
+      var cs = 0.0154 * v.mn / vms;
+      var out = [
+        { k: 'c', v: F(cs, 5), u: 'gr/dscf' },
+        { k: 'mg', v: F(cs * 2288.4, 2), u: 'mg/dscm' },
+      ];
+      if (v.q !== null && v.q >= 0) out.push({ k: 'lbh', v: F(cs * v.q * 60 * 1.429e-4, 2), u: 'lb/h' });
+      out.push({ k: 'vms', v: F(vms, 3), u: 'dscf', minor: true });
+      return out;
+    },
+    how: L([
+      `The dry gas meter reads gas at meter conditions, so Method 5 first corrects it to 68 °F and 29.92 in. Hg (Eq. 5-1): V<sub>m(std)</sub> = 17.64 × Y × V<sub>m</sub> × (P<sub>bar</sub> + ΔH / 13.6) / T<sub>m</sub>. The orifice pressure drop ΔH is added to the barometric pressure because the gas in the meter is slightly above atmospheric.`,
+      `The concentration is the catch mass over that standard volume (Eq. 5-6): c<sub>s</sub> = 0.0154 × m<sub>n</sub> / V<sub>m(std)</sub> in grains per dry standard cubic foot. Method 5 lists the conversion 1 gr/ft³ = 2288.4 mg/m³, used for the mg/dscm line.`,
+      `The mass rate multiplies the concentration by the dry flow rate from Method 2 and by 60 min/h, and converts grains to pounds with 1 gr = 1.429 × 10<sup>−4</sup> lb. The sample mass m<sub>n</sub> must already have the acetone blank subtracted; Method 5 limits that blank to 0.001 percent of the weight of acetone used.`,
+    ], [
+      `Der Gaszähler misst das Gas bei Zählerbedingungen; die Methode 5 rechnet es daher zunächst auf 68 °F und 29,92 in. Hg um (Gl. 5-1): V<sub>m(std)</sub> = 17,64 × Y × V<sub>m</sub> × (P<sub>bar</sub> + ΔH / 13,6) / T<sub>m</sub>. Der Blendendruckabfall ΔH wird zum Luftdruck addiert, weil das Gas im Zähler etwas über dem Atmosphärendruck liegt.`,
+      `Die Konzentration ist die Staubmasse geteilt durch dieses Standardvolumen (Gl. 5-6): c<sub>s</sub> = 0,0154 × m<sub>n</sub> / V<sub>m(std)</sub> in Grains je trockenem Standardkubikfuß. Die Methode 5 nennt die Umrechnung 1 gr/ft³ = 2288,4 mg/m³, die für die Zeile in mg/dscm verwendet wird.`,
+      `Der Massenstrom multipliziert die Konzentration mit dem trockenen Volumenstrom nach Methode 2 und mit 60 min/h und rechnet Grains mit 1 gr = 1,429 × 10<sup>−4</sup> lb in Pfund um. Von der Staubmasse m<sub>n</sub> muss der Acetonblindwert bereits abgezogen sein; die Methode 5 begrenzt ihn auf 0,001 Prozent der Acetonmasse. Beachten Sie: Das Volumen bezieht sich hier auf 20 °C (68 °F); deutsche Messberichte nach DIN EN 13284-1 beziehen sich auf 273,15 K.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A run with 24 mg of particulate and 75 dcf through a meter with Y = 0.995, ΔH = 1.8 in. H₂O, 29.92 in. Hg and 85 °F: V<sub>m(std)</sub> = 17.64 × 0.995 × 75 × (29.92 + 1.8 / 13.6) / 545 = {vms}. c<sub>s</sub> = 0.0154 × 24 / 72.588 = {c}, which is {mg}. With a dry flow of 22,828 dscfm the mass rate is {lbh}.`,
+      `Ein Lauf mit 24 mg Staub und 75 dcf über einen Zähler mit Y = 0,995, ΔH = 1,8 in. H₂O, 29,92 in. Hg und 85 °F: V<sub>m(std)</sub> = 17,64 × 0,995 × 75 × (29,92 + 1,8 / 13,6) / 545 = {vms}. c<sub>s</sub> = 0,0154 × 24 / 72,588 = {c}, also {mg}. Bei einem trockenen Volumenstrom von 22.828 dscfm beträgt der Massenstrom {lbh}.`) },
+    mistakes: L([
+      `Enter the catch after the acetone blank has been subtracted (Method 5 section 12.8).`,
+      `The result is on a dry basis at 68 °F and 29.92 in. Hg. Limits stated at 0 °C, at a reference oxygen level or on a wet basis need a further conversion; see the oxygen correction and normal volume calculators.`,
+      `The dry flow in dscfm must come from the same run (Method 2, or the stack velocity calculator on this site). Leave it blank if you only need the concentration.`,
+      `Check the isokinetic variation of the run first; Method 5 results are valid only for 90 to 110 %.`,
+    ], [
+      `Die Staubmasse nach Abzug des Acetonblindwerts eingeben (Methode 5, Abschnitt 12.8).`,
+      `Das Ergebnis gilt trocken bei 68 °F und 29,92 in. Hg. Grenzwerte bei 0 °C, bei einem Bezugs-Sauerstoffgehalt oder feucht erfordern eine weitere Umrechnung; siehe die Rechner für Sauerstoffbezug und Normvolumen.`,
+      `Der trockene Volumenstrom in dscfm muss aus demselben Lauf stammen (Methode 2 oder der Rechner für die Abgasgeschwindigkeit auf dieser Seite). Das Feld leer lassen, wenn nur die Konzentration gebraucht wird.`,
+      `Zuerst die isokinetische Abweichung des Laufs prüfen; Ergebnisse nach Methode 5 sind nur bei 90 bis 110 % gültig.`,
+    ]),
+    faq: L([
+      { q: 'How do I calculate particulate concentration in gr/dscf?', a: 'Correct the meter volume to standard conditions with Eq. 5-1, then c<sub>s</sub> = 0.0154 × m<sub>n</sub> / V<sub>m(std)</sub>, with m<sub>n</sub> in mg and V<sub>m(std)</sub> in dscf (Eq. 5-6).' },
+      { q: 'How do I convert gr/dscf to mg/dscm?', a: 'Multiply by 2288.4. Method 5 gives this factor in its table of conversion factors (1 gr/ft³ = 2288.4 mg/m³).' },
+      { q: 'How do I get lb/h from gr/dscf?', a: 'Multiply the concentration in gr/dscf by the dry flow in dscfm and by 60, then convert grains to pounds with 1.429 × 10<sup>−4</sup> lb per grain.' },
+    ], [
+      { q: 'Wie berechne ich die Staubkonzentration in gr/dscf?', a: 'Das Zählervolumen mit Gl. 5-1 auf Standardbedingungen umrechnen, dann c<sub>s</sub> = 0,0154 × m<sub>n</sub> / V<sub>m(std)</sub>, mit m<sub>n</sub> in mg und V<sub>m(std)</sub> in dscf (Gl. 5-6).' },
+      { q: 'Wie rechne ich gr/dscf in mg/dscm um?', a: 'Mit 2288,4 multiplizieren. Die Methode 5 nennt diesen Faktor in ihrer Tabelle der Umrechnungsfaktoren (1 gr/ft³ = 2288,4 mg/m³).' },
+      { q: 'Wie komme ich von gr/dscf auf lb/h?', a: 'Die Konzentration in gr/dscf mit dem trockenen Volumenstrom in dscfm und mit 60 multiplizieren und Grains mit 1,429 × 10<sup>−4</sup> lb je Grain in Pfund umrechnen.' },
+    ]),
+    sources: [
+      { t: 'US EPA, Method 5 (40 CFR Part 60, Appendix A-3): sections 12.3, 12.8, 12.9, 12.10, Eq. 5-1, 5-6, K1, K3, conversion table', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
+      { t: 'eCFR, 40 CFR Part 60, Appendix A-3 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-3%20to%20Part%2060' },
+    ],
+    related: ['iso', 'm2', 'm4', 'rate', 'o2'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
 // (checked in build.mjs). Within the site, stack-testing pages come first because that is where the
 // large general-purpose calculator sites are weakest; generic conversions come last.
 export const GROUPS = [
-  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'f19', 'm2', 'm4', 'rate'] },
+  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'ach', 'duct'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db'] },

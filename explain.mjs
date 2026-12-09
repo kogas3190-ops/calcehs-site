@@ -207,4 +207,39 @@ export const EXPLAIN = {
     summary: L('Each level has an allowed time that halves for every 5 dB above 90 dBA.{1} The dose adds the time at each level as a share of its allowed time.{2} The TWA turns the dose back into one level over 8 hours.{3}',
                'Jeder Pegel hat eine zulässige Zeit, die sich je 5 dB über 90 dB(A) halbiert.{1} Die Dosis summiert die Zeit bei jedem Pegel als Anteil der zulässigen Zeit.{2} Der Mittelwert rechnet die Dosis in einen Pegel über 8 Stunden zurück.{3}'),
   },
+  iso: {
+    math: [
+      eq(mi('I'), eqs, frac(
+        row(mn('100'), v('T', 's'), mo('['), v('K', '4'), v('V', 'lc'), plus, par(frac(row(v('V', 'm'), mi('Y')), v('T', 'm'))), par(v('P', 'bar'), plus, frac(mi('ΔH'), mn('13.6'))), mo(']')),
+        row(mn('60'), mi('θ'), v('v', 's'), v('P', 's'), v('A', 'n')))),
+    ],
+    where: L(
+      [[sym(mi('I')), 'percent isokinetic (accept 90 to 110 %)'], [sym(v('T', 's')), 'average stack temperature, °R (°F + 460)'], [sym(v('T', 'm')), 'average meter temperature, °R'],
+       [sym(v('K', '4')), '0.002669 (in. Hg)(ft³)/(ml)(°R)'], [sym(v('V', 'lc')), 'liquid collected in impingers and silica gel, ml'], [sym(v('V', 'm')), 'dry gas meter volume, dcf'],
+       [sym(mi('Y')), 'meter calibration factor'], [sym(v('P', 'bar')), 'barometric pressure, in. Hg'], [sym(mi('ΔH')), 'average orifice pressure drop, in. H₂O'],
+       [sym(mi('θ')), 'sampling time, min'], [sym(v('v', 's')), 'stack gas velocity, ft/s'], [sym(v('P', 's')), 'absolute stack pressure, in. Hg'], [sym(v('A', 'n')), 'nozzle cross-section, ft²']],
+      [[sym(mi('I')), 'Prozent Isokinetik (gültig 90 bis 110 %)'], [sym(v('T', 's')), 'mittlere Abgastemperatur, °R (°F + 460)'], [sym(v('T', 'm')), 'mittlere Zählertemperatur, °R'],
+       [sym(v('K', '4')), '0,002669 (in. Hg)(ft³)/(ml)(°R)'], [sym(v('V', 'lc')), 'in Impingern und Silicagel gesammelte Flüssigkeit, ml'], [sym(v('V', 'm')), 'Gaszählervolumen, dcf'],
+       [sym(mi('Y')), 'Kalibrierfaktor des Gaszählers'], [sym(v('P', 'bar')), 'Luftdruck, in. Hg'], [sym(mi('ΔH')), 'mittlerer Blendendruckabfall, in. H₂O'],
+       [sym(mi('θ')), 'Messdauer, min'], [sym(v('v', 's')), 'Abgasgeschwindigkeit, ft/s'], [sym(v('P', 's')), 'absoluter Druck im Kamin, in. Hg'], [sym(v('A', 'n')), 'Düsenquerschnitt, ft²']]),
+    summary: L('I compares the gas the train really drew with what a nozzle of that size would draw at the stack velocity.{1} The meter volume is corrected for temperature and pressure, and the condensate is added as vapour.{2} A run is valid at 90 to 110 %.{3}',
+               'I vergleicht das tatsächlich gezogene Gas mit dem, was eine Düse dieser Größe bei der Kamingeschwindigkeit ziehen würde.{1} Das Zählervolumen wird für Temperatur und Druck korrigiert, das Kondensat als Dampf addiert.{2} Ein Lauf ist bei 90 bis 110 % gültig.{3}'),
+  },
+  pmc: {
+    math: [
+      eq(v('V', 'm(std)'), eqs, v('K', '1'), mi('Y'), frac(row(v('V', 'm'), par(v('P', 'bar'), plus, frac(mi('ΔH'), mn('13.6')))), v('T', 'm'))),
+      eq(v('c', 's'), eqs, frac(row(v('K', '3'), v('m', 'n')), v('V', 'm(std)')), mo(','), mspace(), v('E', 'm'), eqs, v('c', 's'), times, v('Q', 'sd'), times, mn('60'), times, mn('1.429'), times, sup(mn('10'), row(minus, mn('4')))),
+    ],
+    where: L(
+      [[sym(v('V', 'm(std)')), 'dry sample volume at 68 °F and 29.92 in. Hg, dscf'], [sym(v('K', '1')), '17.64 °R/in. Hg'], [sym(v('K', '3')), '0.0154 gr/mg'],
+       [sym(v('m', 'n')), 'particulate catch, mg (acetone blank subtracted)'], [sym(v('c', 's')), 'concentration, gr/dscf (× 2288.4 = mg/dscm)'], [sym(v('Q', 'sd')), 'dry flow, dscfm'],
+       [sym(v('E', 'm')), 'mass rate, lb/h'], [sym(v('V', 'm')), 'dry gas meter volume, dcf'], [sym(mi('Y')), 'meter calibration factor'],
+       [sym(v('P', 'bar')), 'barometric pressure, in. Hg'], [sym(mi('ΔH')), 'orifice pressure drop, in. H₂O'], [sym(v('T', 'm')), 'meter temperature, °R']],
+      [[sym(v('V', 'm(std)')), 'trockenes Probevolumen bei 68 °F und 29,92 in. Hg, dscf'], [sym(v('K', '1')), '17,64 °R/in. Hg'], [sym(v('K', '3')), '0,0154 gr/mg'],
+       [sym(v('m', 'n')), 'Staubmasse, mg (nach Abzug des Acetonblindwerts)'], [sym(v('c', 's')), 'Konzentration, gr/dscf (× 2288,4 = mg/dscm)'], [sym(v('Q', 'sd')), 'trockener Volumenstrom, dscfm'],
+       [sym(v('E', 'm')), 'Massenstrom, lb/h'], [sym(v('V', 'm')), 'Gaszählervolumen, dcf'], [sym(mi('Y')), 'Kalibrierfaktor des Gaszählers'],
+       [sym(v('P', 'bar')), 'Luftdruck, in. Hg'], [sym(mi('ΔH')), 'Blendendruckabfall, in. H₂O'], [sym(v('T', 'm')), 'Zählertemperatur, °R']]),
+    summary: L('First correct the metered gas to standard conditions.{1} The concentration is the catch mass divided by that volume.{2} With the dry flow it becomes a mass rate.{3}',
+               'Zuerst das gemessene Gas auf Standardbedingungen umrechnen.{1} Die Konzentration ist die Staubmasse geteilt durch dieses Volumen.{2} Mit dem trockenen Volumenstrom ergibt sich ein Massenstrom.{3}'),
+  },
 };
