@@ -16,6 +16,7 @@ const frac = (a, b) => `<mfrac>${a}${b}</mfrac>`;
 const sub = (a, b) => `<msub>${a}${b}</msub>`;
 const sup = (a, b) => `<msup>${a}${b}</msup>`;
 const par = (...a) => row(mo('('), ...a, mo(')'));
+const mspace = () => '<mspace width="1.5em"/>';
 const sqrt = (...a) => `<msqrt>${row(...a)}</msqrt>`;
 const v = (base, s) => sub(mi(base), tx(s));            // C_ref
 const o2 = (s) => sub(mi('O'), row(mn('2'), mo(','), tx(s)));                 // O2,ref
@@ -173,5 +174,37 @@ export const EXPLAIN = {
        [sym(v('B', 'ws')), 'Wasserdampfanteil (Volumen)'], [sym(mi('A')), 'Kaminquerschnitt, ft²'], [sym(v('Q', 'sd')), 'trockener Normvolumenstrom, dscf/h (÷ 60 = dscfm)']]),
     summary: L('Velocity grows with the square root of the pitot reading and of temperature, and falls with pressure and gas density.{1} For a traverse, average √Δp, not Δp.{2} The wet molecular weight combines the dry gas with water.{3} The flow is then reduced to dry gas at 68 °F and 29.92 in. Hg.{4}',
                'Die Geschwindigkeit steigt mit der Wurzel aus Staudruck und Temperatur und sinkt mit Druck und Gasdichte.{1} Bei einer Netzmessung √Δp mitteln, nicht Δp.{2} Die feuchte Molmasse kombiniert trockenes Gas und Wasser.{3} Der Volumenstrom wird dann auf trockenes Gas bei 68 °F und 29,92 in. Hg umgerechnet.{4}'),
+  },
+  m4: {
+    math: [
+      eq(v('V', 'wc(std)'), eqs, v('K', '1'), par(v('V', 'f'), minus, v('V', 'i')), mo(','), mspace(), v('V', 'wsg(std)'), eqs, v('K', '3'), par(v('W', 'f'), minus, v('W', 'i'))),
+      eq(v('V', 'm(std)'), eqs, v('K', '4'), times, mi('Y'), times, frac(row(v('V', 'm'), times, v('P', 'm')), v('T', 'm'))),
+      eq(v('B', 'ws'), eqs, frac(row(v('V', 'wc(std)'), plus, v('V', 'wsg(std)')), row(v('V', 'wc(std)'), plus, v('V', 'wsg(std)'), plus, v('V', 'm(std)')))),
+    ],
+    where: L(
+      [[sym(row(v('V', 'f'), minus, v('V', 'i'))), 'water condensed in the impingers, ml'], [sym(row(v('W', 'f'), minus, v('W', 'i'))), 'silica gel weight gain, g'],
+       [sym(v('K', '1')), '0.04706 ft³/ml (0.001333 m³/ml)'], [sym(v('K', '3')), '0.04715 ft³/g (0.001335 m³/g)'], [sym(v('K', '4')), '17.64 °R/in. Hg (0.3855 K/mm Hg)'],
+       [sym(mi('Y')), 'dry gas meter calibration factor'], [sym(v('V', 'm')), 'dry gas meter volume, dcf (dcm)'], [sym(v('P', 'm')), 'meter pressure = barometric pressure, in. Hg (mm Hg)'],
+       [sym(v('T', 'm')), 'average meter temperature, °R (K)'], [sym(v('B', 'ws')), 'water vapour fraction of the stack gas']],
+      [[sym(row(v('V', 'f'), minus, v('V', 'i'))), 'Kondensat in den Impingern, ml'], [sym(row(v('W', 'f'), minus, v('W', 'i'))), 'Gewichtszunahme Silicagel, g'],
+       [sym(v('K', '1')), '0,001333 m³/ml (0,04706 ft³/ml)'], [sym(v('K', '3')), '0,001335 m³/g (0,04715 ft³/g)'], [sym(v('K', '4')), '0,3855 K/mm Hg (17,64 °R/in. Hg)'],
+       [sym(mi('Y')), 'Kalibrierfaktor des Gaszählers'], [sym(v('V', 'm')), 'Gaszählervolumen, m³ (dcf)'], [sym(v('P', 'm')), 'Druck am Zähler = Luftdruck, mm Hg (in. Hg)'],
+       [sym(v('T', 'm')), 'mittlere Zählertemperatur, K (°R)'], [sym(v('B', 'ws')), 'Wasserdampfanteil im Abgas']]),
+    summary: L('Turn the water caught into a vapour volume at standard conditions.{1} Correct the metered dry gas to the same conditions.{2} Moisture is vapour divided by vapour plus dry gas.{3}',
+               'Das abgeschiedene Wasser in ein Dampfvolumen bei Standardbedingungen umrechnen.{1} Das gemessene trockene Gas auf dieselben Bedingungen korrigieren.{2} Die Feuchte ist Dampf geteilt durch Dampf plus trockenes Gas.{3}'),
+  },
+  ndose: {
+    math: [
+      eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),
+      eq(mi('D'), eqs, mn('100'), times, par(frac(v('C', '1'), v('T', '1')), plus, frac(v('C', '2'), v('T', '2')), plus, mo('…'))),
+      eq(tx('TWA'), eqs, mn('16.61'), times, sub(mi('log'), mn('10')), par(frac(mi('D'), mn('100'))), plus, mn('90')),
+    ],
+    where: L(
+      [[sym(mi('L')), 'A-weighted sound level, dBA (slow)'], [sym(mi('T')), 'reference duration for that level, h'], [sym(v('C', 'n')), 'hours spent at level n'],
+       [sym(mi('D')), 'noise dose, % (100 % = OSHA limit)'], [sym(tx('TWA')), '8-hour time-weighted average, dBA']],
+      [[sym(mi('L')), 'A-bewerteter Schallpegel, dB(A) (slow)'], [sym(mi('T')), 'Bezugsdauer für diesen Pegel, h'], [sym(v('C', 'n')), 'Stunden bei Pegel n'],
+       [sym(mi('D')), 'Lärmdosis, % (100 % = OSHA-Grenzwert)'], [sym(tx('TWA')), '8-Stunden-Mittelwert, dB(A)']]),
+    summary: L('Each level has an allowed time that halves for every 5 dB above 90 dBA.{1} The dose adds the time at each level as a share of its allowed time.{2} The TWA turns the dose back into one level over 8 hours.{3}',
+               'Jeder Pegel hat eine zulässige Zeit, die sich je 5 dB über 90 dB(A) halbiert.{1} Die Dosis summiert die Zeit bei jedem Pegel als Anteil der zulässigen Zeit.{2} Der Mittelwert rechnet die Dosis in einen Pegel über 8 Stunden zurück.{3}'),
   },
 };

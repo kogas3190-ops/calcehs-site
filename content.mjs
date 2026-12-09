@@ -488,7 +488,7 @@ export const CALCS = [
       { t: 'Combining sound levels: University of Manchester, Basic Acoustics, section 5 (80 dB + 80 dB = 83 dB)', u: 'https://personalpages.manchester.ac.uk/staff/richard.baker/BasicAcoustics/5_addition_of_sound_intensities.html' },
       { t: 'OSHA Technical Manual, Section III, Chapter 5 (decibels cannot be added arithmetically)', u: 'https://osha.gov/otm/section-3-health-hazards/chapter-5' },
     ],
-    related: ['twa', 'duct', 'pres'],
+    related: ['ndose', 'twa', 'duct', 'pres'],
   },
 
   // 6 ------------------------------------------------------------------------
@@ -710,7 +710,7 @@ export const CALCS = [
       { t: 'OSHA interpretation letter, 23 January 1997 (balance of the period calculated as zero exposure)', u: 'https://www.osha.gov/laws-regs/standardinterpretations/1997-01-23' },
       { t: 'ACGIH, TLV chemical substances introduction (definition of TLV-STEL, 15-minute TWA)', u: 'https://www.acgih.org/tlv-chemical-substances-introduction/' },
     ],
-    related: ['gas', 'db', 'lel', 'dil'],
+    related: ['ndose', 'gas', 'db', 'lel', 'dil'],
   },
 
   // 9 ------------------------------------------------------------------------
@@ -1133,7 +1133,166 @@ export const CALCS = [
       { t: 'US EPA, Method 5: nomenclature, 13.6 = specific gravity of mercury', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
       { t: 'eCFR, 40 CFR Part 60, Appendix A-1 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-1%20to%20Part%2060' },
     ],
-    related: ['f19', 'rate', 'duct', 'norm'],
+    related: ['m4', 'f19', 'rate', 'duct', 'norm'],
+  },
+  {
+    id: 'm4',
+    slug: L('stack-moisture-calculator', 'abgasfeuchte-rechner'),
+    nav: L('Stack moisture Bws (Method 4)', 'Abgasfeuchte Bws (Methode 4)'),
+    short: L('Water vapour fraction Bws of stack gas from impinger and silica gel catch and dry gas meter volume, with EPA Method 4 equations 4-1 to 4-4.',
+             'Wasserdampfanteil Bws im Abgas aus Impinger- und Silicagel-Zunahme und Gaszählervolumen, mit den Gleichungen 4-1 bis 4-4 der EPA-Methode 4.'),
+    title: L('Stack Moisture Calculator – EPA Method 4 Bws (% H₂O)', 'Abgasfeuchte-Rechner – Bws nach EPA-Methode 4 (% H₂O)'),
+    h1: L('Stack moisture calculator (EPA Method 4)', 'Abgasfeuchte-Rechner (EPA-Methode 4)'),
+    desc: L('Calculate stack gas moisture Bws from condensed water (ml), silica gel gain (g) and dry gas meter volume. EPA Method 4 Eq. 4-1 to 4-4, US or metric units.',
+            'Abgasfeuchte Bws aus Kondensat (ml), Silicagel-Zunahme (g) und Gaszählervolumen berechnen. EPA-Methode 4, Gl. 4-1 bis 4-4, US- oder SI-Einheiten.'),
+    lead: L('EPA Method 4 finds the water content of stack gas by pulling a measured volume of gas through chilled impingers and a silica gel tube, then weighing or measuring the water caught. The result, B<sub>ws</sub>, is needed for the stack velocity and the dry flow in Method 2 and for every concentration reported on a dry basis.',
+            'Die EPA-Methode 4 bestimmt den Wassergehalt des Abgases: Ein gemessenes Gasvolumen wird durch gekühlte Impinger und ein Silicagelrohr gesaugt, das abgeschiedene Wasser wird gemessen oder gewogen. Das Ergebnis B<sub>ws</sub> braucht man für Geschwindigkeit und trockenen Volumenstrom nach Methode 2 und für jede Konzentration im trockenen Zustand.'),
+    fields: [
+      { id: 'u', type: 'select', span: true, def: 'us', label: L('Units', 'Einheiten'),
+        options: [{ v: 'us', t: L('US: dcf, in. Hg, °F', 'US: dcf, in. Hg, °F') }, { v: 'si', t: L('Metric: dcm, mm Hg, °C', 'Metrisch: m³, mm Hg, °C') }] },
+      { id: 'w', type: 'number', def: 45, label: L('Water condensed in impingers, Vf − Vi, ml', 'Kondensat in den Impingern, Vf − Vi, ml') },
+      { id: 'sg', type: 'number', def: 5, label: L('Silica gel weight gain, Wf − Wi, g', 'Gewichtszunahme Silicagel, Wf − Wi, g') },
+      { id: 'vmus', type: 'number', def: 30, showIf: ['u', 'us'], label: L('Dry gas meter volume Vm, dcf', 'Gaszählervolumen Vm, dcf') },
+      { id: 'vmsi', type: 'number', def: 0.85, showIf: ['u', 'si'], label: L('Dry gas meter volume Vm, dcm', 'Gaszählervolumen Vm, m³') },
+      { id: 'y', type: 'number', def: 1.0, label: L('Meter calibration factor Y', 'Kalibrierfaktor des Gaszählers Y') },
+      { id: 'pmus', type: 'number', def: 29.92, showIf: ['u', 'us'], label: L('Barometric pressure Pm, in. Hg', 'Luftdruck Pm, in. Hg') },
+      { id: 'pmsi', type: 'number', def: 760, showIf: ['u', 'si'], label: L('Barometric pressure Pm, mm Hg', 'Luftdruck Pm, mm Hg') },
+      { id: 'tmus', type: 'number', def: 68, showIf: ['u', 'us'], label: L('Average meter temperature, °F', 'Mittlere Gaszählertemperatur, °F') },
+      { id: 'tmsi', type: 'number', def: 20, showIf: ['u', 'si'], label: L('Average meter temperature, °C', 'Mittlere Gaszählertemperatur, °C') },
+    ],
+    rows: { b: L('Moisture Bws', 'Feuchte Bws'), bf: L('Moisture Bws, fraction', 'Feuchte Bws, Anteil'), vwc: L('Condensed water vapour Vwc(std)', 'Kondensierter Wasserdampf Vwc(std)'),
+            vsg: L('Silica gel water vapour Vwsg(std)', 'Wasserdampf im Silicagel Vwsg(std)'), vms: L('Dry gas sample Vm(std)', 'Trockenes Probegas Vm(std)') },
+    compute: function (v, F) {
+      var si = v.u === 'si';
+      var K1 = si ? 0.001333 : 0.04706, K3 = si ? 0.001335 : 0.04715, K4 = si ? 0.3855 : 17.64, add = si ? 273 : 460, vu = si ? 'scm' : 'scf';
+      var w = v.w, sg = v.sg, y = v.y, vm = si ? v.vmsi : v.vmus, pm = si ? v.pmsi : v.pmus, tm = si ? v.tmsi : v.tmus;
+      if (w === null || sg === null || y === null || vm === null || pm === null || tm === null) return null;
+      if (w < 0 || sg < 0 || y <= 0 || vm <= 0 || pm <= 0 || tm + add <= 0) return null;
+      var vwc = K1 * w, vsg = K3 * sg, vms = K4 * y * vm * pm / (tm + add);
+      var b = (vwc + vsg) / (vwc + vsg + vms);
+      return [
+        { k: 'b', v: F(b * 100, 2), u: '%' },
+        { k: 'bf', v: F(b, 4), u: '', minor: true },
+        { k: 'vwc', v: F(vwc, 4), u: vu, minor: true },
+        { k: 'vsg', v: F(vsg, 4), u: vu, minor: true },
+        { k: 'vms', v: F(vms, 3), u: si ? 'dscm' : 'dscf', minor: true },
+      ];
+    },
+    how: L([
+      `Each millilitre of water caught becomes a volume of water vapour at standard conditions (20 °C, 760 mm Hg). Method 4 builds this from the ideal gas law with water at 18.0 g/mol and a density of 0.9982 g/ml, which gives K<sub>1</sub> = 0.04706 ft³ per ml (0.001333 m³ per ml). Silica gel is weighed, so its factor K<sub>3</sub> = 0.04715 ft³ per g (0.001335 m³ per g) works on grams.`,
+      `The gas that went through the dry gas meter is corrected to standard conditions with the meter calibration factor Y, the meter pressure and the meter temperature (Eq. 4-3); K<sub>4</sub> = 17.64 °R per in. Hg (0.3855 K per mm Hg) is 528 °R divided by 29.92 in. Hg. Method 4 takes the meter pressure as the barometric pressure.`,
+      `B<sub>ws</sub> is the water vapour divided by water vapour plus dry gas (Eq. 4-4). In saturated gas or gas with water droplets, Method 4 asks for a second value from the saturation vapour pressure at stack temperature and uses the lower of the two; this calculator gives the impinger value only.`,
+    ], [
+      `Jeder Milliliter abgeschiedenes Wasser entspricht einem Wasserdampfvolumen bei Standardbedingungen (20 °C, 760 mm Hg). Die Methode 4 leitet das aus dem idealen Gasgesetz mit Wasser bei 18,0 g/mol und einer Dichte von 0,9982 g/ml ab: K<sub>1</sub> = 0,001333 m³ je ml (0,04706 ft³ je ml). Silicagel wird gewogen; sein Faktor K<sub>3</sub> = 0,001335 m³ je g (0,04715 ft³ je g) bezieht sich auf Gramm.`,
+      `Das über den Gaszähler gemessene Gas wird mit dem Kalibrierfaktor Y, dem Druck und der Temperatur am Zähler auf Standardbedingungen umgerechnet (Gl. 4-3); K<sub>4</sub> = 0,3855 K je mm Hg (17,64 °R je in. Hg) ist 293 K geteilt durch 760 mm Hg. Die Methode 4 setzt den Zählerdruck gleich dem Luftdruck.`,
+      `B<sub>ws</sub> ist Wasserdampf geteilt durch Wasserdampf plus trockenes Gas (Gl. 4-4). Bei gesättigtem oder tröpfchenhaltigem Gas verlangt die Methode 4 einen zweiten Wert aus dem Sättigungsdampfdruck bei Abgastemperatur und verwendet den kleineren; dieser Rechner liefert nur den Impingerwert. In Deutschland wird die Abgasfeuchte nach DIN EN 14790 bestimmt.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `45 ml condensed, 5 g on the silica gel and 30 dcf through a meter with Y = 1.00 at 29.92 in. Hg and 68 °F: V<sub>wc(std)</sub> = 0.04706 × 45 = 2.1177 scf, V<sub>wsg(std)</sub> = 0.04715 × 5 = 0.2358 scf, V<sub>m(std)</sub> = 17.64 × 1.00 × 30 × 29.92 / 528 = 29.988 dscf. B<sub>ws</sub> = 2.3535 / (2.3535 + 29.988) = {b}.`,
+      `45 ml Kondensat, 5 g im Silicagel und 30 dcf über einen Zähler mit Y = 1,00 bei 29,92 in. Hg und 68 °F: V<sub>wc(std)</sub> = 0,04706 × 45 = 2,1177 scf, V<sub>wsg(std)</sub> = 0,04715 × 5 = 0,2358 scf, V<sub>m(std)</sub> = 17,64 × 1,00 × 30 × 29,92 / 528 = 29,988 dscf. B<sub>ws</sub> = 2,3535 / (2,3535 + 29,988) = {b}.`) },
+    mistakes: L([
+      `Enter the water gained during the run (final minus initial), not the total in the impingers.`,
+      `Use the average dry gas meter temperature over the run, not the stack temperature.`,
+      `If the stack gas is saturated or carries droplets, compare with the saturation moisture at stack temperature and use the lower value (Method 4, section 12.1.7).`,
+      `Enter B<sub>ws</sub> in the stack velocity calculator as a percentage, as shown in the first result line.`,
+    ], [
+      `Die während der Messung hinzugekommene Wassermenge eingeben (End- minus Anfangswert), nicht den Gesamtinhalt der Impinger.`,
+      `Die mittlere Temperatur am Gaszähler verwenden, nicht die Abgastemperatur.`,
+      `Ist das Abgas gesättigt oder tröpfchenhaltig, mit der Sättigungsfeuchte bei Abgastemperatur vergleichen und den kleineren Wert nehmen (Methode 4, Abschnitt 12.1.7).`,
+      `B<sub>ws</sub> im Rechner für die Abgasgeschwindigkeit als Prozentwert eingeben, wie in der ersten Ergebniszeile.`,
+    ]),
+    faq: L([
+      { q: 'How do I calculate Bws from Method 4 data?', a: 'Convert the condensed water (ml × 0.04706) and the silica gel gain (g × 0.04715) to standard cubic feet, correct the meter volume to standard conditions (17.64 × Y × Vm × Pm / Tm), then divide water vapour by water vapour plus dry gas.' },
+      { q: 'What standard conditions does Method 4 use?', a: '528 °R (68 °F, 20 °C) and 29.92 in. Hg (760 mm Hg), the same as Method 2 and Method 5.' },
+      { q: 'Why is Bws needed?', a: 'Method 2 uses it for the wet molecular weight and to convert the actual flow to dry standard flow, and every dry-basis concentration depends on it.' },
+    ], [
+      { q: 'Wie berechne ich Bws aus Messdaten der Methode 4?', a: 'Kondensat (ml × 0,001333) und Silicagel-Zunahme (g × 0,001335) in Norm-m³ umrechnen, das Zählervolumen auf Standardbedingungen korrigieren (0,3855 × Y × Vm × Pm / Tm) und Wasserdampf durch Wasserdampf plus trockenes Gas teilen.' },
+      { q: 'Welche Standardbedingungen verwendet die Methode 4?', a: '293 K (20 °C) und 760 mm Hg, wie die Methoden 2 und 5.' },
+      { q: 'Wofür braucht man Bws?', a: 'Die Methode 2 verwendet ihn für die feuchte Molmasse und für die Umrechnung auf trockenen Normvolumenstrom; jede Konzentration im trockenen Zustand hängt davon ab.' },
+    ]),
+    sources: [
+      { t: 'US EPA, Method 4 (40 CFR Part 60, Appendix A-3): section 12.1, Eq. 4-1 to 4-4, K1 to K4', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_4_0.pdf' },
+      { t: 'eCFR, 40 CFR Part 60, Appendix A-3 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-3%20to%20Part%2060' },
+    ],
+    related: ['m2', 'norm', 'f19', 'rate'],
+  },
+  {
+    id: 'ndose',
+    slug: L('noise-dose-calculator', 'laermdosis-rechner'),
+    nav: L('Noise dose (OSHA)', 'Lärmdosis (OSHA)'),
+    short: L('Daily noise dose in percent and the 8-hour TWA in dBA from up to four periods at different levels, with the OSHA 1910.95 formulas.',
+             'Tägliche Lärmdosis in Prozent und 8-Stunden-Mittelwert in dB(A) aus bis zu vier Zeitabschnitten, mit den Formeln aus OSHA 1910.95.'),
+    title: L('Noise Dose Calculator – OSHA % Dose and 8-Hour TWA (dBA)', 'Lärmdosis-Rechner – OSHA-Dosis in % und 8-Stunden-Mittelwert (dB(A))'),
+    h1: L('Noise dose calculator (OSHA 1910.95)', 'Lärmdosis-Rechner (OSHA 1910.95)'),
+    desc: L('Calculate noise dose (%) and 8-hour TWA (dBA) from sound levels and hours with OSHA 29 CFR 1910.95 Appendix A: 5 dB exchange rate, 90 dBA criterion, 85 dBA action level.',
+            'Lärmdosis (%) und 8-Stunden-Mittelwert (dB(A)) aus Pegeln und Stunden nach OSHA 29 CFR 1910.95, Anhang A: Halbierungsparameter 5 dB, Kriterium 90 dB(A).'),
+    lead: L('Under the US OSHA noise standard, exposure is expressed as a dose: the share of the allowed daily exposure that a worker has used up. 100 % equals 8 hours at 90 dBA, the permissible exposure limit; 50 %, or a TWA of 85 dBA, is the action level that starts a hearing conservation programme. Enter the sound level and the time spent at it for each part of the shift.',
+            'Nach der US-Lärmschutznorm der OSHA wird die Belastung als Dosis angegeben: der Anteil der zulässigen Tagesbelastung, den ein Beschäftigter verbraucht hat. 100 % entsprechen 8 Stunden bei 90 dB(A), dem zulässigen Grenzwert; 50 % oder ein Mittelwert von 85 dB(A) ist der Auslösewert für ein Gehörschutzprogramm. Für jeden Abschnitt der Schicht Pegel und Dauer eingeben.'),
+    fields: [
+      { id: 'l1', type: 'number', def: 92, label: L('Period 1 sound level, dBA', 'Abschnitt 1, Pegel, dB(A)') },
+      { id: 'h1', type: 'number', def: 4, label: L('Period 1 duration, h', 'Abschnitt 1, Dauer, h') },
+      { id: 'l2', type: 'number', def: 85, label: L('Period 2 sound level, dBA', 'Abschnitt 2, Pegel, dB(A)') },
+      { id: 'h2', type: 'number', def: 4, label: L('Period 2 duration, h', 'Abschnitt 2, Dauer, h') },
+      { id: 'l3', type: 'number', def: '', label: L('Period 3 sound level, dBA', 'Abschnitt 3, Pegel, dB(A)') },
+      { id: 'h3', type: 'number', def: '', label: L('Period 3 duration, h', 'Abschnitt 3, Dauer, h') },
+      { id: 'l4', type: 'number', def: '', label: L('Period 4 sound level, dBA', 'Abschnitt 4, Pegel, dB(A)') },
+      { id: 'h4', type: 'number', def: '', label: L('Period 4 duration, h', 'Abschnitt 4, Dauer, h') },
+    ],
+    rows: { d: L('Noise dose', 'Lärmdosis'), twa: L('8-hour TWA', '8-Stunden-Mittelwert'), hrs: L('Hours entered', 'Eingegebene Stunden'), skip: L('Hours below 80 dBA (not counted)', 'Stunden unter 80 dB(A) (nicht gezählt)') },
+    compute: function (v, F) {
+      var sum = 0, hrs = 0, skip = 0, n = 0;
+      for (var i = 1; i <= 4; i++) {
+        var L1 = v['l' + i], h = v['h' + i];
+        if (L1 === null && h === null) continue;
+        if (L1 === null || h === null || h < 0 || L1 < 0 || L1 > 140) return null;
+        n++; hrs += h;
+        if (L1 < 80) { skip += h; continue; }
+        sum += h / (8 / Math.pow(2, (L1 - 90) / 5));
+      }
+      if (!n || hrs > 24) return null;
+      var d = 100 * sum;
+      var out = [{ k: 'd', v: F(d, 1), u: '%' }];
+      if (d > 0) out.push({ k: 'twa', v: F(16.61 * Math.log10(d / 100) + 90, 1), u: 'dBA' });
+      out.push({ k: 'hrs', v: F(hrs, 2), u: 'h', minor: true });
+      out.push({ k: 'skip', v: F(skip, 2), u: 'h', minor: true });
+      return out;
+    },
+    how: L([
+      `OSHA gives every sound level a reference duration T, the time that alone would make a 100 % dose: T = 8 / 2<sup>(L − 90)/5</sup> hours. That is 8 hours at 90 dBA, and the time halves for every 5 dB increase (the 5 dB exchange rate): 4 hours at 95 dBA, 16 hours at 85 dBA. The formula reproduces Table G-16a of Appendix A.`,
+      `The dose adds up the time at each level as a fraction of its reference duration: D = 100 (C<sub>1</sub>/T<sub>1</sub> + C<sub>2</sub>/T<sub>2</sub> + …). Paragraph (d)(2)(i) of 1910.95 integrates sound levels from 80 to 130 dBA, so time below 80 dBA is listed but not counted.`,
+      `The 8-hour TWA is the constant level that would give the same dose over 8 hours: TWA = 16.61 log<sub>10</sub>(D/100) + 90. 16.61 is 5 / log<sub>10</sub>2, the same 5 dB exchange rate written as a logarithm. Appendix A, Table A-1 lists the same conversion, for example 91 % → 89.3 dBA.`,
+    ], [
+      `Die OSHA ordnet jedem Pegel eine Bezugsdauer T zu, die allein eine Dosis von 100 % ergibt: T = 8 / 2<sup>(L − 90)/5</sup> Stunden. Das sind 8 Stunden bei 90 dB(A); je 5 dB mehr halbiert sich die Zeit (Halbierungsparameter 5 dB): 4 Stunden bei 95 dB(A), 16 Stunden bei 85 dB(A). Die Formel ergibt die Tabelle G-16a aus Anhang A.`,
+      `Die Dosis summiert die Zeit bei jedem Pegel als Anteil seiner Bezugsdauer: D = 100 (C<sub>1</sub>/T<sub>1</sub> + C<sub>2</sub>/T<sub>2</sub> + …). Nach Absatz (d)(2)(i) von 1910.95 werden Pegel von 80 bis 130 dB(A) erfasst; Zeit unter 80 dB(A) wird angezeigt, aber nicht gezählt.`,
+      `Der 8-Stunden-Mittelwert ist der konstante Pegel, der in 8 Stunden dieselbe Dosis ergibt: TWA = 16,61 log<sub>10</sub>(D/100) + 90. 16,61 ist 5 / log<sub>10</sub>2. In der EU und in Deutschland (LärmVibrationsArbSchV) gilt dagegen der Halbierungsparameter 3 dB mit dem Tages-Lärmexpositionspegel L<sub>EX,8h</sub>; dieser Rechner bildet nur die OSHA-Regel ab.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `4 hours at 92 dBA and 4 hours at 85 dBA: T<sub>1</sub> = 8 / 2<sup>0.4</sup> = 6.06 h and T<sub>2</sub> = 16 h, so D = 100 × (4 / 6.06 + 4 / 16) = {d} and TWA = 16.61 log<sub>10</sub>(0.91) + 90 = {twa}. That is above the 85 dBA action level and below the 90 dBA limit.`,
+      `4 Stunden bei 92 dB(A) und 4 Stunden bei 85 dB(A): T<sub>1</sub> = 8 / 2<sup>0,4</sup> = 6,06 h und T<sub>2</sub> = 16 h, also D = 100 × (4 / 6,06 + 4 / 16) = {d} und TWA = 16,61 log<sub>10</sub>(0,91) + 90 = {twa}. Das liegt über dem Auslösewert 85 dB(A) und unter dem Grenzwert 90 dB(A).`) },
+    mistakes: L([
+      `Enter A-weighted levels measured with slow response, as 1910.95 specifies.`,
+      `The dose ignores hearing protection: OSHA computes exposure without regard to the attenuation of protectors (1910.95(c)(1)).`,
+      `For a shift longer than 8 hours, enter all of it. The TWA is still normalised to 8 hours, so a long shift at a constant level gives a TWA above the measured level.`,
+      `A dose over 100 % exceeds the OSHA permissible exposure; 50 % or more (TWA 85 dBA) requires a hearing conservation programme.`,
+    ], [
+      `A-bewertete Pegel mit Zeitbewertung „slow“ eingeben, wie 1910.95 vorschreibt.`,
+      `Die Dosis berücksichtigt keinen Gehörschutz: Die OSHA berechnet die Belastung ohne Dämmwirkung (1910.95(c)(1)).`,
+      `Bei Schichten über 8 Stunden alle Stunden eingeben. Der Mittelwert bleibt auf 8 Stunden bezogen; eine lange Schicht bei konstantem Pegel ergibt daher einen Mittelwert über dem Messwert.`,
+      `Eine Dosis über 100 % überschreitet den OSHA-Grenzwert; ab 50 % (85 dB(A)) ist ein Gehörschutzprogramm erforderlich.`,
+    ]),
+    faq: L([
+      { q: 'How do I convert noise dose to TWA?', a: 'TWA = 16.61 × log₁₀(D / 100) + 90, with D in percent (OSHA 1910.95 Appendix A). A 50 % dose is 85 dBA, 100 % is 90 dBA, 200 % is 95 dBA.' },
+      { q: 'What is the OSHA exchange rate?', a: 'OSHA uses a 5 dB exchange rate: each 5 dB increase halves the allowed time. NIOSH and EU rules use 3 dB, which gives higher doses for the same exposure.' },
+      { q: 'What does a 100 % noise dose mean?', a: 'It is the OSHA permissible exposure: the equivalent of 8 hours at 90 dBA. Above 100 % the exposure exceeds the limit and engineering or administrative controls are required.' },
+    ], [
+      { q: 'Wie rechne ich die Lärmdosis in einen Mittelwert um?', a: 'TWA = 16,61 × log₁₀(D / 100) + 90, D in Prozent (OSHA 1910.95, Anhang A). 50 % entsprechen 85 dB(A), 100 % 90 dB(A), 200 % 95 dB(A).' },
+      { q: 'Welchen Halbierungsparameter verwendet die OSHA?', a: '5 dB: Je 5 dB mehr halbiert sich die zulässige Zeit. NIOSH und das EU-Recht verwenden 3 dB, was bei gleicher Belastung höhere Dosen ergibt.' },
+      { q: 'Was bedeutet eine Lärmdosis von 100 %?', a: 'Den OSHA-Grenzwert: das Äquivalent von 8 Stunden bei 90 dB(A). Darüber ist der Grenzwert überschritten, und technische oder organisatorische Maßnahmen sind erforderlich.' },
+    ]),
+    sources: [
+      { t: 'eCFR, 29 CFR 1910.95 Occupational noise exposure: (b), (c)(1), (d)(2)(i), Table G-16, Appendix A (Table G-16a, Table A-1)', u: 'https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-G/section-1910.95' },
+    ],
+    related: ['db', 'twa', 'pres', 'ach'],
   },
 ];
 
@@ -1141,10 +1300,10 @@ export const CALCS = [
 // (checked in build.mjs). Within the site, stack-testing pages come first because that is where the
 // large general-purpose calculator sites are weakest; generic conversions come last.
 export const GROUPS = [
-  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'f19', 'm2', 'rate'] },
+  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'f19', 'm2', 'm4', 'rate'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'ach', 'duct'] },
-  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['db'] },
+  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);

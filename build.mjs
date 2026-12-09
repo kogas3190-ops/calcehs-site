@@ -84,6 +84,17 @@ function runTests() {
   r = run('m2'); expect('m2 vs', r.vs, '48.48'); expect('m2 dscfm', r.q, '22828'); expect('m2 m/s', r.vm, '14.78'); expect('m2 dscm/h', r.qm, '38784'); expect('m2 Ms', r.ms, '27.90'); expect('m2 Ps', r.ps, '29.883');
   r = run('m2', { mdm: 'calc', co2: 12, o2: 6, bws: 15, dp: 1.2, ts: 400, d: 60 }); expect('m2 combustion vs', r.vs, '79.28'); expect('m2 combustion dscfm', r.q, '48680'); expect('m2 combustion Ms', r.ms, '28.34');
   expect('m2 moisture 100%', run('m2', { bws: 100 }), null);
+  // m4: EPA Method 4 Eq. 4-1 to 4-4 with K1-K4 from section 12.1; expected values from an independent Python calculation (2026-12-09)
+  r = run('m4'); expect('m4 Bws %', r.b, '7.28'); expect('m4 Vwc', r.vwc, '2.1177'); expect('m4 Vwsg', r.vsg, '0.2357'); expect('m4 Vm(std)', r.vms, '29.988');
+  r = run('m4', { u: 'si', w: 120, sg: 12, vmsi: 0.9, y: 0.99, pmsi: 760, tmsi: 20 }); expect('m4 metric Bws %', r.b, '16.49'); expect('m4 metric Vm(std)', r.vms, '0.891');
+  expect('m4 zero meter volume', run('m4', { vmus: 0 }), null);
+  // ndose: OSHA 1910.95 App. A; Table G-16a reference durations and Table A-1 (91 % -> 89.3 dBA) as independent checks (2026-12-09)
+  r = run('ndose'); expect('ndose dose 92/85', r.d, '91.0'); expect('ndose TWA 92/85 (Table A-1: 91% -> 89.3)', r.twa, '89.3');
+  r = run('ndose', { l1: 95, h1: 8, l2: null, h2: null }); expect('ndose 95 dBA 8 h', r.d, '200.0'); expect('ndose TWA 95', r.twa, '95.0');
+  r = run('ndose', { l1: 85, h1: 8, l2: null, h2: null }); expect('ndose 85 dBA 8 h = 50%', r.d, '50.0'); expect('ndose TWA 85', r.twa, '85.0');
+  r = run('ndose', { l1: 101, h1: 1.7, l2: null, h2: null }); expect('ndose Table G-16a 101 dBA 1.7 h', r.d, '97.6');
+  r = run('ndose', { l3: 75, h3: 1 }); expect('ndose below 80 not counted', r.d, '91.0'); expect('ndose skipped hours', r.skip, '1.00');
+  expect('ndose level without hours', run('ndose', { l3: 90 }), null);
 }
 
 // ---- helpers ----
