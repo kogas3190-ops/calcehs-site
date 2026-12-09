@@ -511,6 +511,9 @@ function main() {
     write('/ads.txt', `google.com, ${SITE.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
   }
   write('/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
+  for (const sel of ['.tool{', '.eq{', '.eq math{', '.cards a{', '.line{', '.where{', '.notes{', '.side{', '.menu-btn{', 'h1{', 'input,select{']) {
+    if (!CSS.includes(sel)) fail(`style.css: expected rule "${sel}" is missing (an edit may have removed CSS)`);
+  }
   write('/style.css', CSS);
   write('/favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1f4d8f"/><text x="16" y="22" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">cE</text></svg>\n');
   write('/_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/style.css\n  Cache-Control: public, max-age=3600\n`);
