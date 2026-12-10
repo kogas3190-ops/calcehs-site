@@ -193,6 +193,25 @@ export const EXPLAIN = {
     summary: L('Turn the water caught into a vapour volume at standard conditions.{1} Correct the metered dry gas to the same conditions.{2} Moisture is vapour divided by vapour plus dry gas.{3}',
                'Das abgeschiedene Wasser in ein Dampfvolumen bei Standardbedingungen umrechnen.{1} Das gemessene trockene Gas auf dieselben Bedingungen korrigieren.{2} Die Feuchte ist Dampf geteilt durch Dampf plus trockenes Gas.{3}'),
   },
+  wd: {
+    math: [
+      eq(v('C', 'dry'), eqs, frac(v('C', 'wet'), row(mn('1'), minus, v('B', 'ws')))),
+      eq(v('C', 'wet'), eqs, v('C', 'dry'), times, par(mn('1'), minus, v('B', 'ws'))),
+    ],
+    where: L(
+      [[sym(v('C', 'wet')), 'concentration (or O₂) on a wet basis'], [sym(v('C', 'dry')), 'concentration (or O₂) on a dry basis'], [sym(v('B', 'ws')), 'moisture fraction of the gas (percent ÷ 100)']],
+      [[sym(v('C', 'wet')), 'Konzentration (oder O₂) feucht'], [sym(v('C', 'dry')), 'Konzentration (oder O₂) trocken'], [sym(v('B', 'ws')), 'Feuchteanteil des Gases (Prozent ÷ 100)']]),
+    summary: L('Drying the gas removes the water, so the other components take up a larger share: dry = wet ÷ (1 − Bws).{1} Take the moisture of the gas in the stack.{2} Oxygen is converted the same way.{3}',
+               'Beim Trocknen fällt das Wasser weg, die übrigen Komponenten haben einen größeren Anteil: trocken = feucht ÷ (1 − Bws).{1} Die Feuchte des Gases im Kamin verwenden.{2} Sauerstoff wird genauso umgerechnet.{3}'),
+  },
+  mix: {
+    math: [eq(v('E', 'm'), eqs, frac(v('C', '1'), v('L', '1')), plus, frac(v('C', '2'), v('L', '2')), plus, mo('…'), plus, frac(v('C', 'n'), v('L', 'n')))],
+    where: L(
+      [[sym(v('E', 'm')), 'combined exposure index (limit exceeded above 1)'], [sym(v('C', 'n')), 'measured concentration of substance n'], [sym(v('L', 'n')), 'limit of substance n, same unit and averaging time']],
+      [[sym(v('E', 'm')), 'kombinierter Expositionsindex (über 1 überschritten)'], [sym(v('C', 'n')), 'gemessene Konzentration des Stoffes n'], [sym(v('L', 'n')), 'Grenzwert des Stoffes n, gleiche Einheit und Mittelungszeit']]),
+    summary: L('Each substance uses up a share of its own limit; the shares are added.{1} Use the same unit and averaging time for C and L.{2} Only add substances whose effects are additive.{3}',
+               'Jeder Stoff schöpft einen Anteil seines eigenen Grenzwerts aus; die Anteile werden addiert.{1} Für C und L dieselbe Einheit und Mittelungszeit verwenden.{2} Nur Stoffe mit additiver Wirkung addieren.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),

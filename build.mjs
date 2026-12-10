@@ -88,6 +88,16 @@ function runTests() {
   r = run('m4'); expect('m4 Bws %', r.b, '7.28'); expect('m4 Vwc', r.vwc, '2.1177'); expect('m4 Vwsg', r.vsg, '0.2357'); expect('m4 Vm(std)', r.vms, '29.988');
   r = run('m4', { u: 'si', w: 120, sg: 12, vmsi: 0.9, y: 0.99, pmsi: 760, tmsi: 20 }); expect('m4 metric Bws %', r.b, '16.49'); expect('m4 metric Vm(std)', r.vms, '0.891');
   expect('m4 zero meter volume', run('m4', { vmus: 0 }), null);
+  // wd: US EPA Method 19 Eq. 19-4/19-5 (1 - Bws); independent arithmetic 100/0.88, 7/0.88 (2026-12-11)
+  r = run('wd'); expect('wd dry conc', r.c2, '113.636'); expect('wd dry O2', r.o2c, '7.95'); expect('wd factor', r.f, '1.1364');
+  r = run('wd', { dir: 'toWet', c: 113.636, o2: 7.9545 }); expect('wd back to wet', r.c2, '100.000'); expect('wd back O2', r.o2c, '7.00');
+  r = run('wd', { o2: null }); expect('wd without O2', r.o2c, undefined);
+  expect('wd moisture 100', run('wd', { bws: 100 }), null);
+  // mix: 29 CFR 1910.1000(d)(2)(ii) worked example: 0.500 + 0.225 + 0.200 = 0.925 (2026-12-11)
+  r = run('mix'); expect('mix OSHA example Em', r.em, '0.925'); expect('mix pct', r.pct, '92.5'); expect('mix n', r.n, '3'); expect('mix top', r.top, '0.500');
+  r = run('mix', { c4: 100, l4: 400 }); expect('mix four substances', r.em, '1.175');
+  expect('mix conc without limit', run('mix', { c4: 5 }), null);
+  expect('mix zero limit', run('mix', { l1: 0 }), null);
   // ndose: OSHA 1910.95 App. A; Table G-16a reference durations and Table A-1 (91 % -> 89.3 dBA) as independent checks (2026-12-09)
   r = run('ndose'); expect('ndose dose 92/85', r.d, '91.0'); expect('ndose TWA 92/85 (Table A-1: 91% -> 89.3)', r.twa, '89.3');
   r = run('ndose', { l1: 95, h1: 8, l2: null, h2: null }); expect('ndose 95 dBA 8 h', r.d, '200.0'); expect('ndose TWA 95', r.twa, '95.0');
@@ -107,6 +117,7 @@ function runTests() {
 
 // ---- helpers ----
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escSub = (s) => esc(s).replace(/&lt;(\/?)sub&gt;/g, '<$1sub>'); // keep subscripts
 const jsonForScript = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
 const abs = (p) => SITE.baseUrl + p;
 const calcPath = (c, lang) => (lang === 'en' ? '/' : '/de/') + c.slug[lang] + '/';
@@ -283,7 +294,7 @@ function calcPage(c, lang) {
   if (!rows) fail(`${c.id}: default inputs give no result`);
   const rowMap = {};
   (rows || []).forEach((r) => { rowMap[r.k] = r.v + (r.u ? ' ' + r.u : ''); });
-  let example = esc(c.example.text[lang]);
+  let example = escSub(c.example.text[lang]);
   example = example.replace(/\{(\w+)\}/g, (m, k) => {
     if (!(k in rowMap)) { fail(`${c.id}/${lang}: example placeholder ${m} has no matching row`); return m; }
     return rowMap[k];
@@ -305,7 +316,7 @@ function calcPage(c, lang) {
   const body = `
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${homePath(lang)}">calcehs</a> / <span>${esc(c.nav[lang])}</span></nav>
 <h1>${esc(c.h1[lang])}</h1>
-<p class="lead">${esc(c.lead[lang])}</p>
+<p class="lead">${escSub(c.lead[lang])}</p>
 <section class="tool" id="calculator" aria-labelledby="tool-h">
 <h2 id="tool-h" class="sr">${esc(u.calculator)}</h2>
 <form class="fields" onsubmit="return false">${c.fields.map((f) => fieldHtml(f, c, lang, vals)).join('')}</form>
@@ -316,7 +327,7 @@ function calcPage(c, lang) {
 <section id="how"><h2>${esc(u.how)}</h2><p>${summary}</p></section>
 <section id="example"><h2>${esc(u.example)}</h2><p>${example}</p></section>
 <section id="check"><h2>${esc(u.mistakes)}</h2><ul>${c.mistakes[lang].map((m) => `<li>${m}</li>`).join('')}</ul></section>
-<section id="faq"><h2>${esc(u.faq)}</h2>${c.faq[lang].map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}</section>
+<section id="faq"><h2>${esc(u.faq)}</h2>${c.faq[lang].map((f) => `<h3>${escSub(f.q)}</h3><p>${escSub(f.a)}</p>`).join('')}</section>
 <section id="notes"><h2>${esc(u.notes)}</h2><ol class="notes">${c.how[lang].map((p, i) => `<li id="note-${i + 1}">${p} <a class="back" href="#ref-${i + 1}" aria-label="${esc(u.backToText)}">↩</a></li>`).join('')}</ol></section>
 ${c.sources.length ? `<section id="sources"><h2>${esc(u.sources)}</h2><p class="small">${esc(u.checked)} ${esc(SITE.verified)}.</p><ul class="src">${c.sources.map((s) => `<li><a href="${esc(s.u)}" rel="noopener" target="_blank">${esc(s.t)}</a></li>`).join('')}</ul></section>` : ''}
 <section id="related"><h2>${esc(u.related)}</h2><ul class="rel">${related}</ul></section>

@@ -1452,15 +1452,169 @@ export const CALCS = [
     ],
     related: ['iso', 'm2', 'm4', 'rate', 'o2'],
   },
+
+  // wd -----------------------------------------------------------------------
+  {
+    id: 'wd',
+    slug: L('wet-to-dry-concentration-calculator', 'feucht-trocken-umrechnen-rechner'),
+    nav: L('Wet / dry basis', 'Feucht / trocken'),
+    short: L('Convert a gas concentration and an oxygen reading between wet and dry basis using the moisture fraction of the flue gas.',
+             'Gaskonzentration und Sauerstoffwert mit dem Feuchtegehalt des Abgases zwischen feuchter und trockener Basis umrechnen.'),
+    title: L('Wet to Dry Concentration Calculator – Flue Gas Moisture Correction', 'Feucht-trocken-Umrechnung – Abgaskonzentration und Sauerstoff'),
+    h1: L('Wet to dry concentration calculator', 'Feucht-trocken-Umrechnung für Abgaskonzentrationen'),
+    desc: L('Convert a flue gas concentration or O₂ reading between wet and dry basis with the stack moisture content (Bws). Uses the relation in US EPA Method 19; with example.',
+            'Abgaskonzentration oder O₂-Wert mit dem Feuchtegehalt (Bws) zwischen feucht und trocken umrechnen. Beziehung nach US-EPA-Methode 19; mit Beispiel.'),
+    lead: L('Some analysers measure the gas as it is in the stack (wet), others dry it first. Limits and reference oxygen corrections are normally stated for dry gas, so a wet reading has to be converted before you compare it. The only extra input is the moisture content of the gas.',
+            'Manche Messgeräte messen das Gas, wie es im Kamin vorliegt (feucht), andere trocknen es zuerst. Grenzwerte und Sauerstoffbezug gelten meist für trockenes Gas; ein feuchter Messwert muss daher vor dem Vergleich umgerechnet werden. Zusätzlich wird nur der Feuchtegehalt des Gases gebraucht.'),
+    fields: [
+      { id: 'dir', type: 'select', def: 'toDry', span: true, label: L('Direction', 'Richtung'),
+        options: [{ v: 'toDry', t: L('Measured wet → dry', 'Gemessen feucht → trocken') }, { v: 'toWet', t: L('Measured dry → wet', 'Gemessen trocken → feucht') }] },
+      { id: 'c', type: 'number', def: 100, label: L('Concentration', 'Konzentration') },
+      { id: 'bws', type: 'number', def: 12, label: L('Moisture Bws, vol-%', 'Feuchte Bws, Vol.-%') },
+      { id: 'o2', type: 'number', def: 7, label: L('O₂ on the same basis, vol-% (optional)', 'O₂ auf derselben Basis, Vol.-% (optional)') },
+      { id: 'unit', type: 'text', def: 'ppm', label: L('Unit label', 'Einheit (Beschriftung)') },
+    ],
+    rows: { c2: L('Converted concentration', 'Umgerechnete Konzentration'), o2c: L('Converted O₂', 'Umgerechneter O₂-Gehalt'), f: L('Factor', 'Faktor') },
+    compute: function (v, F) {
+      var c = v.c, b = v.bws;
+      if (c === null || b === null || c < 0 || b < 0 || b >= 100) return null;
+      var o = v.o2;
+      if (o !== null && (o < 0 || o > 100)) return null;
+      var w = 1 - b / 100, toDry = v.dir !== 'toWet';
+      var f = toDry ? 1 / w : w;
+      if (o !== null && o * f > 100) return null;
+      var out = [{ k: 'c2', v: F(c * f, 3), u: v.unit || '' }];
+      if (o !== null) out.push({ k: 'o2c', v: F(o * f, 2), u: 'vol-%' });
+      out.push({ k: 'f', v: F(f, 4), u: '', minor: true });
+      return out;
+    },
+    how: L([
+      `Water vapour is part of the gas volume in the stack. When a sample is dried before it reaches the analyser, the water is removed and every other component takes up a larger share of what is left. A reading on a dry basis is therefore higher than the same gas measured wet. US EPA Method 19 writes this in Eq. 19-4 and Eq. 19-5, which combine a wet pollutant concentration with a dry oxygen reading and the other way round: they use the factor (1 − B<sub>ws</sub>) to move between the two bases.`,
+      `The moisture fraction B<sub>ws</sub> is the volume of water vapour divided by the total wet gas volume. Enter it in percent. It comes from a moisture measurement such as Method 4 (see the stack moisture calculator) or from a continuous moisture analyser. A humidity figure from a weather station is not the same thing.`,
+      `The oxygen reading changes in the same way as the concentration, so the optional O₂ field is converted with the same factor. After both values are on a dry basis you can apply the oxygen correction to the reference oxygen content (see the oxygen correction calculator).`,
+    ], [
+      `Wasserdampf gehört zum Gasvolumen im Kamin. Wird die Probe vor dem Messgerät getrocknet, fällt das Wasser weg und jede andere Komponente hat einen größeren Anteil am Rest. Ein trockener Messwert ist deshalb höher als derselbe Wert, feucht gemessen. Die US-EPA-Methode 19 schreibt das in Gl. 19-4 und Gl. 19-5 auf, die eine feuchte Schadstoffkonzentration mit einem trockenen Sauerstoffwert verbinden und umgekehrt: Sie verwenden den Faktor (1 − B<sub>ws</sub>), um zwischen beiden Bezügen zu wechseln.`,
+      `Der Feuchteanteil B<sub>ws</sub> ist das Volumen des Wasserdampfs geteilt durch das gesamte feuchte Gasvolumen. Er wird in Prozent eingegeben und stammt aus einer Feuchtemessung, etwa nach Methode 4 (siehe Rechner für Abgasfeuchte), oder aus einem kontinuierlichen Feuchtemessgerät. Eine Luftfeuchte der Wetterstation ist etwas anderes.`,
+      `Der Sauerstoffwert ändert sich auf dieselbe Weise wie die Konzentration; das optionale O₂-Feld wird deshalb mit demselben Faktor umgerechnet. Liegen beide Werte trocken vor, kann der Sauerstoffbezug auf den Bezugs-Sauerstoffgehalt angewendet werden (siehe Rechner für den Sauerstoffbezug).`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A wet reading of 100 ppm at 12 % moisture and 7 % O₂ (wet): the factor is 1 / (1 − 0.12) = {f}. The dry concentration is 100 / 0.88 = {c2}, and the dry oxygen is 7 / 0.88 = {o2c}.`,
+      `Ein feuchter Messwert von 100 ppm bei 12 % Feuchte und 7 % O₂ (feucht): Der Faktor ist 1 / (1 − 0,12) = {f}. Die trockene Konzentration beträgt 100 / 0,88 = {c2}, der trockene Sauerstoffgehalt 7 / 0,88 = {o2c}.`) },
+    mistakes: L([
+      `Concentration and oxygen must be on the same basis before you apply the oxygen correction. Check how your analyser conditions the sample.`,
+      `Moisture is a volume percentage of the gas (B<sub>ws</sub> × 100), not relative humidity and not a mass fraction.`,
+      `The conversion applies to concentrations given as a volume fraction (ppm, vol-%). A mass concentration in mg/m³ has its own basis stated with the volume; do not convert it twice.`,
+      `Do not use the moisture of the sample line after a cooler for this: B<sub>ws</sub> is the moisture of the gas in the stack.`,
+    ], [
+      `Konzentration und Sauerstoff müssen auf derselben Basis stehen, bevor der Sauerstoffbezug angewendet wird. Prüfen Sie, wie Ihr Messgerät die Probe aufbereitet.`,
+      `Die Feuchte ist ein Volumenanteil des Gases (B<sub>ws</sub> × 100), keine relative Luftfeuchte und kein Massenanteil.`,
+      `Die Umrechnung gilt für Konzentrationen als Volumenanteil (ppm, Vol.-%). Eine Massenkonzentration in mg/m³ hat ihre Basis beim Volumen angegeben; nicht doppelt umrechnen.`,
+      `Nicht die Feuchte der Messgasleitung nach dem Kühler verwenden: B<sub>ws</sub> ist die Feuchte des Gases im Kamin.`,
+    ]),
+    faq: L([
+      { q: 'How do I convert a wet concentration to dry?', a: 'Divide the wet value by (1 − B<sub>ws</sub>), where B<sub>ws</sub> is the moisture fraction of the gas. At 12 % moisture the dry value is 1 / 0.88 = 1.136 times the wet value.' },
+      { q: 'How do I convert dry to wet?', a: 'Multiply the dry value by (1 − B<sub>ws</sub>). The wet value is always lower than the dry value for the same gas.' },
+      { q: 'Does oxygen need the same correction?', a: 'Yes. A wet oxygen reading is converted to dry in the same way: O₂ dry = O₂ wet / (1 − B<sub>ws</sub>). Method 19 uses this in Eq. 19-5.' },
+    ], [
+      { q: 'Wie rechne ich eine feuchte Konzentration auf trocken um?', a: 'Den feuchten Wert durch (1 − B<sub>ws</sub>) teilen, wobei B<sub>ws</sub> der Feuchteanteil des Gases ist. Bei 12 % Feuchte ist der trockene Wert 1 / 0,88 = 1,136-mal so groß wie der feuchte.' },
+      { q: 'Wie rechne ich von trocken auf feucht um?', a: 'Den trockenen Wert mit (1 − B<sub>ws</sub>) multiplizieren. Der feuchte Wert ist für dasselbe Gas immer kleiner als der trockene.' },
+      { q: 'Muss der Sauerstoff genauso umgerechnet werden?', a: 'Ja. Ein feuchter Sauerstoffwert wird auf dieselbe Weise trocken umgerechnet: O₂ trocken = O₂ feucht / (1 − B<sub>ws</sub>). Die Methode 19 verwendet das in Gl. 19-5.' },
+    ]),
+    sources: [
+      { t: 'US EPA, Method 19 (40 CFR Part 60, Appendix A-7): section 12.2, Eq. 19-3, 19-4, 19-5 (relations with 1 − Bws)', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_19.pdf' },
+      { t: 'US EPA, Method 4: moisture content of stack gas (source of Bws)', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_4_0.pdf' },
+    ],
+    related: ['o2', 'm4', 'norm', 'f19', 'm2'],
+  },
+
+  // mix ----------------------------------------------------------------------
+  {
+    id: 'mix',
+    slug: L('mixture-exposure-calculator', 'schadstoffgemisch-expositionsindex-rechner'),
+    nav: L('Mixture exposure (ΣC/L)', 'Gemisch (ΣC/L)'),
+    short: L('Combined exposure index for several substances with similar effects: the sum of each concentration divided by its limit.',
+             'Kombinationsindex für mehrere Stoffe mit gleichartiger Wirkung: Summe aus Konzentration geteilt durch Grenzwert.'),
+    title: L('Mixture Exposure Calculator – Combined Exposure Em = ΣC/L (OSHA)', 'Gemisch-Rechner – Kombinierte Exposition Σ C/L'),
+    h1: L('Mixture exposure calculator (ΣC/L)', 'Gemisch-Rechner für Stoffe mit gleichartiger Wirkung (ΣC/L)'),
+    desc: L('Combined exposure to several substances with additive effects: Em = C1/L1 + C2/L2 + …, as in OSHA 29 CFR 1910.1000(d)(2). Limit is exceeded when Em is above 1.',
+            'Kombinierte Exposition gegenüber mehreren Stoffen mit additiver Wirkung: Σ C/L, wie in OSHA 29 CFR 1910.1000(d)(2). Überschritten, wenn der Wert über 1 liegt.'),
+    lead: L('When a worker is exposed to several substances that act on the same organ, their effects are added. The OSHA rule for air contaminants asks for the sum of each concentration divided by its own limit, and the result must not exceed 1. Enter up to five substances; each concentration and its limit must use the same unit.',
+            'Wirken mehrere Stoffe auf dasselbe Organ, addieren sich ihre Wirkungen. Die OSHA-Vorschrift für Luftschadstoffe verlangt die Summe aus Konzentration geteilt durch den jeweiligen Grenzwert; das Ergebnis darf 1 nicht überschreiten. Bis zu fünf Stoffe eingeben; Konzentration und Grenzwert eines Stoffes müssen dieselbe Einheit haben.'),
+    fields: [
+      { id: 'c1', type: 'number', def: 500, label: L('Substance 1, concentration C', 'Stoff 1, Konzentration C') },
+      { id: 'l1', type: 'number', def: 1000, label: L('Substance 1, limit L', 'Stoff 1, Grenzwert L') },
+      { id: 'c2', type: 'number', def: 45, label: L('Substance 2, concentration C', 'Stoff 2, Konzentration C') },
+      { id: 'l2', type: 'number', def: 200, label: L('Substance 2, limit L', 'Stoff 2, Grenzwert L') },
+      { id: 'c3', type: 'number', def: 40, label: L('Substance 3, concentration C', 'Stoff 3, Konzentration C') },
+      { id: 'l3', type: 'number', def: 200, label: L('Substance 3, limit L', 'Stoff 3, Grenzwert L') },
+      { id: 'c4', type: 'number', def: '', label: L('Substance 4, concentration C', 'Stoff 4, Konzentration C') },
+      { id: 'l4', type: 'number', def: '', label: L('Substance 4, limit L', 'Stoff 4, Grenzwert L') },
+      { id: 'c5', type: 'number', def: '', label: L('Substance 5, concentration C', 'Stoff 5, Konzentration C') },
+      { id: 'l5', type: 'number', def: '', label: L('Substance 5, limit L', 'Stoff 5, Grenzwert L') },
+    ],
+    rows: { em: L('Combined exposure Em', 'Kombinierte Exposition Em'), pct: L('Share of the limit', 'Anteil am Grenzwert'), n: L('Substances counted', 'Berücksichtigte Stoffe'), top: L('Largest single share C/L', 'Größter Einzelanteil C/L') },
+    compute: function (v, F) {
+      var sum = 0, n = 0, top = 0;
+      for (var i = 1; i <= 5; i++) {
+        var c = v['c' + i], l = v['l' + i];
+        if (c === null && l === null) continue;
+        if (c === null || l === null || c < 0 || l <= 0) return null;
+        n++; sum += c / l; if (c / l > top) top = c / l;
+      }
+      if (!n) return null;
+      return [
+        { k: 'em', v: F(sum, 3), u: '' },
+        { k: 'pct', v: F(sum * 100, 1), u: '%' },
+        { k: 'n', v: F(n, 0), u: '', minor: true },
+        { k: 'top', v: F(top, 3), u: '', minor: true },
+      ];
+    },
+    how: L([
+      `The rule is written for substances whose effects on the body are additive, for example solvents that all irritate the airways or all act on the central nervous system. For each substance the measured concentration is divided by its limit, which gives the fraction of that substance's allowance that is used. The fractions are added, and the mixture is within the limit when the sum does not exceed unity (29 CFR 1910.1000(d)(2)(i)).`,
+      `Concentration and limit must be in the same unit and refer to the same averaging time, for example both as 8-hour TWA in ppm. You can mix units between substances, because each fraction is dimensionless. If the effects are not additive, the sum has no meaning. For substances that act on different organs, each is judged on its own.`,
+      `The standard itself says that the equation applies unless the Secretary of Labor has determined that the combined effect is not additive. The calculator does not decide which substances belong together; that comes from the toxicological data in the safety data sheets or the regulation.`,
+    ], [
+      `Die Regel gilt für Stoffe, deren Wirkungen auf den Körper additiv sind, zum Beispiel Lösemittel, die alle die Atemwege reizen oder alle auf das zentrale Nervensystem wirken. Für jeden Stoff wird die gemessene Konzentration durch seinen Grenzwert geteilt; das ergibt den ausgeschöpften Anteil seines Spielraums. Die Anteile werden addiert, und das Gemisch liegt im Grenzwert, wenn die Summe 1 nicht überschreitet (29 CFR 1910.1000(d)(2)(i)).`,
+      `Konzentration und Grenzwert müssen dieselbe Einheit und denselben Mittelungszeitraum haben, zum Beispiel beide als 8-Stunden-Mittelwert in ppm. Zwischen den Stoffen dürfen die Einheiten verschieden sein, weil jeder Anteil dimensionslos ist. Sind die Wirkungen nicht additiv, hat die Summe keine Bedeutung. Stoffe, die auf verschiedene Organe wirken, werden einzeln beurteilt.`,
+      `Die Norm selbst nennt die Gleichung anwendbar, sofern nicht festgestellt wurde, dass die Wirkungen nicht additiv sind. Der Rechner entscheidet nicht, welche Stoffe zusammengehören; das ergibt sich aus den toxikologischen Daten in den Sicherheitsdatenblättern oder der Vorschrift.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `The OSHA standard gives this example: substance B at 500 ppm with a limit of 1000 ppm, substance C at 45 ppm with a limit of 200 ppm, and substance D at 40 ppm with a limit of 200 ppm. E<sub>m</sub> = 0.500 + 0.225 + 0.200 = {em}. This is below 1, so the exposure is within the limit.`,
+      `Die OSHA-Norm nennt dieses Beispiel: Stoff B mit 500 ppm bei einem Grenzwert von 1000 ppm, Stoff C mit 45 ppm bei 200 ppm und Stoff D mit 40 ppm bei 200 ppm. E<sub>m</sub> = 0,500 + 0,225 + 0,200 = {em}. Das liegt unter 1, die Exposition hält den Grenzwert ein.`) },
+    mistakes: L([
+      `Use the limit for the same averaging period as the concentration. Do not divide a short-term value by an 8-hour limit.`,
+      `A result close to 1 is not a safe margin when the individual measurements are uncertain; consider the measurement uncertainty.`,
+      `Leave unused rows empty. A concentration without a limit, or a limit of zero, is rejected.`,
+      `Do not add substances with different target organs unless the regulation tells you to.`,
+    ], [
+      `Den Grenzwert für denselben Mittelungszeitraum wie die Konzentration verwenden. Einen Kurzzeitwert nicht durch einen 8-Stunden-Grenzwert teilen.`,
+      `Ein Ergebnis nahe 1 ist bei unsicheren Einzelmessungen keine sichere Reserve; die Messunsicherheit berücksichtigen.`,
+      `Nicht benutzte Zeilen leer lassen. Eine Konzentration ohne Grenzwert oder ein Grenzwert von null wird abgelehnt.`,
+      `Stoffe mit unterschiedlichen Zielorganen nicht addieren, außer die Vorschrift verlangt es.`,
+    ]),
+    faq: L([
+      { q: 'What does a mixture index above 1 mean?', a: 'The combined exposure exceeds the limit for the mixture, even if each single substance is below its own limit.' },
+      { q: 'Which substances can I add together?', a: 'Those whose effects on the same organ system are additive, as stated in the safety data sheets or the regulation. The sum is not meaningful for substances with different effects.' },
+      { q: 'Can I use different units for different substances?', a: 'Yes, as long as each concentration and its own limit use the same unit. Each C/L ratio is dimensionless.' },
+    ], [
+      { q: 'Was bedeutet ein Gemischindex über 1?', a: 'Die kombinierte Exposition überschreitet den Grenzwert für das Gemisch, auch wenn jeder Einzelstoff unter seinem eigenen Grenzwert liegt.' },
+      { q: 'Welche Stoffe darf ich addieren?', a: 'Solche, deren Wirkungen auf dasselbe Organsystem additiv sind, wie im Sicherheitsdatenblatt oder in der Vorschrift angegeben. Für Stoffe mit verschiedener Wirkung ist die Summe nicht aussagekräftig.' },
+      { q: 'Dürfen die Stoffe verschiedene Einheiten haben?', a: 'Ja, solange Konzentration und zugehöriger Grenzwert dieselbe Einheit haben. Jeder Quotient C/L ist dimensionslos.' },
+    ]),
+    sources: [
+      { t: 'eCFR, 29 CFR 1910.1000(d)(2): mixtures, Eq. Em = (C1/L1 + C2/L2 + … Cn/Ln) and worked example', u: 'https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-Z/section-1910.1000' },
+    ],
+    related: ['twa', 'ndose', 'gas', 'ach', 'lel'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
 // (checked in build.mjs). Within the site, stack-testing pages come first because that is where the
 // large general-purpose calculator sites are weakest; generic conversions come last.
 export const GROUPS = [
-  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate'] },
+  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'lel', 'dil'] },
-  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'ach', 'duct'] },
+  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres'] },
 ];
