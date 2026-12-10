@@ -517,8 +517,7 @@ function main() {
   write('/style.css', CSS);
   write('/favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1f4d8f"/><text x="16" y="22" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">cE</text></svg>\n');
   write('/_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/style.css\n  Cache-Control: public, max-age=3600\n`);
-  write('/404.html', layout({ lang: 'en', title: `${UI.en.pageNotFound} | ${SITE.name}`, desc: UI.en.pageNotFound, path: '/404.html', alts: null, noindex: true,
-    body: `<h1>${esc(UI.en.pageNotFound)}</h1><p><a href="/">${esc(UI.en.backHome)}</a></p>` }));
+  // No 404.html: the host serves any file named 404.html at /404 with status 200, which Search Console reports as a soft 404. Unknown paths already return a real 404.
 
   // link check: every internal href must exist in the output
   const files = [];
