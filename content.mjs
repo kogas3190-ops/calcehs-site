@@ -101,12 +101,20 @@ export const LEGAL = {
     html: L(
       `<p>calcehs is a small, independent collection of calculators for environmental, health and safety (EHS) work. Each calculator is a single page with the formula it applies, the assumptions behind it and a worked example, so that you can check the result by hand.</p>
 <p>The calculators run in your browser. The numbers you type are not sent anywhere.</p>
+<h2>What you will find here</h2>
+<p>The calculators are grouped by topic: stack emission testing (normal volume, oxygen correction, wet and dry basis, F-factor emission rates, and the EPA Method 2, 4 and 5 calculations), gas concentration (ppm and mg/m³, lower explosive limit, dilution), exposure and ventilation (time-weighted averages, mixtures, air changes, duct airflow), noise (decibel addition, OSHA noise dose) and pressure units.</p>
+<h2>Where the numbers come from</h2>
+<p>Formulas and constants are taken from primary sources: US EPA test methods, the Code of Federal Regulations (29 CFR and 40 CFR), and German and EU legal texts where a page refers to them. Every calculator page lists the sources it used and the date they were checked. A test value is either printed in the source itself, such as the worked example in a regulation, or calculated independently of the page code. The site build stops if a calculator disagrees with its test values.</p>
 <h2>How the content is made</h2>
 <p>Page text is drafted with the help of AI tools and then reviewed. The calculation code is tested against known reference values before a page goes live. If you find a mistake, please tell us so that it can be corrected.</p>
 <h2>Limits</h2>
 <p>These pages are calculation aids. They are not legal advice and not a compliance determination. Regulations and permits define their own reference conditions and methods; the document that sets your limit always takes precedence.</p>`,
       `<p>calcehs ist eine kleine, unabhängige Sammlung von Rechnern für Umwelt- und Arbeitsschutz. Jeder Rechner hat eine eigene Seite mit der verwendeten Formel, ihren Annahmen und einem Rechenbeispiel, damit Sie das Ergebnis von Hand nachprüfen können.</p>
 <p>Die Rechner laufen in Ihrem Browser. Die eingegebenen Zahlen werden nirgendwohin gesendet.</p>
+<h2>Was Sie hier finden</h2>
+<p>Die Rechner sind nach Themen geordnet: Abgasmessung (Normvolumen, Sauerstoffbezug, feucht und trocken, F-Faktor-Emissionsraten sowie die Berechnungen der EPA-Methoden 2, 4 und 5), Gaskonzentration (ppm und mg/m³, untere Explosionsgrenze, Verdünnung), Exposition und Lüftung (Mittelwerte, Gemische, Luftwechsel, Kanalvolumenstrom), Lärm (Pegeladdition, OSHA-Lärmdosis) und Druckeinheiten.</p>
+<h2>Woher die Zahlen stammen</h2>
+<p>Formeln und Konstanten stammen aus Primärquellen: US-EPA-Prüfverfahren, dem Code of Federal Regulations (29 CFR und 40 CFR) sowie deutschen und EU-Rechtstexten, wo eine Seite darauf verweist. Jede Rechnerseite nennt ihre Quellen und das Prüfdatum. Ein Testwert steht entweder in der Quelle selbst, etwa als Rechenbeispiel einer Vorschrift, oder wurde unabhängig vom Seitencode berechnet. Der Aufbau der Website bricht ab, wenn ein Rechner von seinen Testwerten abweicht.</p>
 <h2>Wie die Inhalte entstehen</h2>
 <p>Die Seitentexte werden mit Hilfe von KI-Werkzeugen entworfen und anschließend geprüft. Der Rechencode wird vor der Veröffentlichung gegen bekannte Referenzwerte getestet. Wenn Sie einen Fehler finden, teilen Sie ihn uns bitte mit, damit er korrigiert werden kann.</p>
 <h2>Grenzen</h2>
@@ -122,12 +130,24 @@ export const LEGAL = {
 <p>The site is delivered through Cloudflare. As with any web server, technical data such as your IP address, the requested page, the time and your browser type may be processed by the hosting provider to deliver the pages and to protect them against abuse.</p>
 <h2>Cookies, analytics and advertising</h2>
 <p>The calculators do not set cookies and do not store anything about you. The site has been submitted to Google AdSense for review. At this stage only a verification tag and an ads.txt file are published; no ads are shown, no advertising code is loaded and no advertising cookies are set. This page will be updated before any ads or analytics are switched on.</p>
+<h2>Links to other sites</h2>
+<p>Source references on the calculator pages link to external sites such as the US EPA, the eCFR and German government portals. Those sites have their own privacy policies; we have no influence on what they process.</p>
+<h2>What we do not collect</h2>
+<p>There are no accounts, forms or comment fields. We do not ask for or store names, email addresses or other personal data, and the values typed into a calculator never leave your browser.</p>
+<h2>Changes to this page</h2>
+<p>If the way the site works changes, for example when advertising or analytics are added, this page will be updated first and will describe which providers are involved, what data they process and how to opt out.</p>
 <p>This text is a plain-language description of how the site works. It is not legal advice.</p>`,
       `<p>Diese Website besteht aus statischen Seiten mit Rechnern, die vollständig in Ihrem Browser laufen. Die eingegebenen Werte werden auf Ihrem Gerät verarbeitet und nicht an unseren Server übertragen.</p>
 <h2>Hosting und Server-Logs</h2>
 <p>Die Website wird über Cloudflare ausgeliefert. Wie bei jedem Webserver können technische Daten wie Ihre IP-Adresse, die aufgerufene Seite, der Zeitpunkt und der Browsertyp vom Hosting-Anbieter verarbeitet werden, um die Seiten auszuliefern und vor Missbrauch zu schützen.</p>
 <h2>Cookies, Analyse und Werbung</h2>
 <p>Die Rechner setzen keine Cookies und speichern nichts über Sie. Die Website wurde bei Google AdSense zur Prüfung eingereicht. Derzeit sind nur ein Bestätigungs-Tag und eine ads.txt-Datei veröffentlicht; es wird keine Werbung angezeigt, kein Werbecode geladen und es werden keine Werbe-Cookies gesetzt. Diese Seite wird aktualisiert, bevor Werbung oder Analysedienste eingeschaltet werden.</p>
+<h2>Links zu anderen Websites</h2>
+<p>Quellenangaben auf den Rechnerseiten verweisen auf externe Websites wie US EPA, eCFR und deutsche Behördenportale. Diese Websites haben eigene Datenschutzhinweise; auf deren Datenverarbeitung haben wir keinen Einfluss.</p>
+<h2>Was wir nicht erfassen</h2>
+<p>Es gibt keine Konten, Formulare oder Kommentarfelder. Wir fragen weder Namen noch E-Mail-Adressen oder andere personenbezogene Daten ab oder speichern sie, und die in einen Rechner eingegebenen Werte verlassen Ihren Browser nicht.</p>
+<h2>Änderungen dieser Seite</h2>
+<p>Ändert sich die Funktionsweise der Website, etwa durch Werbung oder Analysedienste, wird diese Seite zuerst aktualisiert und nennt die beteiligten Anbieter, welche Daten sie verarbeiten und wie Sie widersprechen können.</p>
 <p>Dieser Text beschreibt in einfachen Worten, wie die Website funktioniert. Er ist keine Rechtsberatung.</p>`
     ),
   },
