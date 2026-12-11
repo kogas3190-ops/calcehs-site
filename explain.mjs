@@ -212,6 +212,14 @@ export const EXPLAIN = {
     summary: L('Each substance uses up a share of its own limit; the shares are added.{1} Use the same unit and averaging time for C and L.{2} Only add substances whose effects are additive.{3}',
                'Jeder Stoff schöpft einen Anteil seines eigenen Grenzwerts aus; die Anteile werden addiert.{1} Für C und L dieselbe Einheit und Mittelungszeit verwenden.{2} Nur Stoffe mit additiver Wirkung addieren.{3}'),
   },
+  sat: {
+    math: [eq(v('C', 'sat'), eqs, frac(v('P', 'vap'), v('P', 'total')), times, mn('10⁶'), unit('ppm'))],
+    where: L(
+      [[sym(v('C', 'sat')), 'saturation concentration, ppm by volume'], [sym(v('P', 'vap')), 'vapor pressure of the pure liquid at its temperature'], [sym(v('P', 'total')), 'total pressure, same unit (1 atm = 760 mmHg = 101.325 kPa)']],
+      [[sym(v('C', 'sat')), 'Sättigungskonzentration, ppm (Volumenanteil)'], [sym(v('P', 'vap')), 'Dampfdruck der reinen Flüssigkeit bei ihrer Temperatur'], [sym(v('P', 'total')), 'Gesamtdruck, gleiche Einheit (1 atm = 760 mmHg = 101,325 kPa)']]),
+    summary: L('At saturation the vapor pressure equals the partial pressure of the vapor, so its share of the air is vapor pressure ÷ total pressure.{1} Use the vapor pressure at the liquid temperature.{2} The result is an upper bound for a closed headspace.{3}',
+               'Bei Sättigung entspricht der Dampfdruck dem Partialdruck des Dampfes; sein Anteil an der Luft ist Dampfdruck ÷ Gesamtdruck.{1} Den Dampfdruck bei der Flüssigkeitstemperatur verwenden.{2} Das Ergebnis ist eine Obergrenze für einen geschlossenen Gasraum.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),

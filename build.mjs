@@ -98,6 +98,12 @@ function runTests() {
   r = run('mix', { c4: 100, l4: 400 }); expect('mix four substances', r.em, '1.175');
   expect('mix conc without limit', run('mix', { c4: 5 }), null);
   expect('mix zero limit', run('mix', { l1: 0 }), null);
+  // sat: NIOSH NPG toluene VP 21 mmHg; independent arithmetic 21/760 (2026-12-12)
+  r = run('sat'); expect('sat ppm', r.ppm, '27632'); expect('sat pct', r.pct, '2.76'); expect('sat x LEL', r.xlel, '2.51'); expect('sat x limit', r.xlim, '276.3');
+  r = run('sat', { unit: 'kPa', pv: 2.7998 }); expect('sat kPa ppm', r.ppm, '27632');
+  r = run('sat', { pt: 380 }); expect('sat half pressure', r.ppm, '55263');
+  r = run('sat', { lel: null, lim: null }); expect('sat without LEL', r.xlel, undefined);
+  expect('sat vapor pressure above total', run('sat', { pv: 800 }), null);
   // ndose: OSHA 1910.95 App. A; Table G-16a reference durations and Table A-1 (91 % -> 89.3 dBA) as independent checks (2026-12-09)
   r = run('ndose'); expect('ndose dose 92/85', r.d, '91.0'); expect('ndose TWA 92/85 (Table A-1: 91% -> 89.3)', r.twa, '89.3');
   r = run('ndose', { l1: 95, h1: 8, l2: null, h2: null }); expect('ndose 95 dBA 8 h', r.d, '200.0'); expect('ndose TWA 95', r.twa, '95.0');
@@ -117,7 +123,7 @@ function runTests() {
 
 // ---- helpers ----
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const escSub = (s) => esc(s).replace(/&lt;(\/?)sub&gt;/g, '<$1sub>'); // keep subscripts
+const escSub = (s) => esc(s).replace(/&lt;(\/?)(sub|sup)&gt;/g, '<$1$2>'); // keep subscripts
 const jsonForScript = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
 const abs = (p) => SITE.baseUrl + p;
 const calcPath = (c, lang) => (lang === 'en' ? '/' : '/de/') + c.slug[lang] + '/';
@@ -196,7 +202,7 @@ update();
 }
 
 // ---- layout ----
-function layout({ lang, title, desc, path: pagePath, alts, body, script, noindex, side }) {
+function layout({ lang, title, desc, path: pagePath, alts, body, script, noindex, side, crumb }) {
   const u = UI[lang];
   const altLinks = alts
     ? Object.entries(alts).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${abs(p)}">`).join('\n') +
@@ -220,6 +226,7 @@ function layout({ lang, title, desc, path: pagePath, alts, body, script, noindex
 ${SITE.adsenseClient ? `<meta name="google-adsense-account" content="${esc(SITE.adsenseClient)}">` : ''}
 ${altLinks}
 ${noindex ? '<meta name="robots" content="noindex">' : ''}
+${crumb ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: SITE.name, item: abs(homePath(lang)) }, { '@type': 'ListItem', position: 2, name: crumb, item: abs(pagePath) }] }).replace(/</g, '\\u003c')}</script>` : ''}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -329,13 +336,13 @@ function calcPage(c, lang) {
 <section id="check"><h2>${esc(u.mistakes)}</h2><ul>${c.mistakes[lang].map((m) => `<li>${m}</li>`).join('')}</ul></section>
 <section id="faq"><h2>${esc(u.faq)}</h2>${c.faq[lang].map((f) => `<h3>${escSub(f.q)}</h3><p>${escSub(f.a)}</p>`).join('')}</section>
 <section id="notes"><h2>${esc(u.notes)}</h2><ol class="notes">${c.how[lang].map((p, i) => `<li id="note-${i + 1}">${p} <a class="back" href="#ref-${i + 1}" aria-label="${esc(u.backToText)}">↩</a></li>`).join('')}</ol></section>
-${c.sources.length ? `<section id="sources"><h2>${esc(u.sources)}</h2><p class="small">${esc(u.checked)} ${esc(SITE.verified)}.</p><ul class="src">${c.sources.map((s) => `<li><a href="${esc(s.u)}" rel="noopener" target="_blank">${esc(s.t)}</a></li>`).join('')}</ul></section>` : ''}
+${c.sources.length ? `<section id="sources"><h2>${esc(u.sources)}</h2><p class="small">${esc(u.checked)} ${esc(c.verified || SITE.verified)}.</p><ul class="src">${c.sources.map((s) => `<li><a href="${esc(s.u)}" rel="noopener" target="_blank">${esc(s.t)}</a></li>`).join('')}</ul></section>` : ''}
 <section id="related"><h2>${esc(u.related)}</h2><ul class="rel">${related}</ul></section>
-<p class="stamp">${esc(u.updated)}: ${esc(SITE.updated)}</p>`;
+<p class="stamp">${esc(u.updated)}: ${esc(c.updated || SITE.updated)}</p>`;
   const toc = [['calculator', u.calculator], ['formula', u.formula], ['how', u.how], ['example', u.example], ['check', u.mistakes], ['faq', u.faq], ['notes', u.notes]];
   if (c.sources.length) toc.push(['sources', u.sources]);
   toc.push(['related', u.related]);
-  return layout({ lang, title: `${c.title[lang]} | ${SITE.name}`, desc: c.desc[lang], path: calcPath(c, lang), alts, body, script: clientScript(c, lang), side: sidebar(lang, c.id, toc) });
+  return layout({ lang, title: `${c.title[lang]} | ${SITE.name}`, desc: c.desc[lang], path: calcPath(c, lang), alts, body, crumb: c.nav[lang], script: clientScript(c, lang), side: sidebar(lang, c.id, toc) });
 }
 
 function homePage(lang) {
@@ -359,7 +366,7 @@ function legalPage(key, lang) {
     html += `<h2>${label}</h2><p>${esc(SITE.contactEmail)}</p>`;
   }
   const body = `<h1>${esc(LEGAL[key].title[lang])}</h1><div class="prose">${html}</div>`;
-  return layout({ lang, title: `${LEGAL[key].title[lang]} | ${SITE.name}`, desc: LEGAL[key].title[lang], path: legalPath(key, lang), alts, body, side: sidebar(lang, null, null) });
+  return layout({ lang, title: `${LEGAL[key].title[lang]} | ${SITE.name}`, desc: LEGAL[key].title[lang], path: legalPath(key, lang), alts, body, crumb: LEGAL[key].title[lang], side: sidebar(lang, null, null) });
 }
 
 function impressumPage() {
@@ -496,7 +503,7 @@ function main() {
     write(homePath(lang), homePage(lang));
     const alts = (fn) => Object.fromEntries(LANGS.map((l) => [l, fn(l)]));
     urls.push({ path: homePath(lang), alts: alts(homePath) });
-    for (const c of CALCS) { write(calcPath(c, lang), calcPage(c, lang)); urls.push({ path: calcPath(c, lang), alts: alts((l) => calcPath(c, l)) }); }
+    for (const c of CALCS) { write(calcPath(c, lang), calcPage(c, lang)); urls.push({ path: calcPath(c, lang), lastmod: c.updated, alts: alts((l) => calcPath(c, l)) }); }
     for (const key of ['about', 'privacy']) { write(legalPath(key, lang), legalPage(key, lang)); urls.push({ path: legalPath(key, lang), alts: alts((l) => legalPath(key, l)) }); }
   }
   if (ENABLE_DE) { write(impressumPath(), impressumPage()); urls.push({ path: impressumPath(), alts: null }); }
@@ -508,7 +515,7 @@ function main() {
   const sm = ['<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'];
   for (const u of urls) {
-    sm.push(`<url><loc>${abs(u.path)}</loc><lastmod>${SITE.updated}</lastmod>`);
+    sm.push(`<url><loc>${abs(u.path)}</loc><lastmod>${u.lastmod || SITE.updated}</lastmod>`);
     if (u.alts && LANGS.length > 1) {
       for (const [l, p] of Object.entries(u.alts)) sm.push(`<xhtml:link rel="alternate" hreflang="${l}" href="${abs(p)}"/>`);
       sm.push(`<xhtml:link rel="alternate" hreflang="x-default" href="${abs(u.alts.en)}"/>`);

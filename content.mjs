@@ -409,7 +409,7 @@ export const CALCS = [
       return [
         { k: 'v1', v: F(v1, 3), u: 'mL' },
         { k: 'dil', v: F(v2 - v1, 3), u: 'mL', minor: true },
-        { k: 'f', v: F(c1 / c2, 1), u: '×', minor: true },
+        { k: 'f', v: F(c1 / c2, 1), u: '', minor: true },
       ];
     },
     how: L([
@@ -1059,6 +1059,7 @@ export const CALCS = [
   },
   {
     id: 'm2',
+    verified: '2026-12-09', updated: '2026-12-09',
     slug: L('stack-gas-velocity-calculator', 'abgasgeschwindigkeit-rechner'),
     nav: L('Stack gas velocity (Method 2)', 'Abgasgeschwindigkeit (Methode 2)'),
     short: L('Stack gas velocity and dry standard flow (dscfm) from a pitot velocity head, with EPA Method 2 equations 2-6 to 2-8.',
@@ -1161,6 +1162,7 @@ export const CALCS = [
   },
   {
     id: 'm4',
+    verified: '2026-12-10', updated: '2026-12-10',
     slug: L('stack-moisture-calculator', 'abgasfeuchte-rechner'),
     nav: L('Stack moisture Bws (Method 4)', 'Abgasfeuchte Bws (Methode 4)'),
     short: L('Water vapour fraction Bws of stack gas from impinger and silica gel catch and dry gas meter volume, with EPA Method 4 equations 4-1 to 4-4.',
@@ -1242,6 +1244,7 @@ export const CALCS = [
   },
   {
     id: 'ndose',
+    verified: '2026-12-10', updated: '2026-12-10',
     slug: L('noise-dose-calculator', 'laermdosis-rechner'),
     nav: L('Noise dose (OSHA)', 'Lärmdosis (OSHA)'),
     short: L('Daily noise dose in percent and the 8-hour TWA in dBA from up to four periods at different levels, with the OSHA 1910.95 formulas.',
@@ -1320,6 +1323,7 @@ export const CALCS = [
   },
   {
     id: 'iso',
+    verified: '2026-12-10', updated: '2026-12-10',
     slug: L('isokinetic-sampling-rate-calculator', 'isokinetische-probenahme-rechner'),
     nav: L('Isokinetic sampling % (Method 5)', 'Isokinetik in % (Methode 5)'),
     short: L('Percent isokinetic sampling I from the run data of a particulate test, with EPA Method 5 equation 5-7 and the 90 to 110 % acceptance range.',
@@ -1401,6 +1405,7 @@ export const CALCS = [
   },
   {
     id: 'pmc',
+    verified: '2026-12-10', updated: '2026-12-10',
     slug: L('particulate-concentration-calculator', 'staubkonzentration-rechner'),
     nav: L('Particulate concentration (Method 5)', 'Staubkonzentration (Methode 5)'),
     short: L('Particulate concentration in gr/dscf and mg/dscm, and the mass rate in lb/h, from the filter catch and the dry sample volume, with EPA Method 5 equations 5-1 and 5-6.',
@@ -1476,6 +1481,7 @@ export const CALCS = [
   // wd -----------------------------------------------------------------------
   {
     id: 'wd',
+    verified: '2026-12-11', updated: '2026-12-11',
     slug: L('wet-to-dry-concentration-calculator', 'feucht-trocken-umrechnen-rechner'),
     nav: L('Wet / dry basis', 'Feucht / trocken'),
     short: L('Convert a gas concentration and an oxygen reading between wet and dry basis using the moisture fraction of the flue gas.',
@@ -1550,6 +1556,7 @@ export const CALCS = [
   // mix ----------------------------------------------------------------------
   {
     id: 'mix',
+    verified: '2026-12-11', updated: '2026-12-11',
     slug: L('mixture-exposure-calculator', 'schadstoffgemisch-expositionsindex-rechner'),
     nav: L('Mixture exposure (ΣC/L)', 'Gemisch (ΣC/L)'),
     short: L('Combined exposure index for several substances with similar effects: the sum of each concentration divided by its limit.',
@@ -1626,6 +1633,80 @@ export const CALCS = [
     ],
     related: ['twa', 'ndose', 'gas', 'ach', 'lel'],
   },
+
+  // sat ----------------------------------------------------------------------
+  {
+    id: 'sat',
+    verified: '2026-12-12', updated: '2026-12-12',
+    slug: L('saturated-vapor-concentration-calculator', 'saettigungskonzentration-dampfdruck-rechner'),
+    nav: L('Saturated vapor (ppm)', 'Sättigung aus Dampfdruck'),
+    short: L('Highest vapor concentration above a pure liquid, in ppm and vol-%, from its vapor pressure, compared with the LEL and an exposure limit.',
+             'Höchste Dampfkonzentration über einer reinen Flüssigkeit in ppm und Vol.-% aus dem Dampfdruck, im Vergleich mit UEG und Grenzwert.'),
+    title: L('Saturated Vapor Concentration Calculator – ppm from Vapor Pressure', 'Sättigungskonzentration aus Dampfdruck berechnen – Rechner in ppm'),
+    h1: L('Saturated vapor concentration calculator', 'Sättigungskonzentration aus dem Dampfdruck'),
+    desc: L('Maximum vapor concentration in air above a liquid from its vapor pressure: ppm = P_vap / P_total × 10⁶. Compare with the LEL and an exposure limit; toluene example.',
+            'Höchstkonzentration eines Dampfes in Luft über einer Flüssigkeit aus dem Dampfdruck: ppm = p_Dampf / p_gesamt × 10⁶. Vergleich mit UEG und Grenzwert; Toluol-Beispiel.'),
+    lead: L('Air above a pure liquid in a closed space can hold only as much vapor as the liquid\'s vapor pressure allows. That saturation concentration is the upper bound for what you can measure in the headspace of a tank, drum or open container at that temperature, and it shows at a glance whether the vapor can reach the flammable range or exceed an exposure limit.',
+            'Luft über einer reinen Flüssigkeit in einem geschlossenen Raum kann nur so viel Dampf aufnehmen, wie der Dampfdruck der Flüssigkeit zulässt. Diese Sättigungskonzentration ist die Obergrenze für das, was im Gasraum eines Tanks, Fasses oder offenen Behälters bei dieser Temperatur zu messen ist. Sie zeigt auf einen Blick, ob der Dampf den Explosionsbereich erreichen oder einen Grenzwert überschreiten kann.'),
+    fields: [
+      { id: 'unit', type: 'select', def: 'mmHg', span: true, label: L('Pressure unit', 'Druckeinheit'),
+        options: [{ v: 'mmHg', t: L('mmHg', 'mmHg') }, { v: 'kPa', t: L('kPa', 'kPa') }] },
+      { id: 'pv', type: 'number', def: 21, label: L('Vapor pressure of the liquid', 'Dampfdruck der Flüssigkeit') },
+      { id: 'pt', type: 'number', def: '', label: L('Total pressure (empty = 1 atm)', 'Gesamtdruck (leer = 1 atm)') },
+      { id: 'lel', type: 'number', def: 1.1, label: L('LEL, vol-% (optional)', 'UEG, Vol.-% (optional)') },
+      { id: 'lim', type: 'number', def: 100, label: L('Exposure limit, ppm (optional)', 'Grenzwert, ppm (optional)') },
+    ],
+    rows: { ppm: L('Saturation concentration', 'Sättigungskonzentration'), pct: L('Saturation concentration', 'Sättigungskonzentration'),
+            xlel: L('Multiple of the LEL', 'Vielfaches der UEG'), xlim: L('Multiple of the exposure limit', 'Vielfaches des Grenzwerts') },
+    compute: function (v, F) {
+      var pv = v.pv, pt = v.pt, atm = v.unit === 'kPa' ? 101.325 : 760;
+      if (pt === null) pt = atm;
+      if (pv === null || pv < 0 || pt <= 0 || pv > pt) return null;
+      var f = pv / pt;
+      var out = [{ k: 'ppm', v: F(f * 1e6, 0), u: 'ppm' }, { k: 'pct', v: F(f * 100, 2), u: 'vol-%' }];
+      if (v.lel !== null && v.lel > 0 && v.lel < 100) out.push({ k: 'xlel', v: F(f * 100 / v.lel, 2), u: '', minor: true });
+      if (v.lim !== null && v.lim > 0) out.push({ k: 'xlim', v: F(f * 1e6 / v.lim, 1), u: '', minor: true });
+      return out;
+    },
+    how: L([
+      `A liquid in a closed space evaporates until the vapor pressure of the liquid is reached. At that point the vapor is a gas component whose partial pressure equals the vapor pressure. By Dalton's law the partial pressure of a component is the total pressure times its volume concentration, so the saturation concentration is the vapor pressure divided by the total pressure. Multiply by one million for ppm or by 100 for vol-%.`,
+      `The vapor pressure depends strongly on temperature. The NIOSH Pocket Guide, for example, lists vapor pressures at 68 °F (20 °C) unless another temperature is noted. Enter the value for the temperature of your liquid, not just the room temperature on the data sheet. A liquid that is warmer than the surrounding air gives a higher concentration.`,
+      `The result is an upper bound for a pure liquid in a closed headspace with no air exchange. In ventilated rooms, open tanks or mixtures the real concentration is lower: for a mixture, the partial pressure of a component is its mole fraction times its pure-liquid vapor pressure. A saturation concentration above the lower explosive limit means the headspace can be flammable if an ignition source is present and the temperature is above the flash point; the comparison with the LEL is only a first screening.`,
+    ], [
+      `Eine Flüssigkeit in einem geschlossenen Raum verdampft, bis der Dampfdruck der Flüssigkeit erreicht ist. Dann ist der Dampf eine Gaskomponente, deren Partialdruck dem Dampfdruck entspricht. Nach dem Dalton-Gesetz ist der Partialdruck einer Komponente gleich dem Gesamtdruck mal ihrer Volumenkonzentration; die Sättigungskonzentration ist also der Dampfdruck geteilt durch den Gesamtdruck. Mit einer Million multipliziert ergibt sich ppm, mit 100 Vol.-%.`,
+      `Der Dampfdruck hängt stark von der Temperatur ab. Der NIOSH Pocket Guide nennt Dampfdrücke zum Beispiel bei 68 °F (20 °C), sofern keine andere Temperatur angegeben ist. Geben Sie den Wert für die Temperatur Ihrer Flüssigkeit ein, nicht nur die Raumtemperatur aus dem Datenblatt. Eine Flüssigkeit, die wärmer ist als die Umgebungsluft, ergibt eine höhere Konzentration.`,
+      `Das Ergebnis ist eine Obergrenze für eine reine Flüssigkeit in einem geschlossenen Gasraum ohne Luftaustausch. In belüfteten Räumen, offenen Behältern oder bei Gemischen ist die tatsächliche Konzentration niedriger: Bei einem Gemisch ist der Partialdruck einer Komponente ihr Stoffmengenanteil mal dem Dampfdruck der reinen Flüssigkeit. Liegt die Sättigungskonzentration über der unteren Explosionsgrenze, kann der Gasraum bei vorhandener Zündquelle und Temperatur über dem Flammpunkt explosionsfähig sein; der Vergleich mit der UEG ist nur eine erste Abschätzung.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `Toluene has a vapor pressure of 21 mmHg at 68 °F (NIOSH Pocket Guide). At 760 mmHg total pressure: 21 / 760 = 0.02763, which is {ppm} or {pct}. Against the NIOSH LEL of 1.1 vol-% this is {xlel} times the LEL, and against the NIOSH REL of 100 ppm it is {xlim} times the limit.`,
+      `Toluol hat bei 68 °F einen Dampfdruck von 21 mmHg (NIOSH Pocket Guide). Bei 760 mmHg Gesamtdruck: 21 / 760 = 0,02763, das sind {ppm} oder {pct}. Gegenüber der NIOSH-UEG von 1,1 Vol.-% ist das das {xlel}-Fache, gegenüber dem NIOSH-REL von 100 ppm das {xlim}-Fache des Grenzwerts.`) },
+    mistakes: L([
+      `Use the vapor pressure at the temperature of the liquid. A table value at 20 °C understates the result for a liquid at 35 °C.`,
+      `Vapor pressure and total pressure must be in the same unit (both mmHg or both kPa). The calculator uses 760 mmHg or 101.325 kPa when you leave the total pressure empty.`,
+      `The result applies to a pure liquid in a closed space. It is not the concentration you will measure in a ventilated workplace.`,
+      `Exposure limits are time-weighted averages. Comparing them with a saturation value shows how far above the limit the headspace can be, not whether the 8-hour limit is exceeded.`,
+    ], [
+      `Den Dampfdruck bei der Temperatur der Flüssigkeit verwenden. Ein Tabellenwert bei 20 °C unterschätzt das Ergebnis für eine Flüssigkeit mit 35 °C.`,
+      `Dampfdruck und Gesamtdruck müssen dieselbe Einheit haben (beide mmHg oder beide kPa). Bleibt der Gesamtdruck leer, rechnet der Rechner mit 760 mmHg beziehungsweise 101,325 kPa.`,
+      `Das Ergebnis gilt für eine reine Flüssigkeit im geschlossenen Raum. Es ist nicht die Konzentration, die an einem belüfteten Arbeitsplatz gemessen wird.`,
+      `Arbeitsplatzgrenzwerte sind Mittelwerte über eine Zeit. Der Vergleich mit einem Sättigungswert zeigt, wie weit der Gasraum über dem Grenzwert liegen kann, nicht ob der 8-Stunden-Grenzwert überschritten ist.`,
+    ]),
+    faq: L([
+      { q: 'How do I calculate the saturation concentration from vapor pressure?', a: 'Divide the vapor pressure by the total pressure and multiply by 10<sup>6</sup> for ppm. Toluene at 21 mmHg and 760 mmHg gives 21 / 760 × 10<sup>6</sup> = 27,632 ppm.' },
+      { q: 'Why does the result change with temperature?', a: 'Vapor pressure rises steeply with temperature, so a warmer liquid can hold more vapor in the air above it. Always use the vapor pressure for the actual liquid temperature.' },
+      { q: 'What does a multiple of the LEL above 1 mean?', a: 'The saturated vapor is richer than the lower explosive limit, so the headspace of a closed container can be in the flammable range if the temperature is high enough. This is a screening value, not a flammability assessment.' },
+    ], [
+      { q: 'Wie berechne ich die Sättigungskonzentration aus dem Dampfdruck?', a: 'Den Dampfdruck durch den Gesamtdruck teilen und mit 10<sup>6</sup> multiplizieren, das ergibt ppm. Toluol mit 21 mmHg bei 760 mmHg ergibt 21 / 760 × 10<sup>6</sup> = 27.632 ppm.' },
+      { q: 'Warum ändert sich das Ergebnis mit der Temperatur?', a: 'Der Dampfdruck steigt mit der Temperatur stark an; eine wärmere Flüssigkeit kann mehr Dampf in der Luft darüber halten. Immer den Dampfdruck für die tatsächliche Flüssigkeitstemperatur verwenden.' },
+      { q: 'Was bedeutet ein Vielfaches der UEG über 1?', a: 'Der gesättigte Dampf ist reicher als die untere Explosionsgrenze, sodass der Gasraum eines geschlossenen Behälters bei ausreichender Temperatur im Explosionsbereich liegen kann. Das ist ein Orientierungswert, keine Explosionsbewertung.' },
+    ]),
+    sources: [
+      { t: 'NIOSH Pocket Guide to Chemical Hazards: toluene (vapor pressure 21 mmHg, LEL 1.1 %, REL 100 ppm)', u: 'https://www.cdc.gov/niosh/npg/npgd0619.html' },
+      { t: 'NIOSH Pocket Guide, introduction: key to abbreviations (VP at 68 °F unless noted, in mmHg)', u: 'https://www.cdc.gov/niosh/npg/pgintrod.html' },
+      { t: 'Dalton\'s law: partial pressure p_i = p_total × c_i (volume-based concentration)', u: 'https://en.wikipedia.org/wiki/Dalton%27s_law' },
+    ],
+    related: ['lel', 'gas', 'twa', 'mix', 'dil'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -1633,7 +1714,7 @@ export const CALCS = [
 // large general-purpose calculator sites are weakest; generic conversions come last.
 export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate'] },
-  { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'lel', 'dil'] },
+  { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres'] },
