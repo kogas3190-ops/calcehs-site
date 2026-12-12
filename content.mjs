@@ -11,7 +11,7 @@ export const SITE = {
   // German pages are built but NOT published until this is true AND the impressum below is filled in.
   enableDe: false,
   // Optional. If set, it is shown on the About page.
-  contactEmail: '',
+  contactEmail: 'contact@calcehs.com',
   // Required for German pages (the build stops if enableDe is true and a field is empty).
   impressum: { name: '', address: '', email: '' },
   // Google AdSense publisher ID. Adds the site-verification meta tag and /ads.txt. No ad code is loaded by this alone.
@@ -119,7 +119,7 @@ export const LEGAL = {
 <h2>How the text is written</h2>
 <p>Page text is drafted with the help of AI tools and then checked against the sources listed on the page. Equations are typeset from the source equations and must say the same as the calculation code. A page shows the date it was last reviewed and the date its sources were last checked.</p>
 <h2>Corrections and limits</h2>
-<p>When an error is confirmed, the page is corrected and its review date updated. Regulations change, so a calculator may lag behind a recent amendment; the document that sets your limit always takes precedence. The calculators are aids for engineering calculations. They are not legal advice and not a compliance determination.</p>`,
+<p>When an error is confirmed, the page is corrected and its review date updated. Reports of errors are welcome at the contact address on the About page. Regulations change, so a calculator may lag behind a recent amendment; the document that sets your limit always takes precedence. The calculators are aids for engineering calculations. They are not legal advice and not a compliance determination.</p>`,
       `<p>Diese Seite erklärt, wie die Zahlen auf calcehs entstehen und geprüft werden, damit Sie beurteilen können, wie weit Sie sich darauf stützen.</p>
 <h2>Woher Formeln und Konstanten stammen</h2>
 <p>Jeder Rechner beruht auf einer Primärquelle: einem US-EPA-Prüfverfahren (40 CFR Part 60, Appendix A), einer Vorschrift im Code of Federal Regulations wie 29 CFR 1910.95 oder 1910.1000, dem NIOSH Pocket Guide to Chemical Hazards oder einem deutschen oder EU-Rechtstext, wenn eine Seite darauf verweist. Lehrbuchbeziehungen wie das Dalton-Gesetz werden nur verwendet, wenn eine Primärquelle sie anwendet. Die Quellen stehen am Ende jeder Rechnerseite mit dem Datum der letzten Prüfung.</p>
@@ -130,7 +130,7 @@ export const LEGAL = {
 <h2>Wie die Texte entstehen</h2>
 <p>Die Seitentexte werden mit Hilfe von KI-Werkzeugen entworfen und anschließend mit den auf der Seite genannten Quellen abgeglichen. Gleichungen werden aus den Quellgleichungen gesetzt und müssen mit dem Rechencode übereinstimmen. Jede Seite zeigt das Datum der letzten Durchsicht und der letzten Quellenprüfung.</p>
 <h2>Korrekturen und Grenzen</h2>
-<p>Wird ein Fehler bestätigt, wird die Seite korrigiert und das Prüfdatum aktualisiert. Vorschriften ändern sich, ein Rechner kann deshalb einer neuen Änderung hinterherhinken; maßgeblich ist stets das Dokument, das Ihren Grenzwert festlegt. Die Rechner sind Hilfsmittel für technische Berechnungen, keine Rechtsberatung und keine Konformitätsbewertung.</p>`
+<p>Wird ein Fehler bestätigt, wird die Seite korrigiert und das Prüfdatum aktualisiert. Fehlermeldungen sind unter der Kontaktadresse auf der Seite „Über calcehs“ willkommen. Vorschriften ändern sich, ein Rechner kann deshalb einer neuen Änderung hinterherhinken; maßgeblich ist stets das Dokument, das Ihren Grenzwert festlegt. Die Rechner sind Hilfsmittel für technische Berechnungen, keine Rechtsberatung und keine Konformitätsbewertung.</p>`
     ),
   },
   about: {
@@ -170,8 +170,10 @@ export const LEGAL = {
 <p>The calculators do not set cookies and do not store anything about you. The site has been submitted to Google AdSense for review. At this stage only a verification tag and an ads.txt file are published; no ads are shown, no advertising code is loaded and no advertising cookies are set. This page will be updated before any ads or analytics are switched on.</p>
 <h2>Links to other sites</h2>
 <p>Source references on the calculator pages link to external sites such as the US EPA, the eCFR and German government portals. Those sites have their own privacy policies; we have no influence on what they process.</p>
+<h2>Contact by email</h2>
+<p>If you write to the contact address on the About page, your message and your email address are forwarded by Cloudflare Email Routing to a mailbox that is used only for this site. We use them only to answer you and do not pass them on.</p>
 <h2>What we do not collect</h2>
-<p>There are no accounts, forms or comment fields. We do not ask for or store names, email addresses or other personal data, and the values typed into a calculator never leave your browser.</p>
+<p>There are no accounts, forms or comment fields. We do not ask for or store names or other personal data, and the values typed into a calculator never leave your browser.</p>
 <h2>Changes to this page</h2>
 <p>If the way the site works changes, for example when advertising or analytics are added, this page will be updated first and will describe which providers are involved, what data they process and how to opt out.</p>
 <p>This text is a plain-language description of how the site works. It is not legal advice.</p>`,
@@ -182,8 +184,10 @@ export const LEGAL = {
 <p>Die Rechner setzen keine Cookies und speichern nichts über Sie. Die Website wurde bei Google AdSense zur Prüfung eingereicht. Derzeit sind nur ein Bestätigungs-Tag und eine ads.txt-Datei veröffentlicht; es wird keine Werbung angezeigt, kein Werbecode geladen und es werden keine Werbe-Cookies gesetzt. Diese Seite wird aktualisiert, bevor Werbung oder Analysedienste eingeschaltet werden.</p>
 <h2>Links zu anderen Websites</h2>
 <p>Quellenangaben auf den Rechnerseiten verweisen auf externe Websites wie US EPA, eCFR und deutsche Behördenportale. Diese Websites haben eigene Datenschutzhinweise; auf deren Datenverarbeitung haben wir keinen Einfluss.</p>
+<h2>Kontakt per E-Mail</h2>
+<p>Wenn Sie an die Kontaktadresse auf der Seite „Über calcehs“ schreiben, werden Ihre Nachricht und Ihre E-Mail-Adresse über Cloudflare Email Routing an ein Postfach weitergeleitet, das nur für diese Website genutzt wird. Wir verwenden sie nur, um Ihnen zu antworten, und geben sie nicht weiter.</p>
 <h2>Was wir nicht erfassen</h2>
-<p>Es gibt keine Konten, Formulare oder Kommentarfelder. Wir fragen weder Namen noch E-Mail-Adressen oder andere personenbezogene Daten ab oder speichern sie, und die in einen Rechner eingegebenen Werte verlassen Ihren Browser nicht.</p>
+<p>Es gibt keine Konten, Formulare oder Kommentarfelder. Wir fragen weder Namen noch andere personenbezogene Daten ab oder speichern sie, und die in einen Rechner eingegebenen Werte verlassen Ihren Browser nicht.</p>
 <h2>Änderungen dieser Seite</h2>
 <p>Ändert sich die Funktionsweise der Website, etwa durch Werbung oder Analysedienste, wird diese Seite zuerst aktualisiert und nennt die beteiligten Anbieter, welche Daten sie verarbeiten und wie Sie widersprechen können.</p>
 <p>Dieser Text beschreibt in einfachen Worten, wie die Website funktioniert. Er ist keine Rechtsberatung.</p>`
