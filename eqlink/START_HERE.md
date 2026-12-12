@@ -35,7 +35,14 @@ dotnet --version
 ```
 `8.0.xxx` 가 나오면 성공.
 
-✅ **저한테 보여줄 것:** 위 명령어 출력
+4. 작업 폴더 만들기 (Windows 기준, 앞으로 모든 레슨은 여기서 진행):
+```bash
+mkdir C:\EqLink
+cd C:\EqLink
+```
+터미널을 새로 열 때마다 `cd C:\EqLink` 로 먼저 이동하세요. (Mac 이면 `mkdir ~/EqLink && cd ~/EqLink`)
+
+✅ **저한테 보여줄 것:** `dotnet --version` 출력
 
 ---
 
