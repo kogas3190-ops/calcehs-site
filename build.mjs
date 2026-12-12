@@ -212,6 +212,7 @@ function layout({ lang, title, desc, path: pagePath, alts, body, script, noindex
     ? `<a href="${alts[lang === 'en' ? 'de' : 'en']}" hreflang="${lang === 'en' ? 'de' : 'en'}" lang="${lang === 'en' ? 'de' : 'en'}">${esc(u.switchTo)}</a>` : '';
   const footLinks = [
     `<a href="${legalPath('about', lang)}">${esc(u.about)}</a>`,
+    `<a href="${legalPath('methodology', lang)}">${esc(u.methodology)}</a>`,
     `<a href="${legalPath('privacy', lang)}">${esc(u.privacy)}</a>`,
     lang === 'de' ? `<a href="${impressumPath()}">${esc(u.impressum)}</a>` : '',
   ].filter(Boolean).join(' · ');
@@ -354,6 +355,7 @@ function homePage(lang) {
 <h1>${esc(u.homeH1)}</h1>
 <p class="lead">${esc(u.homeLead)}</p>
 <section id="calculators"><h2>${esc(u.allCalcs)}</h2>${groups}</section>
+<section class="prose" id="about-site">${u.homeAbout}</section>
 <p class="stamp">${esc(u.updated)}: ${esc(SITE.updated)}</p>`;
   return layout({ lang, title: u.homeTitle, desc: u.homeDesc, path: homePath(lang), alts, body, side: sidebar(lang, null, null) });
 }
@@ -504,7 +506,7 @@ function main() {
     const alts = (fn) => Object.fromEntries(LANGS.map((l) => [l, fn(l)]));
     urls.push({ path: homePath(lang), alts: alts(homePath) });
     for (const c of CALCS) { write(calcPath(c, lang), calcPage(c, lang)); urls.push({ path: calcPath(c, lang), lastmod: c.updated, alts: alts((l) => calcPath(c, l)) }); }
-    for (const key of ['about', 'privacy']) { write(legalPath(key, lang), legalPage(key, lang)); urls.push({ path: legalPath(key, lang), alts: alts((l) => legalPath(key, l)) }); }
+    for (const key of ['about', 'methodology', 'privacy']) { write(legalPath(key, lang), legalPage(key, lang)); urls.push({ path: legalPath(key, lang), alts: alts((l) => legalPath(key, l)) }); }
   }
   if (ENABLE_DE) { write(impressumPath(), impressumPage()); urls.push({ path: impressumPath(), alts: null }); }
 

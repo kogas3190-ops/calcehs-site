@@ -42,6 +42,7 @@ export const UI = {
     related: 'Related calculators',
     about: 'About',
     privacy: 'Privacy',
+    methodology: 'How we verify',
     impressum: 'Legal notice',
     switchTo: 'Deutsch',
     disclaimer: 'Calculation aid only. Results are not a compliance determination. Check the reference conditions and methods required by your regulation, permit or standard before using a figure in a report.',
@@ -50,6 +51,10 @@ export const UI = {
     checked: 'Figures and statements on this page were checked against these pages on',
     homeTitle: 'calcehs – calculators for gas, emissions, noise and exposure',
     homeH1: 'Calculators for environmental, health and safety work',
+    homeAbout: `<h2>How to use this site</h2>
+<p>calcehs is built for people who do the arithmetic of environmental, health and safety work: stack testers and emission engineers, industrial hygienists, safety officers, plant operators and students preparing for the same jobs. Pick a group below, open a calculator, and compare the result with the worked example on the same page before you rely on it.</p>
+<p>The <strong>stack emissions</strong> group follows a test from field data to a reportable number: normal volume, wet and dry basis, oxygen correction, EPA Method 2, 4 and 5 calculations and emission rates. The <strong>gas concentration</strong> group converts between ppm, mg/m³ and vol-%, and compares vapor and lower explosive limits. <strong>Exposure and ventilation</strong> covers time-weighted averages, mixtures, air changes and duct airflow, and <strong>noise</strong> covers decibel addition and the OSHA noise dose.</p>
+<p>Formulas come from primary sources such as US EPA test methods, the Code of Federal Regulations and the NIOSH Pocket Guide. How each calculator is checked is described on the <a href="/methodology/">methodology page</a>.</p>`,
     homeLead: 'Free, browser-based calculators for gas concentrations, stack emission corrections, ventilation, noise and exposure averages. Every page shows the formula it uses, the assumptions behind it and a worked example.',
     homeDesc: 'Free EHS calculators: ppm to mg/m³, oxygen correction, normal volume, dilution, decibel addition, duct airflow, air changes per hour, %LEL to ppm, emission rate, lb/MMBtu with F factors, pressure units and 8-hour TWA.',
     pageNotFound: 'Page not found',
@@ -78,6 +83,7 @@ export const UI = {
     related: 'Weitere Rechner',
     about: 'Über calcehs',
     privacy: 'Datenschutz',
+    methodology: 'Methodik',
     impressum: 'Impressum',
     switchTo: 'English',
     disclaimer: 'Nur eine Rechenhilfe. Die Ergebnisse sind keine Konformitätsbewertung. Prüfen Sie vor der Verwendung in einem Bericht die Bezugsbedingungen und Verfahren, die Ihre Vorschrift, Genehmigung oder Norm verlangt.',
@@ -86,6 +92,10 @@ export const UI = {
     checked: 'Zahlen und Aussagen auf dieser Seite wurden an diesen Seiten geprüft am',
     homeTitle: 'calcehs – Rechner für Gase, Emissionen, Lärm und Exposition',
     homeH1: 'Rechner für Umwelt- und Arbeitsschutz',
+    homeAbout: `<h2>So nutzen Sie diese Seite</h2>
+<p>calcehs richtet sich an alle, die im Umwelt- und Arbeitsschutz rechnen: Messstellen und Emissionsingenieure, Arbeitshygieniker, Sicherheitsfachkräfte, Anlagenbetreiber und Studierende. Gruppe wählen, Rechner öffnen und das Ergebnis mit dem Rechenbeispiel auf derselben Seite vergleichen, bevor Sie sich darauf verlassen.</p>
+<p>Die Gruppe <strong>Abgas und Emissionen</strong> folgt einer Messung von den Felddaten bis zur berichtbaren Zahl. <strong>Gaskonzentration</strong> rechnet zwischen ppm, mg/m³ und Vol.-% um und vergleicht Dampfkonzentrationen mit der unteren Explosionsgrenze. <strong>Exposition und Lüftung</strong> umfasst Mittelwerte, Gemische, Luftwechsel und Kanalvolumenstrom, <strong>Lärm</strong> die Pegeladdition und die OSHA-Lärmdosis.</p>
+<p>Formeln stammen aus Primärquellen wie den US-EPA-Prüfverfahren, dem Code of Federal Regulations und dem NIOSH Pocket Guide. Wie jeder Rechner geprüft wird, steht auf der <a href="/de/methodik/">Methodik-Seite</a>.</p>`,
     homeLead: 'Kostenlose Rechner im Browser für Gaskonzentrationen, Emissionsumrechnungen, Lüftung, Lärm und Expositionsmittelwerte. Jede Seite zeigt die verwendete Formel, ihre Annahmen und ein Rechenbeispiel.',
     homeDesc: 'Kostenlose Rechner für Arbeits- und Umweltschutz: ppm in mg/m³, Sauerstoffbezug, Normvolumen, Verdünnung, Dezibel addieren, Luftvolumenstrom, Druckeinheiten, Schichtmittelwert.',
     pageNotFound: 'Seite nicht gefunden',
@@ -95,6 +105,34 @@ export const UI = {
 
 // Page texts for About / Privacy / Impressum (HTML allowed).
 export const LEGAL = {
+  methodology: {
+    slug: L('methodology', 'methodik'),
+    title: L('How we verify the calculators', 'So prüfen wir die Rechner'),
+    html: L(
+      `<p>This page explains how the numbers on calcehs are produced and checked, so that you can judge how far to rely on them.</p>
+<h2>Where formulas and constants come from</h2>
+<p>Every calculator is based on a primary source: a US EPA test method (40 CFR Part 60, Appendix A), a regulation in the Code of Federal Regulations such as 29 CFR 1910.95 or 1910.1000, the NIOSH Pocket Guide to Chemical Hazards, or a German or EU legal text where a page refers to one. Textbook relations such as Dalton's law are used only where a primary source applies them. The sources are listed at the bottom of each calculator page with the date they were last checked.</p>
+<h2>Reference conditions differ</h2>
+<p>The most common source of wrong results is a mismatch of reference conditions, not arithmetic. US EPA stack-testing methods work at 68 °F (528 °R) and 29.92 in. Hg. Many European rules use normal conditions of 0 °C and 101.325 kPa, and workplace limits are often stated at 20 °C or 25 °C. Where a calculator depends on such a choice it shows it as an input or states it in the formula, and the page for ppm and mg/m³ lets you choose 0, 20 or 25 °C. Always use the conditions written in the rule, permit or standard that applies to you.</p>
+<h2>How a calculator is tested</h2>
+<p>Before a page is published, its calculation code is run against reference values. A reference value is either printed in the source itself, for example the worked example in 29 CFR 1910.1000(d)(2) or Table A-1 of the OSHA noise standard, or calculated independently of the page code. If a calculator disagrees with one of its reference values, the site build stops and nothing is published. Results are rounded for display only; the calculation itself is not rounded.</p>
+<h2>How the text is written</h2>
+<p>Page text is drafted with the help of AI tools and then checked against the sources listed on the page. Equations are typeset from the source equations and must say the same as the calculation code. A page shows the date it was last reviewed and the date its sources were last checked.</p>
+<h2>Corrections and limits</h2>
+<p>When an error is confirmed, the page is corrected and its review date updated. Regulations change, so a calculator may lag behind a recent amendment; the document that sets your limit always takes precedence. The calculators are aids for engineering calculations. They are not legal advice and not a compliance determination.</p>`,
+      `<p>Diese Seite erklärt, wie die Zahlen auf calcehs entstehen und geprüft werden, damit Sie beurteilen können, wie weit Sie sich darauf stützen.</p>
+<h2>Woher Formeln und Konstanten stammen</h2>
+<p>Jeder Rechner beruht auf einer Primärquelle: einem US-EPA-Prüfverfahren (40 CFR Part 60, Appendix A), einer Vorschrift im Code of Federal Regulations wie 29 CFR 1910.95 oder 1910.1000, dem NIOSH Pocket Guide to Chemical Hazards oder einem deutschen oder EU-Rechtstext, wenn eine Seite darauf verweist. Lehrbuchbeziehungen wie das Dalton-Gesetz werden nur verwendet, wenn eine Primärquelle sie anwendet. Die Quellen stehen am Ende jeder Rechnerseite mit dem Datum der letzten Prüfung.</p>
+<h2>Bezugsbedingungen unterscheiden sich</h2>
+<p>Die häufigste Ursache falscher Ergebnisse sind nicht die Rechenschritte, sondern uneinheitliche Bezugsbedingungen. US-EPA-Prüfverfahren rechnen mit 68 °F (528 °R) und 29,92 in. Hg. Viele europäische Vorschriften verwenden den Normzustand 0 °C und 101,325 kPa, Arbeitsplatzgrenzwerte beziehen sich oft auf 20 °C oder 25 °C. Hängt ein Rechner von einer solchen Wahl ab, ist sie eine Eingabe oder in der Formel genannt; beim Rechner für ppm und mg/m³ können Sie 0, 20 oder 25 °C wählen. Verwenden Sie stets die Bedingungen der für Sie geltenden Vorschrift, Genehmigung oder Norm.</p>
+<h2>Wie ein Rechner getestet wird</h2>
+<p>Vor der Veröffentlichung wird der Rechencode gegen Referenzwerte geprüft. Ein Referenzwert steht entweder in der Quelle selbst, etwa im Rechenbeispiel von 29 CFR 1910.1000(d)(2) oder in Tabelle A-1 der OSHA-Lärmnorm, oder wurde unabhängig vom Seitencode berechnet. Weicht ein Rechner von einem Referenzwert ab, bricht der Aufbau der Website ab und nichts wird veröffentlicht. Ergebnisse werden nur zur Anzeige gerundet, nicht in der Rechnung.</p>
+<h2>Wie die Texte entstehen</h2>
+<p>Die Seitentexte werden mit Hilfe von KI-Werkzeugen entworfen und anschließend mit den auf der Seite genannten Quellen abgeglichen. Gleichungen werden aus den Quellgleichungen gesetzt und müssen mit dem Rechencode übereinstimmen. Jede Seite zeigt das Datum der letzten Durchsicht und der letzten Quellenprüfung.</p>
+<h2>Korrekturen und Grenzen</h2>
+<p>Wird ein Fehler bestätigt, wird die Seite korrigiert und das Prüfdatum aktualisiert. Vorschriften ändern sich, ein Rechner kann deshalb einer neuen Änderung hinterherhinken; maßgeblich ist stets das Dokument, das Ihren Grenzwert festlegt. Die Rechner sind Hilfsmittel für technische Berechnungen, keine Rechtsberatung und keine Konformitätsbewertung.</p>`
+    ),
+  },
   about: {
     slug: L('about', 'ueber-uns'),
     title: L('About calcehs', 'Über calcehs'),
