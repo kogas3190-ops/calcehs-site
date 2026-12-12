@@ -220,6 +220,14 @@ export const EXPLAIN = {
     summary: L('At saturation the vapor pressure equals the partial pressure of the vapor, so its share of the air is vapor pressure ÷ total pressure.{1} Use the vapor pressure at the liquid temperature.{2} The result is an upper bound for a closed headspace.{3}',
                'Bei Sättigung entspricht der Dampfdruck dem Partialdruck des Dampfes; sein Anteil an der Luft ist Dampfdruck ÷ Gesamtdruck.{1} Den Dampfdruck bei der Flüssigkeitstemperatur verwenden.{2} Das Ergebnis ist eine Obergrenze für einen geschlossenen Gasraum.{3}'),
   },
+  dist: {
+    math: [eq(v('L', '2'), eqs, v('L', '1'), minus, mn('20'), sub(mi('log'), mn('10')), par(frac(v('r', '2'), v('r', '1'))))],
+    where: L(
+      [[sym(v('L', '1')), 'sound level at the reference distance, dB'], [sym(v('L', '2')), 'sound level at the new distance, dB'], [sym(v('r', '1')), 'reference distance'], [sym(v('r', '2')), 'new distance, same unit']],
+      [[sym(v('L', '1')), 'Schallpegel im Bezugsabstand, dB'], [sym(v('L', '2')), 'Schallpegel in der neuen Entfernung, dB'], [sym(v('r', '1')), 'Bezugsabstand'], [sym(v('r', '2')), 'neue Entfernung, gleiche Einheit']]),
+    summary: L('Sound intensity falls with the square of the distance from a point source, which is 6.02 dB per doubling.{1} The rule needs free field and a point-like source.{2} Use it for a first estimate only.{3}',
+               'Die Schallintensität nimmt mit dem Quadrat der Entfernung von einer Punktquelle ab, das sind 6,02 dB je Verdopplung.{1} Die Regel setzt Freifeld und eine punktförmige Quelle voraus.{2} Nur als erste Abschätzung verwenden.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),

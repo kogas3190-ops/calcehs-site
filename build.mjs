@@ -104,6 +104,14 @@ function runTests() {
   r = run('sat', { pt: 380 }); expect('sat half pressure', r.ppm, '55263');
   r = run('sat', { lel: null, lim: null }); expect('sat without LEL', r.xlel, undefined);
   expect('sat vapor pressure above total', run('sat', { pv: 800 }), null);
+  // dist: inverse distance law, 20 log10(r2/r1); independent arithmetic (2026-12-13)
+  r = run('dist'); expect('dist 90dB 1m->8m', r.l2, '71.94'); expect('dist drop', r.drop, '-18.06');
+  r = run('dist', { r2: 2 }); expect('dist doubling', r.l2, '83.98'); expect('dist doubling drop', r.drop, '-6.02');
+  r = run('dist', { r2: 10 }); expect('dist decade', r.l2, '70.00');
+  r = run('dist', { r2: 0.5 }); expect('dist half distance', r.l2, '96.02');
+  r = run('dist', { mode: 'dist' }); expect('dist target 85', r.r2, '1.78');
+  r = run('dist', { mode: 'dist', lt: 70, r1: 2 }); expect('dist target 70 from 2 m', r.r2, '20.00');
+  expect('dist zero distance', run('dist', { r2: 0 }), null);
   // ndose: OSHA 1910.95 App. A; Table G-16a reference durations and Table A-1 (91 % -> 89.3 dBA) as independent checks (2026-12-09)
   r = run('ndose'); expect('ndose dose 92/85', r.d, '91.0'); expect('ndose TWA 92/85 (Table A-1: 91% -> 89.3)', r.twa, '89.3');
   r = run('ndose', { l1: 95, h1: 8, l2: null, h2: null }); expect('ndose 95 dBA 8 h', r.d, '200.0'); expect('ndose TWA 95', r.twa, '95.0');

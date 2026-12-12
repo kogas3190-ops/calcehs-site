@@ -1749,6 +1749,79 @@ export const CALCS = [
     ],
     related: ['lel', 'gas', 'twa', 'mix', 'dil'],
   },
+
+  // dist ---------------------------------------------------------------------
+  {
+    id: 'dist',
+    verified: '2026-12-13', updated: '2026-12-13',
+    slug: L('sound-level-distance-calculator', 'schallpegel-entfernung-rechner'),
+    nav: L('Sound level vs distance', 'Schallpegel und Entfernung'),
+    short: L('Sound level at another distance from a point source, or the distance at which a target level is reached, with 6 dB per doubling.',
+             'Schallpegel in anderer Entfernung von einer Punktquelle oder die Entfernung für einen Zielpegel, mit 6 dB je Verdopplung.'),
+    title: L('Sound Level vs Distance Calculator – dB Drop for a Point Source', 'Schallpegel und Entfernung berechnen – Pegelabnahme bei Punktquelle'),
+    h1: L('Sound level vs distance calculator', 'Schallpegel und Entfernung: Pegelabnahme einer Punktquelle'),
+    desc: L('Estimate the sound level at another distance from a point source in free field: L2 = L1 − 20 log10(r2/r1), 6 dB per doubling. Or find the distance for a target level.',
+            'Schallpegel in anderer Entfernung von einer Punktquelle im Freifeld abschätzen: L2 = L1 − 20 lg(r2/r1), 6 dB je Verdopplung. Oder die Entfernung für einen Zielpegel finden.'),
+    lead: L('A noise level is only meaningful together with the distance it was measured at. For a small source in open space the level falls by about 6 dB each time the distance doubles. This calculator moves a measured level to another distance, or tells you how far away you must be to reach a target level.',
+            'Ein Schallpegel ist nur zusammen mit dem Messabstand aussagekräftig. Bei einer kleinen Quelle im freien Raum sinkt der Pegel bei jeder Verdopplung der Entfernung um etwa 6 dB. Der Rechner überträgt einen gemessenen Pegel auf eine andere Entfernung oder zeigt, in welchem Abstand ein Zielpegel erreicht wird.'),
+    fields: [
+      { id: 'l1', type: 'number', def: 90, label: L('Sound level at the reference distance, dB', 'Schallpegel im Bezugsabstand, dB') },
+      { id: 'r1', type: 'number', def: 1, label: L('Reference distance (any unit)', 'Bezugsabstand (beliebige Einheit)') },
+      { id: 'mode', type: 'select', def: 'level', span: true, label: L('What do you want to find?', 'Was soll berechnet werden?'),
+        options: [{ v: 'level', t: L('Level at a new distance', 'Pegel in neuer Entfernung') }, { v: 'dist', t: L('Distance for a target level', 'Entfernung für einen Zielpegel') }] },
+      { id: 'r2', type: 'number', def: 8, showIf: ['mode', 'level'], label: L('New distance (same unit)', 'Neue Entfernung (gleiche Einheit)') },
+      { id: 'lt', type: 'number', def: 85, showIf: ['mode', 'dist'], label: L('Target level, dB', 'Zielpegel, dB') },
+    ],
+    rows: { l2: L('Level at the new distance', 'Pegel in der neuen Entfernung'), drop: L('Change in level', 'Pegeländerung'), r2: L('Distance for the target level', 'Entfernung für den Zielpegel') },
+    compute: function (v, F) {
+      var l1 = v.l1, r1 = v.r1;
+      if (l1 === null || r1 === null || r1 <= 0) return null;
+      if (v.mode === 'dist') {
+        if (v.lt === null) return null;
+        var rt = r1 * Math.pow(10, (l1 - v.lt) / 20);
+        return [{ k: 'r2', v: F(rt, 2), u: '' }, { k: 'drop', v: F(v.lt - l1, 2), u: 'dB', minor: true }];
+      }
+      if (v.r2 === null || v.r2 <= 0) return null;
+      var d = -20 * Math.log10(v.r2 / r1);
+      return [{ k: 'l2', v: F(l1 + d, 2), u: 'dB' }, { k: 'drop', v: F(d, 2), u: 'dB', minor: true }];
+    },
+    how: L([
+      `A small source in open space radiates its sound power outward over the surface of a sphere. The surface grows with the square of the distance, so the sound intensity falls with the square of the distance. Sound pressure is inversely proportional to distance, and a level in decibels is 20 times the logarithm of the pressure ratio. Doubling the distance therefore lowers the level by 20 log<sub>10</sub>(2) = 6.02 dB.`,
+      `The relation assumes a point source in a free field, without reflecting surfaces, and a receiver far enough from the source that its size does not matter. Indoors, near walls or in a reverberant hall, the level falls more slowly than 6 dB per doubling because reflected sound adds to the direct sound. Long sources such as a road or a pipe run behave differently from a point source, and barriers, ground and air absorption add further reductions that this calculator does not include.`,
+      `Use the result as a first estimate to plan measurement positions or to judge how far people must stay from a machine. It does not replace a measurement at the position that matters. For several sources, convert each to the same position first and then add the levels with the decibel addition calculator.`,
+    ], [
+      `Eine kleine Quelle im freien Raum strahlt ihre Schallleistung über die Oberfläche einer Kugel ab. Die Oberfläche wächst mit dem Quadrat der Entfernung, deshalb fällt die Schallintensität mit dem Quadrat der Entfernung. Der Schalldruck ist umgekehrt proportional zur Entfernung, und ein Pegel in Dezibel ist das 20-Fache des Logarithmus des Druckverhältnisses. Eine Verdopplung der Entfernung senkt den Pegel daher um 20 lg(2) = 6,02 dB.`,
+      `Die Beziehung setzt eine Punktquelle im Freifeld ohne reflektierende Flächen voraus und einen Empfänger, der weit genug entfernt ist, dass die Größe der Quelle keine Rolle spielt. In Räumen, nahe Wänden oder in einer Halle mit Nachhall sinkt der Pegel langsamer als 6 dB je Verdopplung, weil reflektierter Schall zum Direktschall hinzukommt. Lange Quellen wie eine Straße oder eine Rohrleitung verhalten sich anders als eine Punktquelle, und Schirme, Boden und Luftabsorption bringen weitere Minderungen, die der Rechner nicht enthält.`,
+      `Das Ergebnis ist ein erster Anhaltswert, um Messpunkte zu planen oder zu beurteilen, wie weit Personen von einer Maschine entfernt bleiben müssen. Es ersetzt keine Messung am maßgebenden Ort. Bei mehreren Quellen zuerst jede auf denselben Ort umrechnen und die Pegel dann mit dem Rechner für Pegeladdition addieren.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A machine measures 90 dB at 1 m. At 8 m the level is 90 − 20 × log<sub>10</sub>(8 / 1) = 90 − 18.06 = {l2} dB, a change of {drop} dB. Switch to the second mode to find the distance at which the same machine falls to 85 dB: 1 × 10<sup>(90 − 85) / 20</sup> = 1.78 m.`,
+      `Eine Maschine misst 90 dB in 1 m Abstand. In 8 m beträgt der Pegel 90 − 20 × lg(8 / 1) = 90 − 18,06 = {l2} dB, eine Änderung um {drop} dB. Im zweiten Modus finden Sie die Entfernung, in der dieselbe Maschine auf 85 dB fällt: 1 × 10<sup>(90 − 85) / 20</sup> = 1,78 m.`) },
+    mistakes: L([
+      `Use the same unit for the reference and the new distance. Only their ratio matters.`,
+      `The 6 dB rule is for a point source in free field. Indoors or near walls the real level is higher than the estimate.`,
+      `Measure the reference level close enough to the source to be dominated by it, but far enough that the source looks like a point, not in its near field.`,
+      `Do not add levels in dB arithmetically. For two sources use the decibel addition calculator.`,
+    ], [
+      `Für Bezugs- und neue Entfernung dieselbe Einheit verwenden. Nur das Verhältnis zählt.`,
+      `Die 6-dB-Regel gilt für eine Punktquelle im Freifeld. In Räumen oder nahe Wänden liegt der tatsächliche Pegel über dem Schätzwert.`,
+      `Den Bezugspegel nahe genug an der Quelle messen, damit sie dominiert, aber weit genug, dass sie wie ein Punkt wirkt und nicht im Nahfeld.`,
+      `Pegel nicht arithmetisch addieren. Für zwei Quellen den Rechner für Pegeladdition verwenden.`,
+    ]),
+    faq: L([
+      { q: 'How much does sound drop when the distance doubles?', a: 'For a point source in free field by 6.02 dB, because the intensity falls with the square of the distance and the sound pressure with the distance.' },
+      { q: 'Why is the real drop often smaller indoors?', a: 'Reflections from walls, floor and ceiling add reflected sound to the direct sound, so the level falls more slowly than in open space.' },
+      { q: 'Can I use A-weighted levels with this formula?', a: 'Yes as a first estimate, as the distance law applies to the level as a whole. Air absorption depends on frequency, so over long distances high-frequency sound is reduced more than this estimate shows.' },
+    ], [
+      { q: 'Um wie viel sinkt der Schall bei Verdopplung der Entfernung?', a: 'Bei einer Punktquelle im Freifeld um 6,02 dB, weil die Intensität mit dem Quadrat der Entfernung und der Schalldruck mit der Entfernung abnimmt.' },
+      { q: 'Warum ist die tatsächliche Abnahme in Räumen oft kleiner?', a: 'Reflexionen von Wänden, Boden und Decke fügen dem Direktschall reflektierten Schall hinzu; der Pegel fällt langsamer als im freien Raum.' },
+      { q: 'Kann ich A-bewertete Pegel mit der Formel verwenden?', a: 'Ja, als erste Abschätzung, weil das Abstandsgesetz für den Pegel insgesamt gilt. Die Luftabsorption hängt von der Frequenz ab; über große Entfernungen werden hohe Frequenzen stärker gemindert, als die Schätzung zeigt.' },
+    ]),
+    sources: [
+      { t: 'Inverse-square law: sound in a gas, 6.02 dB per doubling of distance, pressure inversely proportional to distance (secondary source)', u: 'https://en.wikipedia.org/wiki/Inverse-square_law' },
+    ],
+    related: ['db', 'ndose', 'twa', 'mix'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -1758,7 +1831,7 @@ export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
-  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db'] },
+  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
