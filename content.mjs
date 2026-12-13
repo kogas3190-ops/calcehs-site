@@ -1795,8 +1795,8 @@ export const CALCS = [
       `Das Ergebnis ist ein erster Anhaltswert, um Messpunkte zu planen oder zu beurteilen, wie weit Personen von einer Maschine entfernt bleiben müssen. Es ersetzt keine Messung am maßgebenden Ort. Bei mehreren Quellen zuerst jede auf denselben Ort umrechnen und die Pegel dann mit dem Rechner für Pegeladdition addieren.`,
     ]),
     example: { inputs: {}, text: L(
-      `A machine measures 90 dB at 1 m. At 8 m the level is 90 − 20 × log<sub>10</sub>(8 / 1) = 90 − 18.06 = {l2} dB, a change of {drop} dB. Switch to the second mode to find the distance at which the same machine falls to 85 dB: 1 × 10<sup>(90 − 85) / 20</sup> = 1.78 m.`,
-      `Eine Maschine misst 90 dB in 1 m Abstand. In 8 m beträgt der Pegel 90 − 20 × lg(8 / 1) = 90 − 18,06 = {l2} dB, eine Änderung um {drop} dB. Im zweiten Modus finden Sie die Entfernung, in der dieselbe Maschine auf 85 dB fällt: 1 × 10<sup>(90 − 85) / 20</sup> = 1,78 m.`) },
+      `A machine measures 90 dB at 1 m. At 8 m the level is 90 − 20 × log<sub>10</sub>(8 / 1) = 90 − 18.06 = {l2}, a change of {drop}. Switch to the second mode to find the distance at which the same machine falls to 85 dB: 1 × 10<sup>(90 − 85) / 20</sup> = 1.78 m.`,
+      `Eine Maschine misst 90 dB in 1 m Abstand. In 8 m beträgt der Pegel 90 − 20 × lg(8 / 1) = 90 − 18,06 = {l2}, eine Änderung um {drop}. Im zweiten Modus finden Sie die Entfernung, in der dieselbe Maschine auf 85 dB fällt: 1 × 10<sup>(90 − 85) / 20</sup> = 1,78 m.`) },
     mistakes: L([
       `Use the same unit for the reference and the new distance. Only their ratio matters.`,
       `The 6 dB rule is for a point source in free field. Indoors or near walls the real level is higher than the estimate.`,
@@ -1863,8 +1863,8 @@ export const CALCS = [
       `Für beide Messungen dieselbe Frequenzbewertung, dieselben Geräteeinstellungen und denselben Ort verwenden und das Fremdgeräusch dazwischen konstant halten. Ist das Fremdgeräusch gleich hoch oder höher als der Gesamtpegel, liefert der Rechner kein Ergebnis.`,
     ]),
     example: { inputs: {}, text: L(
-      `A machine running gives 80 dB and the room alone gives 70 dB. The gap is {diff} dB, so the correction is {corr} dB and the machine alone is {ls} dB. With 85 dB total and 79 dB background the gap is 6 dB and the result is 83.74 dB, a correction of −1.26 dB.`,
-      `Bei laufender Maschine werden 80 dB gemessen, der Raum allein liegt bei 70 dB. Der Abstand beträgt {diff} dB, die Korrektur {corr} dB, die Maschine allein hat {ls} dB. Bei 85 dB gesamt und 79 dB Fremdgeräusch beträgt der Abstand 6 dB, das Ergebnis 83,74 dB, die Korrektur −1,26 dB.`) },
+      `A machine running gives 80 dB and the room alone gives 70 dB. The gap is {diff}, so the correction is {corr} and the machine alone is {ls}. With 85 dB total and 79 dB background the gap is 6 dB and the result is 83.74 dB, a correction of −1.26 dB.`,
+      `Bei laufender Maschine werden 80 dB gemessen, der Raum allein liegt bei 70 dB. Der Abstand beträgt {diff}, die Korrektur {corr}, die Maschine allein hat {ls}. Bei 85 dB gesamt und 79 dB Fremdgeräusch beträgt der Abstand 6 dB, das Ergebnis 83,74 dB, die Korrektur −1,26 dB.`) },
     mistakes: L([
       `Do not subtract decibel values from each other. Convert to energy first, as this calculator does.`,
       `Measure the total and the background at the same position with the same weighting, for example dB(A) for both.`,
