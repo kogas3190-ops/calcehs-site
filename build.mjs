@@ -112,6 +112,13 @@ function runTests() {
   r = run('dist', { mode: 'dist' }); expect('dist target 85', r.r2, '1.78');
   r = run('dist', { mode: 'dist', lt: 70, r1: 2 }); expect('dist target 70 from 2 m', r.r2, '20.00');
   expect('dist zero distance', run('dist', { r2: 0 }), null);
+  // bg: energy subtraction, independent arithmetic (2026-12-14)
+  r = run('bg'); expect('bg 80/70', r.ls, '79.54'); expect('bg 80/70 corr', r.corr, '-0.46'); expect('bg diff', r.diff, '10.00');
+  r = run('bg', { lt: 85, lb: 79 }); expect('bg 85/79', r.ls, '83.74'); expect('bg 85/79 corr', r.corr, '-1.26');
+  r = run('bg', { lt: 80, lb: 77 }); expect('bg 80/77', r.ls, '76.98');
+  r = run('bg', { lt: 75, lb: 60 }); expect('bg 75/60', r.ls, '74.86');
+  expect('bg equal levels', run('bg', { lt: 70, lb: 70 }), null);
+  expect('bg background higher', run('bg', { lt: 60, lb: 70 }), null);
   // ndose: OSHA 1910.95 App. A; Table G-16a reference durations and Table A-1 (91 % -> 89.3 dBA) as independent checks (2026-12-09)
   r = run('ndose'); expect('ndose dose 92/85', r.d, '91.0'); expect('ndose TWA 92/85 (Table A-1: 91% -> 89.3)', r.twa, '89.3');
   r = run('ndose', { l1: 95, h1: 8, l2: null, h2: null }); expect('ndose 95 dBA 8 h', r.d, '200.0'); expect('ndose TWA 95', r.twa, '95.0');

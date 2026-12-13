@@ -228,6 +228,14 @@ export const EXPLAIN = {
     summary: L('Sound intensity falls with the square of the distance from a point source, which is 6.02 dB per doubling.{1} The rule needs free field and a point-like source.{2} Use it for a first estimate only.{3}',
                'Die Schallintensität nimmt mit dem Quadrat der Entfernung von einer Punktquelle ab, das sind 6,02 dB je Verdopplung.{1} Die Regel setzt Freifeld und eine punktförmige Quelle voraus.{2} Nur als erste Abschätzung verwenden.{3}'),
   },
+  bg: {
+    math: [eq(v('L', 's'), eqs, mn('10'), sub(mi('log'), mn('10')), par(row(sup(mn('10'), row(v('L', 't'), mo('/'), mn('10'))), mo('−'), sup(mn('10'), row(v('L', 'b'), mo('/'), mn('10'))))), unit('dB'))],
+    where: L(
+      [[sym(v('L', 't')), 'total level with the source running, dB'], [sym(v('L', 'b')), 'background level with the source off, dB'], [sym(v('L', 's')), 'level of the source alone, dB']],
+      [[sym(v('L', 't')), 'Gesamtpegel bei laufender Quelle, dB'], [sym(v('L', 'b')), 'Fremdgeräuschpegel bei ausgeschalteter Quelle, dB'], [sym(v('L', 's')), 'Pegel der Quelle allein, dB']]),
+    summary: L('Sound energies add, so the background is removed by subtracting energies, not decibel values.{1} The closer the background is to the total, the larger and less certain the correction.{2} Use the same weighting and position for both measurements.{3}',
+               'Schallenergien addieren sich, deshalb wird das Fremdgeräusch durch Abziehen von Energien entfernt, nicht von Dezibelwerten.{1} Je näher das Fremdgeräusch am Gesamtpegel liegt, desto größer und unsicherer die Korrektur.{2} Für beide Messungen dieselbe Bewertung und Position verwenden.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),

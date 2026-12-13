@@ -1822,6 +1822,75 @@ export const CALCS = [
     ],
     related: ['db', 'ndose', 'twa', 'mix'],
   },
+
+  // bg -----------------------------------------------------------------------
+  {
+    id: 'bg',
+    verified: '2026-12-14', updated: '2026-12-14',
+    slug: L('background-noise-correction-calculator', 'fremdgeraeuschkorrektur-rechner'),
+    nav: L('Background noise correction', 'Fremdgeräuschkorrektur'),
+    short: L('Remove the background level from a measured sound level to estimate the level of the source alone.',
+             'Den Fremdgeräuschpegel von einem gemessenen Pegel abziehen, um den Pegel der Quelle allein abzuschätzen.'),
+    title: L('Background Noise Correction Calculator – Subtract Background dB', 'Fremdgeräuschkorrektur berechnen – Hintergrundpegel abziehen'),
+    h1: L('Background noise correction calculator', 'Fremdgeräuschkorrektur: Pegel der Quelle allein'),
+    desc: L('Subtract background noise from a measured sound level: L = 10 log10(10^(Lt/10) − 10^(Lb/10)). Shows the correction in dB and warns when the background is too close.',
+            'Fremdgeräusch von einem gemessenen Schallpegel abziehen: L = 10 lg(10^(Lt/10) − 10^(Lb/10)). Mit Korrektur in dB und Warnung bei zu geringem Abstand.'),
+    lead: L('When you measure a machine, the meter also picks up everything else in the room. Measure the total with the machine running, measure the background with it switched off, and this calculator estimates the level of the machine alone by subtracting sound energies, not decibels.',
+            'Bei der Messung einer Maschine erfasst das Messgerät auch alles andere im Raum. Messen Sie den Gesamtpegel bei laufender Maschine und den Fremdgeräuschpegel bei ausgeschalteter Maschine; der Rechner schätzt dann den Pegel der Maschine allein, indem er Schallenergien statt Dezibel abzieht.'),
+    fields: [
+      { id: 'lt', type: 'number', def: 80, label: L('Total level, source running, dB', 'Gesamtpegel bei laufender Quelle, dB') },
+      { id: 'lb', type: 'number', def: 70, label: L('Background level, source off, dB', 'Fremdgeräuschpegel bei ausgeschalteter Quelle, dB') },
+    ],
+    rows: { ls: L('Level of the source alone', 'Pegel der Quelle allein'), corr: L('Correction', 'Korrektur'), diff: L('Total minus background', 'Gesamtpegel minus Fremdgeräusch') },
+    compute: function (v, F) {
+      if (v.lt === null || v.lb === null) return null;
+      var e = Math.pow(10, v.lt / 10) - Math.pow(10, v.lb / 10);
+      if (!(e > 0)) return null;
+      var ls = 10 * Math.log10(e);
+      return [
+        { k: 'ls', v: F(ls, 2), u: 'dB' },
+        { k: 'corr', v: F(ls - v.lt, 2), u: 'dB', minor: true },
+        { k: 'diff', v: F(v.lt - v.lb, 2), u: 'dB', minor: true },
+      ];
+    },
+    how: L([
+      `A level in decibels is ten times the logarithm of an energy ratio. Sound energies from separate sources add, so the total measured with the source running is the energy of the source plus the energy of the background. Solving for the source gives L = 10 log<sub>10</sub>(10<sup>Lt/10</sup> − 10<sup>Lb/10</sup>). Subtracting the decibel values directly would be wrong.`,
+      `The smaller the gap between total and background, the larger the correction and the more uncertain the result. With a gap of 10 dB the correction is only 0.46 dB, with 6 dB it is 1.26 dB, and with 3 dB it is about 3 dB. If the background is almost as loud as the total, the source cannot be measured reliably at that position; move closer to it, reduce the background, or use the method required by the relevant measurement standard.`,
+      `Use the same frequency weighting, the same instrument settings and the same position for both measurements, and keep the background steady between them. If the background is equal to or higher than the total, the calculator returns no result.`,
+    ], [
+      `Ein Pegel in Dezibel ist das Zehnfache des Logarithmus eines Energieverhältnisses. Schallenergien getrennter Quellen addieren sich; der bei laufender Quelle gemessene Gesamtpegel ist also die Energie der Quelle plus die Energie des Fremdgeräuschs. Aufgelöst nach der Quelle ergibt sich L = 10 lg(10<sup>Lt/10</sup> − 10<sup>Lb/10</sup>). Die Dezibelwerte direkt zu subtrahieren wäre falsch.`,
+      `Je kleiner der Abstand zwischen Gesamtpegel und Fremdgeräusch, desto größer die Korrektur und desto unsicherer das Ergebnis. Bei 10 dB Abstand beträgt die Korrektur nur 0,46 dB, bei 6 dB 1,26 dB und bei 3 dB etwa 3 dB. Liegt das Fremdgeräusch fast so hoch wie der Gesamtpegel, lässt sich die Quelle an dieser Position nicht zuverlässig messen; näher an die Quelle gehen, das Fremdgeräusch verringern oder das in der maßgebenden Messnorm geforderte Verfahren anwenden.`,
+      `Für beide Messungen dieselbe Frequenzbewertung, dieselben Geräteeinstellungen und denselben Ort verwenden und das Fremdgeräusch dazwischen konstant halten. Ist das Fremdgeräusch gleich hoch oder höher als der Gesamtpegel, liefert der Rechner kein Ergebnis.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A machine running gives 80 dB and the room alone gives 70 dB. The gap is {diff} dB, so the correction is {corr} dB and the machine alone is {ls} dB. With 85 dB total and 79 dB background the gap is 6 dB and the result is 83.74 dB, a correction of −1.26 dB.`,
+      `Bei laufender Maschine werden 80 dB gemessen, der Raum allein liegt bei 70 dB. Der Abstand beträgt {diff} dB, die Korrektur {corr} dB, die Maschine allein hat {ls} dB. Bei 85 dB gesamt und 79 dB Fremdgeräusch beträgt der Abstand 6 dB, das Ergebnis 83,74 dB, die Korrektur −1,26 dB.`) },
+    mistakes: L([
+      `Do not subtract decibel values from each other. Convert to energy first, as this calculator does.`,
+      `Measure the total and the background at the same position with the same weighting, for example dB(A) for both.`,
+      `If the total is less than a few decibels above the background, treat the corrected value as a rough indication only.`,
+      `Do not use a corrected value as the result of a compliance measurement unless the applicable standard allows this correction.`,
+    ], [
+      `Dezibelwerte nicht voneinander abziehen. Erst in Energie umrechnen, wie es der Rechner tut.`,
+      `Gesamtpegel und Fremdgeräusch am selben Ort mit derselben Bewertung messen, zum Beispiel beide in dB(A).`,
+      `Liegt der Gesamtpegel nur wenige Dezibel über dem Fremdgeräusch, den korrigierten Wert nur als grobe Angabe betrachten.`,
+      `Einen korrigierten Wert nicht als Ergebnis einer Konformitätsmessung verwenden, wenn die maßgebende Norm diese Korrektur nicht vorsieht.`,
+    ]),
+    faq: L([
+      { q: 'How much is the correction when the background is 10 dB below the total?', a: 'About 0.46 dB. The source level is then almost equal to the total.' },
+      { q: 'What if the background is only 3 dB below the total?', a: 'The correction is about 3 dB. The source then supplies half of the total energy, and the result is sensitive to small errors in either measurement.' },
+      { q: 'Can I use this for a noise-exposure measurement at work?', a: 'Use it as an estimate. For regulatory measurements follow the measurement standard that applies to your case, which defines when a background correction is allowed.' },
+    ], [
+      { q: 'Wie groß ist die Korrektur, wenn das Fremdgeräusch 10 dB unter dem Gesamtpegel liegt?', a: 'Etwa 0,46 dB. Der Pegel der Quelle ist dann fast gleich dem Gesamtpegel.' },
+      { q: 'Und wenn das Fremdgeräusch nur 3 dB darunter liegt?', a: 'Die Korrektur beträgt etwa 3 dB. Die Quelle liefert dann die Hälfte der Gesamtenergie, und das Ergebnis reagiert empfindlich auf kleine Messfehler.' },
+      { q: 'Kann ich das für eine Lärmexpositionsmessung am Arbeitsplatz verwenden?', a: 'Als Abschätzung ja. Für Messungen mit rechtlicher Bedeutung gilt die jeweils maßgebende Messnorm, die festlegt, wann eine Fremdgeräuschkorrektur zulässig ist.' },
+    ]),
+    sources: [
+      { t: 'Decibel: level as ten times the base-10 logarithm of a power (energy) ratio', u: 'https://en.wikipedia.org/wiki/Decibel' },
+      { t: 'Combining sound levels by adding energies: University of Manchester, Basic Acoustics, section 5', u: 'https://personalpages.manchester.ac.uk/staff/richard.baker/BasicAcoustics/5_addition_of_sound_intensities.html' },
+    ],
+    related: ['db', 'dist', 'ndose', 'twa'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -1831,7 +1900,7 @@ export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
-  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist'] },
+  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
