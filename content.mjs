@@ -1891,6 +1891,74 @@ export const CALCS = [
     ],
     related: ['db', 'dist', 'ndose', 'twa'],
   },
+
+  // swl ----------------------------------------------------------------------
+  {
+    id: 'swl',
+    verified: '2026-12-15', updated: '2026-12-15',
+    slug: L('sound-power-to-sound-pressure-level-calculator', 'schallleistungspegel-schalldruckpegel-rechner'),
+    nav: L('Sound power and sound pressure', 'Schallleistung und Schalldruck'),
+    short: L('Convert a sound power level to the sound pressure level at a distance, or the other way round, for a source in free field.',
+             'Schallleistungspegel in den Schalldruckpegel in einer Entfernung umrechnen oder umgekehrt, für eine Quelle im Freifeld.'),
+    title: L('Sound Power Level to Sound Pressure Level Calculator (Lw to Lp)', 'Schallleistungspegel in Schalldruckpegel umrechnen (Lw zu Lp)'),
+    h1: L('Sound power level to sound pressure level calculator', 'Schallleistungspegel und Schalldruckpegel umrechnen'),
+    desc: L('Convert sound power level Lw to sound pressure level Lp at distance r, or Lp to Lw: Lp = Lw − 10 log10(S/1 m²), with a sphere (4πr²) or hemisphere (2πr²).',
+            'Schallleistungspegel Lw in Schalldruckpegel Lp in der Entfernung r umrechnen oder Lp in Lw: Lp = Lw − 10 lg(S/1 m²), mit Kugel (4πr²) oder Halbkugel (2πr²).'),
+    lead: L('Machine data sheets give a sound power level, which belongs to the machine, while a noise measurement gives a sound pressure level, which depends on where you stand. For a source in free field the two are linked by the area of an imaginary surface around the source. This calculator converts in both directions.',
+            'Datenblätter von Maschinen nennen einen Schallleistungspegel, der zur Maschine gehört, eine Lärmmessung liefert dagegen einen Schalldruckpegel, der vom Standort abhängt. Für eine Quelle im Freifeld sind beide über die Fläche einer gedachten Hüllfläche um die Quelle verbunden. Der Rechner rechnet in beide Richtungen um.'),
+    fields: [
+      { id: 'mode', type: 'select', def: 'lp', span: true, label: L('What do you want to find?', 'Was soll berechnet werden?'),
+        options: [{ v: 'lp', t: L('Sound pressure level Lp from Lw', 'Schalldruckpegel Lp aus Lw') }, { v: 'lw', t: L('Sound power level Lw from Lp', 'Schallleistungspegel Lw aus Lp') }] },
+      { id: 'lv', type: 'number', def: 100, label: L('Known level (Lw or Lp), dB', 'Bekannter Pegel (Lw oder Lp), dB') },
+      { id: 'r', type: 'number', def: 3, label: L('Distance r from the source, m', 'Entfernung r von der Quelle, m') },
+      { id: 'sf', type: 'select', def: 'hemi', label: L('Radiation into', 'Abstrahlung in'),
+        options: [{ v: 'hemi', t: L('Hemisphere (source on a hard floor)', 'Halbkugel (Quelle auf hartem Boden)') }, { v: 'sph', t: L('Full sphere (free in the air)', 'Vollkugel (frei im Raum)') }] },
+    ],
+    rows: { lp: L('Sound pressure level at r', 'Schalldruckpegel in der Entfernung r'), lw: L('Sound power level', 'Schallleistungspegel'), area: L('Surface area S', 'Hüllfläche S'), corr: L('Level difference Lw − Lp', 'Pegeldifferenz Lw − Lp') },
+    compute: function (v, F) {
+      if (v.lv === null || v.r === null || v.r <= 0) return null;
+      var S = (v.sf === 'sph' ? 4 : 2) * Math.PI * v.r * v.r;
+      var d = 10 * Math.log10(S);
+      var out = v.mode === 'lw' ? { k: 'lw', v: F(v.lv + d, 2), u: 'dB' } : { k: 'lp', v: F(v.lv - d, 2), u: 'dB' };
+      return [out, { k: 'area', v: F(S, 2), u: 'm²', minor: true }, { k: 'corr', v: F(d, 2), u: 'dB', minor: true }];
+    },
+    how: L([
+      `The sound power level Lw describes the total acoustic power the source radiates, compared with 1 pW. The sound pressure level Lp describes the sound at one point. For a source in free field the power spreads over a surface around it, so Lp = Lw − 10 log<sub>10</sub>(S / 1 m²), where S is the area of that surface. A full sphere at distance r has S = 4πr². A source standing on a hard, reflecting floor radiates into a hemisphere with S = 2πr².`,
+      `On a sphere of radius 0.2821 m the area is exactly 1 m², so there Lp equals Lw. At 1 m from a source on a hard floor the sound pressure level is about 8 dB below the sound power level. The result is an estimate for a small source far enough away from reflecting surfaces other than the floor. Indoors, in a reverberant room, close to walls, or very near the source, the real level is higher than the estimate.`,
+      `Compare sound power levels from data sheets only if they use the same weighting, for example A-weighted LWA. For the level at another distance from the same source, use the sound level versus distance calculator; to add several sources use the decibel addition calculator.`,
+    ], [
+      `Der Schallleistungspegel Lw beschreibt die gesamte abgestrahlte Schallleistung der Quelle im Vergleich zu 1 pW. Der Schalldruckpegel Lp beschreibt den Schall an einem Punkt. Für eine Quelle im Freifeld verteilt sich die Leistung auf eine Fläche um die Quelle, also gilt Lp = Lw − 10 lg(S / 1 m²), wobei S die Fläche dieser Hüllfläche ist. Eine Vollkugel im Abstand r hat S = 4πr². Eine Quelle auf hartem, reflektierendem Boden strahlt in eine Halbkugel mit S = 2πr² ab.`,
+      `Auf einer Kugel mit dem Radius 0,2821 m beträgt die Fläche genau 1 m², dort ist Lp gleich Lw. In 1 m Abstand von einer Quelle auf hartem Boden liegt der Schalldruckpegel etwa 8 dB unter dem Schallleistungspegel. Das Ergebnis ist eine Abschätzung für eine kleine Quelle, die weit genug von reflektierenden Flächen außer dem Boden entfernt ist. In Räumen, mit Nachhall, nahe Wänden oder sehr nahe an der Quelle liegt der tatsächliche Pegel höher als der Schätzwert.`,
+      `Schallleistungspegel aus Datenblättern nur vergleichen, wenn dieselbe Bewertung gilt, zum Beispiel A-bewertet LWA. Für den Pegel in anderer Entfernung von derselben Quelle den Rechner für Schallpegel und Entfernung nutzen; mehrere Quellen addieren Sie mit dem Rechner für Pegeladdition.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A machine on a hard floor has a sound power level of 100 dB. At 3 m the hemisphere area is {area}, the difference is {corr} and the sound pressure level is {lp}. For a source hanging free in the air at the same distance the area is 113.10 m² and the level is 79.47 dB.`,
+      `Eine Maschine auf hartem Boden hat einen Schallleistungspegel von 100 dB. In 3 m Abstand beträgt die Halbkugelfläche {area}, die Differenz {corr} und der Schalldruckpegel {lp}. Für eine frei im Raum hängende Quelle im selben Abstand beträgt die Fläche 113,10 m² und der Pegel 79,47 dB.`) },
+    mistakes: L([
+      `Do not compare a sound power level with a measured sound pressure level directly. They are different quantities that happen to share the unit dB.`,
+      `Choose hemisphere for a machine on a hard floor and sphere only for a source free in the air.`,
+      `Use the same weighting for both levels, for example dB(A).`,
+      `The estimate does not include walls, a reverberant room or barriers. Near them, the real level is higher.`,
+    ], [
+      `Einen Schallleistungspegel nicht direkt mit einem gemessenen Schalldruckpegel vergleichen. Es sind verschiedene Größen, die nur dieselbe Einheit dB haben.`,
+      `Halbkugel für eine Maschine auf hartem Boden wählen, Vollkugel nur für eine frei im Raum befindliche Quelle.`,
+      `Für beide Pegel dieselbe Bewertung verwenden, zum Beispiel dB(A).`,
+      `Die Abschätzung berücksichtigt weder Wände noch Nachhall oder Schirme. In deren Nähe liegt der tatsächliche Pegel höher.`,
+    ]),
+    faq: L([
+      { q: 'What is the difference between sound power level and sound pressure level?', a: 'The sound power level describes the source and does not depend on distance. The sound pressure level is what a person or microphone measures at one position and falls with distance.' },
+      { q: 'Why is the sound pressure level at 1 m lower than the sound power level?', a: 'Because the power is spread over a surface of several square metres. At 1 m the hemisphere area is 6.28 m², which is 7.98 dB, so Lp is about 8 dB below Lw.' },
+      { q: 'Can I use this to check a noise limit at the workplace?', a: 'Only as a first estimate. Inside a hall the reflected sound raises the level above the free-field value, so measure at the workplace to assess exposure.' },
+    ], [
+      { q: 'Was ist der Unterschied zwischen Schallleistungspegel und Schalldruckpegel?', a: 'Der Schallleistungspegel beschreibt die Quelle und hängt nicht von der Entfernung ab. Der Schalldruckpegel ist das, was ein Mensch oder Mikrofon an einer Position misst, und nimmt mit der Entfernung ab.' },
+      { q: 'Warum ist der Schalldruckpegel in 1 m kleiner als der Schallleistungspegel?', a: 'Weil sich die Leistung auf eine Fläche von mehreren Quadratmetern verteilt. In 1 m Abstand beträgt die Halbkugelfläche 6,28 m², das sind 7,98 dB; Lp liegt also etwa 8 dB unter Lw.' },
+      { q: 'Kann ich damit einen Lärmgrenzwert am Arbeitsplatz prüfen?', a: 'Nur als erste Abschätzung. In einer Halle erhöht reflektierter Schall den Pegel über den Freifeldwert, zur Beurteilung der Exposition deshalb am Arbeitsplatz messen.' },
+    ]),
+    sources: [
+      { t: 'Sound power: relationship with sound pressure level, Lw = Lp + 10 log10(S/A0), hemisphere 2πr², sphere 4πr², 0.2821 m', u: 'https://en.wikipedia.org/wiki/Sound_power' },
+    ],
+    related: ['dist', 'db', 'bg', 'ndose'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -1900,7 +1968,7 @@ export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
-  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg'] },
+  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);

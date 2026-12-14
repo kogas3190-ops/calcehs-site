@@ -236,6 +236,14 @@ export const EXPLAIN = {
     summary: L('Sound energies add, so the background is removed by subtracting energies, not decibel values.{1} The closer the background is to the total, the larger and less certain the correction.{2} Use the same weighting and position for both measurements.{3}',
                'Schallenergien addieren sich, deshalb wird das Fremdgeräusch durch Abziehen von Energien entfernt, nicht von Dezibelwerten.{1} Je näher das Fremdgeräusch am Gesamtpegel liegt, desto größer und unsicherer die Korrektur.{2} Für beide Messungen dieselbe Bewertung und Position verwenden.{3}'),
   },
+  swl: {
+    math: [eq(v('L', 'p'), eqs, v('L', 'W'), minus, mn('10'), sub(mi('log'), mn('10')), par(frac(mi('S'), row(mn('1'), mo(' '), sup(tx('m'), mn('2'))))), unit('dB')), eq(v('S', 'sphere'), eqs, mn('4'), mi('π'), sup(mi('r'), mn('2')), mo(', '), v('S', 'hemisphere'), eqs, mn('2'), mi('π'), sup(mi('r'), mn('2')))],
+    where: L(
+      [[sym(v('L', 'W')), 'sound power level of the source, dB'], [sym(v('L', 'p')), 'sound pressure level at distance r, dB'], [sym(mi('S')), 'area of the surface around the source, m²'], [sym(mi('r')), 'distance from the source, m']],
+      [[sym(v('L', 'W')), 'Schallleistungspegel der Quelle, dB'], [sym(v('L', 'p')), 'Schalldruckpegel in der Entfernung r, dB'], [sym(mi('S')), 'Fläche der Hüllfläche um die Quelle, m²'], [sym(mi('r')), 'Entfernung von der Quelle, m']]),
+    summary: L('The power of the source spreads over a surface around it, so the pressure level is the power level minus 10 log of that area.{1} Use a hemisphere for a source on a hard floor and a sphere in free air.{2} Indoors the real level is higher.{3}',
+               'Die Leistung der Quelle verteilt sich auf eine Hüllfläche, der Druckpegel ist also der Leistungspegel minus 10 lg dieser Fläche.{1} Halbkugel für eine Quelle auf hartem Boden, Vollkugel im freien Raum.{2} In Räumen liegt der tatsächliche Pegel höher.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),

@@ -119,6 +119,14 @@ function runTests() {
   r = run('bg', { lt: 75, lb: 60 }); expect('bg 75/60', r.ls, '74.86');
   expect('bg equal levels', run('bg', { lt: 70, lb: 70 }), null);
   expect('bg background higher', run('bg', { lt: 60, lb: 70 }), null);
+  // swl: Lp = Lw - 10 log10(S/1 m2), S = 2 pi r2 or 4 pi r2; independent arithmetic (2026-12-15)
+  r = run('swl'); expect('swl hemi 3 m', r.lp, '82.48'); expect('swl hemi area', r.area, '56.55'); expect('swl hemi corr', r.corr, '17.52');
+  r = run('swl', { sf: 'sph' }); expect('swl sphere 3 m', r.lp, '79.47'); expect('swl sphere area', r.area, '113.10');
+  r = run('swl', { r: 1 }); expect('swl hemi 1 m', r.lp, '92.02');
+  r = run('swl', { sf: 'sph', r: 10 }); expect('swl sphere 10 m', r.lp, '69.01');
+  r = run('swl', { sf: 'sph', r: 0.2821 }); expect('swl sphere 0.2821 m equals Lw', r.lp, '100.00');
+  r = run('swl', { mode: 'lw', lv: 80, r: 5 }); expect('swl Lw from Lp', r.lw, '101.96'); expect('swl area 5 m', r.area, '157.08');
+  expect('swl zero distance', run('swl', { r: 0 }), null);
   // ndose: OSHA 1910.95 App. A; Table G-16a reference durations and Table A-1 (91 % -> 89.3 dBA) as independent checks (2026-12-09)
   r = run('ndose'); expect('ndose dose 92/85', r.d, '91.0'); expect('ndose TWA 92/85 (Table A-1: 91% -> 89.3)', r.twa, '89.3');
   r = run('ndose', { l1: 95, h1: 8, l2: null, h2: null }); expect('ndose 95 dBA 8 h', r.d, '200.0'); expect('ndose TWA 95', r.twa, '95.0');
