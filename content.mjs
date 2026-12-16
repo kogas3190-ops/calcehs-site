@@ -1982,13 +1982,87 @@ export const CALCS = [
     ],
     related: ['dist', 'db', 'bg', 'ndose'],
   },
+
+  // btu ----------------------------------------------------------------------
+  {
+    id: 'btu',
+    verified: '2026-12-17', updated: '2026-12-17',
+    slug: L('mmbtu-to-cfh-calculator', 'mmbtu-in-cfh-rechner'),
+    nav: L('MMBtu ↔ CFH (natural gas)', 'MMBtu ↔ CFH (Erdgas)'),
+    short: L('Convert natural-gas heat input in MMBtu/h to gas flow in CFH and MMscfd, or back, for a given heating value.',
+             'Erdgas-Feuerungswärmeleistung in MMBtu/h in Gasvolumenstrom in CFH und MMscfd umrechnen oder zurück, für einen gegebenen Heizwert.'),
+    title: L('MMBtu to CFH Calculator – Natural Gas Heat Input to Gas Flow (MMscfd)', 'MMBtu in CFH umrechnen – Erdgas-Wärmeleistung in Volumenstrom'),
+    h1: L('MMBtu to CFH calculator (natural gas)', 'MMBtu in CFH umrechnen (Erdgas)'),
+    desc: L('Convert MMBtu/h to CFH, MMscfd to MMBtu/h, or CFH to MMBtu/h for natural gas: flow = heat input × 10⁶ / heating value. Example: 10 MMBtu/h at 1,000 Btu/scf is 10,000 CFH.',
+            'Erdgas: MMBtu/h in CFH, MMscfd in MMBtu/h oder CFH in MMBtu/h umrechnen: Volumenstrom = Wärmeleistung × 10⁶ / Heizwert. Beispiel: 10 MMBtu/h bei 1.000 Btu/scf sind 10.000 CFH.'),
+    lead: L('Burner and boiler ratings are given in MMBtu per hour, gas meters and permits in cubic feet per hour or million standard cubic feet per day. The link between them is the heating value of the gas. This calculator converts between the three, for any heating value you enter.',
+            'Brenner- und Kesselleistungen werden in MMBtu pro Stunde angegeben, Gaszähler und Genehmigungen dagegen in Kubikfuß pro Stunde oder Millionen Standardkubikfuß pro Tag. Das Bindeglied ist der Heizwert des Gases. Der Rechner rechnet zwischen allen dreien um, für jeden Heizwert, den Sie eingeben.'),
+    fields: [
+      { id: 'from', type: 'select', def: 'mmbtuh', span: true, label: L('I know the value in', 'Bekannt ist der Wert in'),
+        options: [{ v: 'mmbtuh', t: L('MMBtu per hour', 'MMBtu pro Stunde') }, { v: 'cfh', t: L('CFH (standard cubic feet per hour)', 'CFH (Standardkubikfuß pro Stunde)') }, { v: 'mmscfd', t: L('MMscfd (million standard cubic feet per day)', 'MMscfd (Mio. Standardkubikfuß pro Tag)') }] },
+      { id: 'val', type: 'number', def: 10, label: L('Value', 'Wert') },
+      { id: 'hv', type: 'number', def: 1000, label: L('Heating value, Btu per standard cubic foot', 'Heizwert, Btu pro Standardkubikfuß') },
+    ],
+    rows: { mmbtuh: L('Heat input', 'Wärmeleistung'), cfh: L('Gas flow', 'Gasvolumenstrom'), mmscfd: L('Gas flow', 'Gasvolumenstrom'), mmbtud: L('Heat per day', 'Wärmemenge pro Tag') },
+    compute: function (v, F) {
+      if (v.val === null || v.hv === null || v.hv <= 0 || v.val < 0) return null;
+      var cfh;
+      if (v.from === 'cfh') cfh = v.val;
+      else if (v.from === 'mmscfd') cfh = v.val * 1e6 / 24;
+      else cfh = v.val * 1e6 / v.hv;
+      var mmbtuh = cfh * v.hv / 1e6;
+      return [
+        { k: 'mmbtuh', v: F(mmbtuh, 3), u: 'MMBtu/h' },
+        { k: 'cfh', v: F(cfh, 1), u: 'CFH', minor: true },
+        { k: 'mmscfd', v: F(cfh * 24 / 1e6, 4), u: 'MMscfd', minor: true },
+        { k: 'mmbtud', v: F(mmbtuh * 24, 2), u: 'MMBtu/day', minor: true },
+      ];
+    },
+    how: L([
+      `MMBtu means one million British thermal units (1 MMBtu = 1,000,000 Btu). The heating value tells you how many Btu one standard cubic foot of the gas releases when burned. Gas flow in cubic feet per hour is therefore the heat input in Btu per hour divided by the heating value: CFH = MMBtu/h × 10<sup>6</sup> / HV. In the other direction, MMBtu/h = CFH × HV / 10<sup>6</sup>.`,
+      `Million standard cubic feet per day (MMscfd) is a daily flow, so one MMscfd is 10<sup>6</sup> / 24 = 41,667 CFH. Multiply by the heating value to get the heat input: at 1,000 Btu/scf, 1 MMscfd is 41.667 MMBtu/h or 1,000 MMBtu per day.`,
+      `The heating value is not a constant. Commercial natural gas is around 39 MJ/m³ with variations of several percent, and engines are often specified for gas of roughly 950 to 1,050 Btu/ft³. Use the value from your gas supplier or your permit, and check whether it is the gross (higher) or net (lower) heating value and which standard conditions it refers to. The default of 1,000 Btu/scf is a round number for estimates.`,
+    ], [
+      `MMBtu steht für eine Million British Thermal Units (1 MMBtu = 1.000.000 Btu). Der Heizwert gibt an, wie viele Btu ein Standardkubikfuß des Gases bei der Verbrennung freisetzt. Der Gasstrom in Kubikfuß pro Stunde ist daher die Wärmeleistung in Btu pro Stunde geteilt durch den Heizwert: CFH = MMBtu/h × 10<sup>6</sup> / HV. In Gegenrichtung gilt MMBtu/h = CFH × HV / 10<sup>6</sup>.`,
+      `Millionen Standardkubikfuß pro Tag (MMscfd) sind ein Tagesvolumenstrom; ein MMscfd entspricht also 10<sup>6</sup> / 24 = 41.667 CFH. Mit dem Heizwert multipliziert ergibt sich die Wärmeleistung: Bei 1.000 Btu/scf sind 1 MMscfd gleich 41,667 MMBtu/h oder 1.000 MMBtu pro Tag.`,
+      `Der Heizwert ist keine Konstante. Handelsübliches Erdgas liegt bei etwa 39 MJ/m³ mit Schwankungen von einigen Prozent, und Motoren sind oft für Gas mit etwa 950 bis 1.050 Btu/ft³ spezifiziert. Verwenden Sie den Wert Ihres Gasversorgers oder Ihrer Genehmigung und prüfen Sie, ob es der Brennwert (oberer) oder der Heizwert (unterer) ist und auf welche Normbedingungen er sich bezieht. Der Standardwert 1.000 Btu/scf ist eine runde Zahl für Abschätzungen.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A burner rated at 10 MMBtu/h on gas of 1,000 Btu/scf needs {cfh}, which is {mmscfd}. With a heating value of 1,037 Btu/scf the same burner needs 9,643.2 CFH. In the other direction, 5,000 CFH at 1,000 Btu/scf is 5.000 MMBtu/h, and 1 MMscfd is 41.667 MMBtu/h.`,
+      `Ein Brenner mit 10 MMBtu/h bei Gas mit 1.000 Btu/scf benötigt {cfh}, das sind {mmscfd}. Bei einem Heizwert von 1.037 Btu/scf braucht derselbe Brenner 9.643,2 CFH. In Gegenrichtung sind 5.000 CFH bei 1.000 Btu/scf gleich 5,000 MMBtu/h und 1 MMscfd gleich 41,667 MMBtu/h.`) },
+    mistakes: L([
+      `Do not use one heating value for all gases. It changes by several percent between suppliers and sources.`,
+      `Check whether the heating value is gross or net, and its reference conditions, before comparing with a permit limit.`,
+      `Do not mix a daily flow (MMscfd) with an hourly one (CFH) without dividing by 24.`,
+      `CFH here means standard cubic feet per hour. Flow at actual temperature and pressure is a different volume.`,
+    ], [
+      `Nicht einen Heizwert für alle Gase verwenden. Er unterscheidet sich zwischen Versorgern und Quellen um einige Prozent.`,
+      `Vor dem Vergleich mit einem Genehmigungswert prüfen, ob der Heizwert ein Brenn- oder Heizwert ist und auf welche Bedingungen er sich bezieht.`,
+      `Einen Tagesvolumenstrom (MMscfd) nicht ohne Teilen durch 24 mit einem Stundenwert (CFH) mischen.`,
+      `CFH bedeutet hier Standardkubikfuß pro Stunde. Der Volumenstrom bei Betriebstemperatur und -druck ist ein anderes Volumen.`,
+    ]),
+    faq: L([
+      { q: 'How do I convert MMBtu/h to CFH?', a: 'Multiply the heat input in MMBtu/h by 1,000,000 and divide by the heating value in Btu per standard cubic foot. 10 MMBtu/h at 1,000 Btu/scf is 10,000 CFH.' },
+      { q: 'How do I convert MMscfd to MMBtu?', a: 'Multiply the daily flow in MMscfd by the heating value in Btu/scf to get MMBtu per day. At 1,000 Btu/scf, 1 MMscfd is 1,000 MMBtu per day, or 41.667 MMBtu/h.' },
+      { q: 'What heating value should I use for natural gas?', a: 'Use the value from your gas supplier or permit. Commercial natural gas is typically around 950 to 1,050 Btu/ft³ and varies by several percent, so 1,000 Btu/scf is only a round-number estimate.' },
+    ], [
+      { q: 'Wie rechne ich MMBtu/h in CFH um?', a: 'Die Wärmeleistung in MMBtu/h mit 1.000.000 multiplizieren und durch den Heizwert in Btu je Standardkubikfuß teilen. 10 MMBtu/h bei 1.000 Btu/scf sind 10.000 CFH.' },
+      { q: 'Wie rechne ich MMscfd in MMBtu um?', a: 'Den Tagesvolumenstrom in MMscfd mit dem Heizwert in Btu/scf multiplizieren, das ergibt MMBtu pro Tag. Bei 1.000 Btu/scf sind 1 MMscfd gleich 1.000 MMBtu pro Tag oder 41,667 MMBtu/h.' },
+      { q: 'Welchen Heizwert soll ich für Erdgas verwenden?', a: 'Den Wert Ihres Gasversorgers oder Ihrer Genehmigung. Handelsübliches Erdgas liegt meist bei etwa 950 bis 1.050 Btu/ft³ und schwankt um einige Prozent; 1.000 Btu/scf ist nur eine runde Schätzzahl.' },
+    ]),
+    sources: [
+      { t: 'British thermal unit: MMBtu = 1,000,000 Btu; natural gas quoted per MMBtu (Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/British_thermal_unit' },
+      { t: 'Natural gas: gross heat of combustion around 39 MJ/m³ with several percent variation; engines specified for 950–1,050 Btu/ft³ (Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/Natural_gas' },
+    ],
+    related: ['rate', 'norm', 'pres', 'duct'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
 // (checked in build.mjs). Within the site, stack-testing pages come first because that is where the
 // large general-purpose calculator sites are weakest; generic conversions come last.
 export const GROUPS = [
-  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate'] },
+  { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate', 'btu'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl'] },

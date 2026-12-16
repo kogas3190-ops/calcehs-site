@@ -244,6 +244,14 @@ export const EXPLAIN = {
     summary: L('The power of the source spreads over a surface around it, so the pressure level is the power level minus 10 log of that area.{1} Use a hemisphere for a source on a hard floor and a sphere in free air.{2} Indoors the real level is higher.{3}',
                'Die Leistung der Quelle verteilt sich auf eine Hüllfläche, der Druckpegel ist also der Leistungspegel minus 10 lg dieser Fläche.{1} Halbkugel für eine Quelle auf hartem Boden, Vollkugel im freien Raum.{2} In Räumen liegt der tatsächliche Pegel höher.{3}'),
   },
+  btu: {
+    math: [eq(v('Q', 'CFH'), eqs, frac(row(v('H', 'MMBtu/h'), times, sup(mn('10'), mn('6'))), v('HV', 'Btu/scf')))],
+    where: L(
+      [[sym(v('Q', 'CFH')), 'gas flow, standard cubic feet per hour'], [sym(v('H', 'MMBtu/h')), 'heat input, million Btu per hour'], [sym(v('HV', 'Btu/scf')), 'heating value of the gas, Btu per standard cubic foot']],
+      [[sym(v('Q', 'CFH')), 'Gasvolumenstrom, Standardkubikfuß pro Stunde'], [sym(v('H', 'MMBtu/h')), 'Wärmeleistung, Mio. Btu pro Stunde'], [sym(v('HV', 'Btu/scf')), 'Heizwert des Gases, Btu pro Standardkubikfuß']]),
+    summary: L('Heat input divided by the heating value gives the gas volume, with 1 MMBtu equal to 1,000,000 Btu.{1} A daily flow in MMscfd is divided by 24 to get CFH.{2} The heating value varies by several percent, so use the supplier or permit value.{3}',
+               'Wärmeleistung geteilt durch den Heizwert ergibt das Gasvolumen, wobei 1 MMBtu gleich 1.000.000 Btu ist.{1} Ein Tagesvolumenstrom in MMscfd wird durch 24 geteilt, um CFH zu erhalten.{2} Der Heizwert schwankt um einige Prozent, deshalb den Wert des Versorgers oder der Genehmigung verwenden.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),
