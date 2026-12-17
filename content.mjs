@@ -2056,6 +2056,87 @@ export const CALCS = [
     ],
     related: ['rate', 'norm', 'pres', 'duct'],
   },
+  // gabs ---------------------------------------------------------------------
+  {
+    id: 'gabs',
+    verified: '2026-12-18', updated: '2026-12-18',
+    slug: L('gauge-to-absolute-pressure-calculator', 'ueberdruck-absolutdruck-rechner'),
+    nav: L('Gauge ↔ absolute pressure (psig, kPag)', 'Überdruck ↔ Absolutdruck (psig, kPag)'),
+    short: L('Convert gauge pressure (psig, kPag, barg) to absolute pressure (psia, kPa abs, bara) and back, for the atmospheric pressure at your site.',
+             'Überdruck (psig, kPag, barg) in Absolutdruck (psia, kPa abs, bara) umrechnen und zurück, für den Atmosphärendruck an Ihrem Standort.'),
+    title: L('Gauge to Absolute Pressure Calculator – psig to psia, kPag to kPa abs', 'Überdruck in Absolutdruck umrechnen – psig in psia, kPag in kPa abs'),
+    h1: L('Gauge to absolute pressure calculator (psig ↔ psia, kPag ↔ kPa abs)', 'Überdruck in Absolutdruck umrechnen (psig ↔ psia, kPag ↔ kPa abs)'),
+    desc: L('Convert psig to psia, kPag to kPa absolute or barg to bara and back: absolute = gauge + atmospheric pressure (101.325 kPa = 14.696 psi at sea level). 30 psig is 44.70 psia.',
+            'psig in psia, kPag in kPa absolut, barg in bara umrechnen und zurück: Absolutdruck = Überdruck + Atmosphärendruck (101,325 kPa auf Meereshöhe). 30 psig sind 44,70 psia.'),
+    lead: L('A gauge reads pressure above the surrounding air, while gas laws, vapor pressures and many permits need absolute pressure measured from a vacuum. The two differ by the atmospheric pressure, which is about 101.325 kPa at sea level and lower at altitude. Enter a reading and the local atmospheric pressure to get both.',
+            'Ein Manometer zeigt den Druck über der Umgebungsluft, Gasgesetze, Dampfdrücke und viele Genehmigungen brauchen dagegen den Absolutdruck, gemessen vom Vakuum. Beide unterscheiden sich um den Atmosphärendruck, der auf Meereshöhe etwa 101,325 kPa beträgt und mit der Höhe sinkt. Geben Sie einen Messwert und den örtlichen Atmosphärendruck ein, dann erhalten Sie beide Werte.'),
+    fields: [
+      { id: 'from', type: 'select', def: 'gauge', span: true, label: L('My reading is', 'Mein Messwert ist'),
+        options: [{ v: 'gauge', t: L('Gauge pressure (psig, kPag, barg)', 'Überdruck (psig, kPag, barg)') }, { v: 'abs', t: L('Absolute pressure (psia, kPa abs, bara)', 'Absolutdruck (psia, kPa abs, bara)') }] },
+      { id: 'val', type: 'number', def: 30, label: L('Pressure reading', 'Druckwert') },
+      { id: 'unit', type: 'select', def: 'psi', label: L('Unit', 'Einheit'),
+        options: [{ v: 'psi', t: L('psi', 'psi') }, { v: 'kpa', t: L('kPa', 'kPa') }, { v: 'bar', t: L('bar', 'bar') }] },
+      { id: 'atm', type: 'number', def: 101.325, label: L('Atmospheric pressure, kPa (absolute)', 'Atmosphärendruck, kPa (absolut)') },
+    ],
+    rows: { gauge: L('Gauge pressure', 'Überdruck'), abs: L('Absolute pressure', 'Absolutdruck'), psig: L('Gauge', 'Überdruck'), psia: L('Absolute', 'Absolutdruck'), kpag: L('Gauge', 'Überdruck'), kpaa: L('Absolute', 'Absolutdruck'), barg: L('Gauge', 'Überdruck'), bara: L('Absolute', 'Absolutdruck') },
+    compute: function (v, F) {
+      if (v.val === null || v.atm === null || v.atm <= 0) return null;
+      var PSI = 6.894757293168;
+      var f = v.unit === 'psi' ? PSI : v.unit === 'bar' ? 100 : 1;
+      var kin = v.val * f;
+      var absk = v.from === 'abs' ? kin : kin + v.atm;
+      if (absk < 0) return null;
+      var gk = absk - v.atm;
+      var sel = v.unit === 'psi' ? ['psig', 'psia'] : v.unit === 'bar' ? ['barg', 'bara'] : ['kPag', 'kPa abs'];
+      return [
+        { k: 'gauge', v: F(gk / f, 3), u: sel[0] },
+        { k: 'abs', v: F(absk / f, 3), u: sel[1] },
+        { k: 'psig', v: F(gk / PSI, 3), u: 'psig', minor: true },
+        { k: 'psia', v: F(absk / PSI, 3), u: 'psia', minor: true },
+        { k: 'kpag', v: F(gk, 2), u: 'kPag', minor: true },
+        { k: 'kpaa', v: F(absk, 2), u: 'kPa abs', minor: true },
+        { k: 'barg', v: F(gk / 100, 4), u: 'barg', minor: true },
+        { k: 'bara', v: F(absk / 100, 4), u: 'bara', minor: true },
+      ];
+    },
+    how: L([
+      `Absolute pressure is measured from a perfect vacuum, while gauge pressure is measured from the ambient air pressure, so absolute = gauge + atmospheric. A tire gauge that reads zero is therefore at atmospheric pressure, not at zero absolute pressure.`,
+      `The atmospheric pressure is about 101.325 kPa at sea level (14.696 psi, 1.01325 bar), but it varies with altitude and weather. If the absolute pressure of a fluid stays constant, its gauge reading changes when the atmospheric pressure changes, so for accurate work enter the pressure at your site instead of the sea-level value.`,
+      `Units are converted first, using 1 psi = 6.894757 kPa and 1 bar = 100 kPa. A letter after the unit, such as psig or psia, marks the zero reference; NIST discourages this practice and prefers a note such as "gauge" or "abs", but the suffixes are still common on drawings and instruments. A gauge reading below zero (vacuum) is allowed as long as the absolute pressure stays above zero.`,
+    ], [
+      `Der Absolutdruck wird vom perfekten Vakuum aus gemessen, der Überdruck dagegen von der Umgebungsluft, also gilt Absolutdruck = Überdruck + Atmosphärendruck. Ein Reifenmanometer, das null anzeigt, steht deshalb unter Atmosphärendruck und nicht bei null Absolutdruck.`,
+      `Der Atmosphärendruck beträgt auf Meereshöhe etwa 101,325 kPa (14,696 psi, 1,01325 bar), schwankt aber mit Höhe und Wetter. Bleibt der Absolutdruck eines Fluids konstant, ändert sich dessen Überdruckanzeige mit dem Atmosphärendruck; für genaue Rechnungen geben Sie deshalb den Druck an Ihrem Standort statt des Wertes für Meereshöhe ein.`,
+      `Zuerst werden die Einheiten umgerechnet, mit 1 psi = 6,894757 kPa und 1 bar = 100 kPa. Ein Buchstabe hinter der Einheit, etwa psig oder psia, kennzeichnet den Nullpunkt; das NIST rät davon ab und bevorzugt einen Zusatz wie „gauge“ oder „abs“, die Suffixe sind auf Zeichnungen und Messgeräten aber weiterhin üblich. Ein negativer Überdruck (Unterdruck) ist zulässig, solange der Absolutdruck über null bleibt.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A vessel reading 30 psig at sea level is at {abs}, which is {kpaa} or {bara}; the gauge value in SI units is {kpag}. For the reverse, 14.7 psia is about 0.004 psig, so a vessel at normal air pressure shows almost zero on a gauge. At a site where the atmosphere is only 95 kPa, a reading of 5 barg is 595 kPa abs.`,
+      `Ein Behälter mit 30 psig auf Meereshöhe steht bei {abs}, das sind {kpaa} oder {bara}; der Überdruck in SI-Einheiten beträgt {kpag}. Umgekehrt sind 14,7 psia etwa 0,004 psig, ein Behälter unter normalem Luftdruck zeigt am Manometer also fast null an. An einem Standort mit nur 95 kPa Luftdruck sind 5 barg gleich 595 kPa abs.`) },
+    mistakes: L([
+      `Do not use a gauge value in a gas-law or vapor-pressure equation; those need absolute pressure.`,
+      `Do not assume 14.7 psi at altitude. Enter the local atmospheric pressure.`,
+      `Check which reference a drawing or datasheet means when the unit has no suffix. "psi" alone is ambiguous.`,
+      `A vacuum gauge reading and an absolute low-pressure value are different numbers for the same state: 26 inHg vacuum is about 4 inHg absolute.`,
+    ], [
+      `Keinen Überdruckwert in Gasgesetzen oder Dampfdruckgleichungen verwenden; diese brauchen den Absolutdruck.`,
+      `Nicht in der Höhe mit 14,7 psi rechnen. Den örtlichen Atmosphärendruck eingeben.`,
+      `Bei Einheiten ohne Suffix prüfen, welchen Nullpunkt eine Zeichnung oder ein Datenblatt meint. „psi“ allein ist mehrdeutig.`,
+      `Ein Unterdruckwert am Vakuummeter und ein absoluter Niederdruckwert sind verschiedene Zahlen für denselben Zustand: 26 inHg Unterdruck sind etwa 4 inHg absolut.`,
+    ]),
+    faq: L([
+      { q: 'How do I convert psig to psia?', a: 'Add the atmospheric pressure to the gauge reading. At sea level that is 14.696 psi, so 30 psig is 44.70 psia. At higher altitude the atmospheric pressure is lower and so is the result.' },
+      { q: 'How do I convert kPag to kPa absolute?', a: 'Add the atmospheric pressure in kPa, 101.325 at sea level. 100 kPag is 201.325 kPa absolute, which is 2.01325 bar absolute.' },
+      { q: 'Can a gauge pressure be negative?', a: 'Yes. A negative gauge value is a vacuum, a pressure below the surrounding air. It is valid as long as the absolute pressure, gauge plus atmosphere, stays above zero.' },
+    ], [
+      { q: 'Wie rechne ich psig in psia um?', a: 'Zum Überdruck den Atmosphärendruck addieren. Auf Meereshöhe sind das 14,696 psi, 30 psig sind also 44,70 psia. In größerer Höhe ist der Luftdruck und damit das Ergebnis niedriger.' },
+      { q: 'Wie rechne ich kPag in kPa absolut um?', a: 'Den Atmosphärendruck in kPa addieren, auf Meereshöhe 101,325. 100 kPag sind 201,325 kPa absolut, also 2,01325 bar absolut.' },
+      { q: 'Kann ein Überdruck negativ sein?', a: 'Ja. Ein negativer Überdruck ist ein Unterdruck, also ein Druck unter dem der Umgebungsluft. Er ist gültig, solange der Absolutdruck, Überdruck plus Atmosphäre, über null bleibt.' },
+    ]),
+    sources: [
+      { t: 'Pressure measurement: absolute = gauge + atmospheric; psig/psia suffixes; 26 inHg vacuum = 4 inHg absolute; NIST discourages suffixes (Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/Pressure_measurement' },
+      { t: 'Standard atmosphere: 101.325 kPa = 14.69595 psi = 760 mmHg (Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/Standard_atmosphere_(unit)' },
+    ],
+    related: ['pres', 'norm', 'gas', 'btu'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -2066,7 +2147,7 @@ export const GROUPS = [
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl'] },
-  { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres'] },
+  { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

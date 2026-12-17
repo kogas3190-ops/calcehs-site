@@ -252,6 +252,14 @@ export const EXPLAIN = {
     summary: L('Heat input divided by the heating value gives the gas volume, with 1 MMBtu equal to 1,000,000 Btu.{1} A daily flow in MMscfd is divided by 24 to get CFH.{2} The heating value varies by several percent, so use the supplier or permit value.{3}',
                'Wärmeleistung geteilt durch den Heizwert ergibt das Gasvolumen, wobei 1 MMBtu gleich 1.000.000 Btu ist.{1} Ein Tagesvolumenstrom in MMscfd wird durch 24 geteilt, um CFH zu erhalten.{2} Der Heizwert schwankt um einige Prozent, deshalb den Wert des Versorgers oder der Genehmigung verwenden.{3}'),
   },
+  gabs: {
+    math: [eq(v('p', 'abs'), eqs, v('p', 'gauge'), plus, v('p', 'atm'))],
+    where: L(
+      [[sym(v('p', 'abs')), 'absolute pressure, measured from a vacuum'], [sym(v('p', 'gauge')), 'gauge pressure, measured from the surrounding air'], [sym(v('p', 'atm')), 'atmospheric pressure at the site, 101.325 kPa at sea level']],
+      [[sym(v('p', 'abs')), 'Absolutdruck, vom Vakuum aus gemessen'], [sym(v('p', 'gauge')), 'Überdruck, von der Umgebungsluft aus gemessen'], [sym(v('p', 'atm')), 'Atmosphärendruck am Standort, 101,325 kPa auf Meereshöhe']]),
+    summary: L('Absolute pressure is gauge pressure plus the atmospheric pressure.{1} The atmosphere is 101.325 kPa at sea level and lower at altitude, so use your site value.{2} Units are converted first, with 1 psi = 6.894757 kPa.{3}',
+               'Der Absolutdruck ist der Überdruck plus der Atmosphärendruck.{1} Die Atmosphäre beträgt auf Meereshöhe 101,325 kPa und ist in der Höhe niedriger, also den Wert Ihres Standorts verwenden.{2} Die Einheiten werden zuerst umgerechnet, mit 1 psi = 6,894757 kPa.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),

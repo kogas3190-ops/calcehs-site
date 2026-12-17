@@ -127,6 +127,13 @@ function runTests() {
   r = run('swl', { sf: 'sph', r: 0.2821 }); expect('swl sphere 0.2821 m equals Lw', r.lp, '100.00');
   r = run('swl', { mode: 'lw', lv: 80, r: 5 }); expect('swl Lw from Lp', r.lw, '101.96'); expect('swl area 5 m', r.area, '157.08');
   expect('swl zero distance', run('swl', { r: 0 }), null);
+  // gabs: absolute = gauge + atm; 1 psi = 6.894757293 kPa; independent Python arithmetic (2026-12-18)
+  r = run('gabs'); expect('gabs 30 psig -> kPag', r.kpag, '206.84'); expect('gabs 30 psig -> kPa abs', r.kpaa, '308.17'); expect('gabs 30 psig -> psia', r.psia, '44.696'); expect('gabs bara', r.bara, '3.0817');
+  r = run('gabs', { unit: 'kpa', val: 100, atm: 101 }); expect('gabs 100 kPag at 101 kPa -> kPa abs', r.kpaa, '201.00'); expect('gabs 100 kPag at 101 kPa -> bara', r.bara, '2.0100');
+  r = run('gabs', { from: 'abs', val: 14.7 }); expect('gabs 14.7 psia -> psig', r.psig, '0.004'); expect('gabs 14.7 psia -> kPag', r.kpag, '0.03');
+  r = run('gabs', { unit: 'bar', val: 5, atm: 95 }); expect('gabs 5 barg at 95 kPa -> kPa abs', r.kpaa, '595.00'); expect('gabs 5 barg at 95 kPa -> psia', r.psia, '86.297');
+  r = run('gabs', { from: 'abs', unit: 'kpa', val: 50 }); expect('gabs 50 kPa abs -> kPag', r.kpag, '-51.33'); expect('gabs 50 kPa abs -> psig', r.psig, '-7.444');
+  expect('gabs below absolute zero', run('gabs', { from: 'gauge', unit: 'kpa', val: -200 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');
