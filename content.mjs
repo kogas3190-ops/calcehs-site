@@ -2137,6 +2137,74 @@ export const CALCS = [
     ],
     related: ['pres', 'norm', 'gas', 'btu'],
   },
+  // trir ---------------------------------------------------------------------
+  {
+    id: 'trir',
+    verified: '2026-12-19', updated: '2026-12-19',
+    slug: L('trir-calculator', 'trir-rechner'),
+    nav: L('TRIR (incident rate)', 'TRIR (Unfallrate)'),
+    short: L('Calculate the total recordable incident rate from case count and hours worked, and compare it with a benchmark rate.',
+             'Die Unfallrate (TRIR) aus Fallzahl und Arbeitsstunden berechnen und mit einem Vergleichswert vergleichen.'),
+    title: L('TRIR Calculator – Total Recordable Incident Rate (200,000-hour basis)', 'TRIR-Rechner – Unfallrate je 200.000 Arbeitsstunden'),
+    h1: L('TRIR calculator (total recordable incident rate)', 'TRIR-Rechner (Total Recordable Incident Rate)'),
+    desc: L('Calculate TRIR = recordable cases × 200,000 / hours worked, cases per 100 full-time workers. Example: 3 cases in 400,000 hours gives a rate of 1.50.',
+            'TRIR = erfasste Fälle × 200.000 / Arbeitsstunden berechnen, Fälle je 100 Vollzeitkräfte. Beispiel: 3 Fälle in 400.000 Stunden ergeben eine Rate von 1,50.'),
+    lead: L('The total recordable incident rate scales a count of injury and illness cases to a standard workforce of 100 full-time workers, so that sites of different sizes can be compared. Enter your case count and the hours your employees worked, and the calculator returns the rate and how it compares with a benchmark you choose.',
+            'Die Total Recordable Incident Rate rechnet eine Zahl von Verletzungs- und Erkrankungsfällen auf eine Standardbelegschaft von 100 Vollzeitkräften um, damit Standorte unterschiedlicher Größe vergleichbar sind. Geben Sie Fallzahl und geleistete Arbeitsstunden ein, dann erhalten Sie die Rate und den Vergleich mit einem frei wählbaren Vergleichswert.'),
+    fields: [
+      { id: 'cases', type: 'number', def: 3, label: L('Recordable cases in the period', 'Erfasste Fälle im Zeitraum') },
+      { id: 'hours', type: 'number', def: 400000, label: L('Total hours worked by all employees', 'Gesamte Arbeitsstunden aller Beschäftigten') },
+      { id: 'bench', type: 'number', def: 2.3, label: L('Benchmark rate to compare with', 'Vergleichsrate') },
+    ],
+    rows: { rate: L('Incident rate', 'Unfallrate'), fte: L('Equivalent full-time workers', 'Entsprechende Vollzeitkräfte'), vs: L('Compared with the benchmark', 'Verglichen mit dem Vergleichswert'), exp: L('Cases expected at the benchmark', 'Erwartete Fälle beim Vergleichswert') },
+    compute: function (v, F) {
+      if (v.cases === null || v.hours === null || v.bench === null || v.hours <= 0 || v.cases < 0 || v.bench < 0) return null;
+      var rate = v.cases * 200000 / v.hours;
+      var out = [
+        { k: 'rate', v: F(rate, 2), u: 'per 100 FTE' },
+        { k: 'fte', v: F(v.hours / 2000, 1), u: 'FTE', minor: true },
+        { k: 'exp', v: F(v.bench * v.hours / 200000, 2), u: 'cases', minor: true },
+      ];
+      if (v.bench > 0) out.splice(2, 0, { k: 'vs', v: F(rate / v.bench * 100, 1), u: '%', minor: true });
+      return out;
+    },
+    how: L([
+      `The rate is the number of recordable cases multiplied by 200,000 and divided by the hours worked: TRIR = cases × 200,000 / hours. The constant 200,000 is the number of hours that 100 employees work in a year at 40 hours a week for 50 weeks, so the result reads as cases per 100 full-time workers.`,
+      `Hours worked means the hours actually worked by all employees in the period, not the paid hours or the headcount times a nominal year. If you only know the number of workers, 2,000 hours per full-time worker and year is the same assumption that sits behind the constant. The calculator shows the full-time equivalent as hours divided by 2,000.`,
+      `A rate is only comparable when the case definition, the period and the hours are the same. In the United States the private-industry rate was reported as 2.3 cases per 100 full-time workers in 2024, with 1.6 in real estate and rental and 3.2 in public administration; the default benchmark in the calculator is 2.3, and you can replace it with the rate of your own industry. Small hour counts make the rate swing strongly, so one more case at a small site changes it a lot.`,
+    ], [
+      `Die Rate ist die Zahl der erfassten Fälle mal 200.000, geteilt durch die Arbeitsstunden: TRIR = Fälle × 200.000 / Stunden. Die Konstante 200.000 ist die Stundenzahl, die 100 Beschäftigte bei 40 Stunden pro Woche und 50 Wochen im Jahr leisten; das Ergebnis lässt sich also als Fälle je 100 Vollzeitkräfte lesen.`,
+      `Arbeitsstunden sind die tatsächlich von allen Beschäftigten im Zeitraum geleisteten Stunden, nicht die bezahlten Stunden und nicht die Kopfzahl mal einem Nennjahr. Kennen Sie nur die Beschäftigtenzahl, steht 2.000 Stunden je Vollzeitkraft und Jahr hinter derselben Annahme wie die Konstante. Der Rechner zeigt die Vollzeitäquivalente als Stunden geteilt durch 2.000.`,
+      `Eine Rate ist nur vergleichbar, wenn Falldefinition, Zeitraum und Stunden übereinstimmen. In den USA wurde die Rate der Privatwirtschaft für 2024 mit 2,3 Fällen je 100 Vollzeitkräfte angegeben, bei 1,6 im Bereich Immobilien und Vermietung und 3,2 in der öffentlichen Verwaltung; der Standard-Vergleichswert im Rechner ist 2,3 und lässt sich durch die Rate Ihrer Branche ersetzen. Bei kleinen Stundenzahlen schwankt die Rate stark, ein zusätzlicher Fall an einem kleinen Standort verändert sie deutlich.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A site with 3 recordable cases in 400,000 hours worked has a rate of {rate}. That equals {fte}, and {vs} of the 2.3 benchmark, at which about {exp} would be expected. With 12 cases in 1,000,000 hours the rate is 2.40, and 5 cases in 250,000 hours give 4.00.`,
+      `Ein Standort mit 3 erfassten Fällen in 400.000 Arbeitsstunden hat eine Rate von {rate}. Das entspricht {fte} und {vs} des Vergleichswerts 2,3, bei dem etwa {exp} zu erwarten wären. Mit 12 Fällen in 1.000.000 Stunden beträgt die Rate 2,40, mit 5 Fällen in 250.000 Stunden 4,00.`) },
+    mistakes: L([
+      `Do not use headcount times 2,080 or paid hours without saying so. Use the hours actually worked, and keep the same method every period.`,
+      `Do not compare your rate with an industry figure that counts different cases, for example only lost-time cases.`,
+      `Do not read much into a rate from a few hundred thousand hours. One case moves it a lot.`,
+      `Do not mix periods. A rate for six months and a benchmark for a full year use different hours, so use the rate and the hours of the same period.`,
+    ], [
+      `Nicht Kopfzahl mal 2.080 oder bezahlte Stunden ohne Hinweis verwenden. Die tatsächlich geleisteten Stunden nehmen und die Methode jede Periode beibehalten.`,
+      `Die Rate nicht mit einer Branchenzahl vergleichen, die andere Fälle zählt, etwa nur Fälle mit Ausfalltagen.`,
+      `Aus einer Rate über wenige hunderttausend Stunden nicht zu viel ableiten. Ein Fall verschiebt sie stark.`,
+      `Zeiträume nicht mischen. Eine Rate für sechs Monate und ein Vergleichswert für ein ganzes Jahr nutzen unterschiedliche Stunden, also Rate und Stunden desselben Zeitraums verwenden.`,
+    ]),
+    faq: L([
+      { q: 'How do I calculate TRIR?', a: 'Multiply the number of recordable cases by 200,000 and divide by the total hours worked. 3 cases in 400,000 hours gives 3 × 200,000 / 400,000 = 1.50.' },
+      { q: 'Why 200,000 hours?', a: 'It is the yearly hours of 100 full-time workers at 40 hours a week for 50 weeks, so the rate reads as cases per 100 full-time workers.' },
+      { q: 'What is a good TRIR?', a: 'Compare with your own industry, not a general number. The US private-industry rate was reported as 2.3 in 2024, but industries range from about 1.6 to 3.2 in the examples published, so a rate is only meaningful against a comparable group.' },
+    ], [
+      { q: 'Wie berechne ich die TRIR?', a: 'Die Zahl der erfassten Fälle mit 200.000 multiplizieren und durch die gesamten Arbeitsstunden teilen. 3 Fälle in 400.000 Stunden ergeben 3 × 200.000 / 400.000 = 1,50.' },
+      { q: 'Warum 200.000 Stunden?', a: 'Das sind die Jahresstunden von 100 Vollzeitkräften bei 40 Stunden pro Woche und 50 Wochen, die Rate liest sich also als Fälle je 100 Vollzeitkräfte.' },
+      { q: 'Was ist eine gute TRIR?', a: 'Vergleichen Sie mit Ihrer eigenen Branche, nicht mit einer allgemeinen Zahl. Die Rate der US-Privatwirtschaft wurde für 2024 mit 2,3 angegeben, die veröffentlichten Branchenbeispiele reichen aber von etwa 1,6 bis 3,2; eine Rate ist nur gegenüber einer vergleichbaren Gruppe aussagekräftig.' },
+    ]),
+    sources: [
+      { t: 'Total recordable incident rate: cases × 200,000 / hours worked; 200,000 = 100 workers × 40 h × 50 weeks; US private industry 2.3 in 2024 (Wikipedia, secondary source citing BLS and industry pages)', u: 'https://en.wikipedia.org/wiki/Total_recordable_incident_rate' },
+    ],
+    related: ['twa', 'ndose', 'mix', 'ach'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -2148,6 +2216,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

@@ -134,6 +134,12 @@ function runTests() {
   r = run('gabs', { unit: 'bar', val: 5, atm: 95 }); expect('gabs 5 barg at 95 kPa -> kPa abs', r.kpaa, '595.00'); expect('gabs 5 barg at 95 kPa -> psia', r.psia, '86.297');
   r = run('gabs', { from: 'abs', unit: 'kpa', val: 50 }); expect('gabs 50 kPa abs -> kPag', r.kpag, '-51.33'); expect('gabs 50 kPa abs -> psig', r.psig, '-7.444');
   expect('gabs below absolute zero', run('gabs', { from: 'gauge', unit: 'kpa', val: -200 }), null);
+  // trir: cases * 200000 / hours; independent Python arithmetic (2026-12-19)
+  r = run('trir'); expect('trir 3 cases 400k h', r.rate, '1.50'); expect('trir fte', r.fte, '200.0'); expect('trir vs 2.3', r.vs, '65.2'); expect('trir expected cases', r.exp, '4.60');
+  r = run('trir', { cases: 12, hours: 1000000 }); expect('trir 12 cases 1M h', r.rate, '2.40');
+  r = run('trir', { cases: 5, hours: 250000 }); expect('trir 5 cases 250k h', r.rate, '4.00'); expect('trir 5 cases vs', r.vs, '173.9');
+  expect('trir zero cases', run('trir', { cases: 0 }).rate, '0.00');
+  expect('trir zero hours', run('trir', { hours: 0 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

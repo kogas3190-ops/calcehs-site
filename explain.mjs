@@ -260,6 +260,14 @@ export const EXPLAIN = {
     summary: L('Absolute pressure is gauge pressure plus the atmospheric pressure.{1} The atmosphere is 101.325 kPa at sea level and lower at altitude, so use your site value.{2} Units are converted first, with 1 psi = 6.894757 kPa.{3}',
                'Der Absolutdruck ist der Überdruck plus der Atmosphärendruck.{1} Die Atmosphäre beträgt auf Meereshöhe 101,325 kPa und ist in der Höhe niedriger, also den Wert Ihres Standorts verwenden.{2} Die Einheiten werden zuerst umgerechnet, mit 1 psi = 6,894757 kPa.{3}'),
   },
+  trir: {
+    math: [eq(tx('TRIR'), eqs, frac(row(tx('cases'), times, mn('200,000')), tx('hours worked')))],
+    where: L(
+      [[sym(tx('cases')), 'number of recordable injury and illness cases in the period'], [sym(tx('hours worked')), 'total hours worked by all employees in the same period'], [sym(mn('200,000')), 'hours worked by 100 full-time workers in a year']],
+      [[sym(tx('cases')), 'Zahl der erfassten Verletzungs- und Erkrankungsfälle im Zeitraum'], [sym(tx('hours worked')), 'gesamte Arbeitsstunden aller Beschäftigten im selben Zeitraum'], [sym(mn('200,000')), 'Jahresarbeitsstunden von 100 Vollzeitkräften']]),
+    summary: L('The rate is the case count scaled to 200,000 hours, the yearly hours of 100 full-time workers.{1} Use the hours actually worked, and divide by 2,000 for full-time equivalents.{2} Compare only with a rate that counts the same cases over the same period.{3}',
+               'Die Rate rechnet die Fallzahl auf 200.000 Stunden hoch, die Jahresstunden von 100 Vollzeitkräften.{1} Die tatsächlich geleisteten Stunden verwenden und für Vollzeitäquivalente durch 2.000 teilen.{2} Nur mit einer Rate vergleichen, die dieselben Fälle im selben Zeitraum zählt.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),
