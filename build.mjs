@@ -546,8 +546,8 @@ function main() {
   for (const lang of LANGS) {
     write(homePath(lang), homePage(lang));
     const alts = (fn) => Object.fromEntries(LANGS.map((l) => [l, fn(l)]));
-    urls.push({ path: homePath(lang), alts: alts(homePath) });
-    for (const c of CALCS) { write(calcPath(c, lang), calcPage(c, lang)); urls.push({ path: calcPath(c, lang), lastmod: c.updated, alts: alts((l) => calcPath(c, l)) }); }
+    urls.push({ path: homePath(lang), lastmod: SITE.modified, alts: alts(homePath) });
+    for (const c of CALCS) { write(calcPath(c, lang), calcPage(c, lang)); urls.push({ path: calcPath(c, lang), lastmod: c.modified || c.updated, alts: alts((l) => calcPath(c, l)) }); }
     for (const key of ['about', 'methodology', 'privacy']) { write(legalPath(key, lang), legalPage(key, lang)); urls.push({ path: legalPath(key, lang), alts: alts((l) => legalPath(key, l)) }); }
   }
   if (ENABLE_DE) { write(impressumPath(), impressumPage()); urls.push({ path: impressumPath(), alts: null }); }
