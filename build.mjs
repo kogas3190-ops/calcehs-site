@@ -140,6 +140,13 @@ function runTests() {
   r = run('trir', { cases: 5, hours: 250000 }); expect('trir 5 cases 250k h', r.rate, '4.00'); expect('trir 5 cases vs', r.vs, '173.9');
   expect('trir zero cases', run('trir', { cases: 0 }).rate, '0.00');
   expect('trir zero hours', run('trir', { hours: 0 }), null);
+  // wbgt: NIOSH 2016-106 formulas (outdoor 0.7/0.2/0.1, indoor 0.7/0.3); flag bands per Wikipedia/NIOSH Table 8-1; independent arithmetic (2026-12-20)
+  r = run('wbgt'); expect('wbgt outdoor C', r.wbgt, '28.7'); expect('wbgt outdoor C flag', r.flag, 'Green (low)');
+  r = run('wbgt', { mode: 'in' }); expect('wbgt indoor C', r.wbgt, '29.5'); expect('wbgt indoor C flag', r.flag, 'Yellow (moderate)');
+  r = run('wbgt', { unit: 'f', tw: 77, tg: 104, td: 90 }); expect('wbgt outdoor F', r.wbgt, '83.7'); expect('wbgt outdoor F flag', r.flag, 'Green (low)');
+  r = run('wbgt', { mode: 'in', unit: 'f', tw: 80, tg: 110 }); expect('wbgt indoor F', r.wbgt, '89.0'); expect('wbgt indoor F flag', r.flag, 'Red (severe)');
+  r = run('wbgt', { tw: 30, tg: 45, td: 38 }); expect('wbgt extreme', r.wbgt, '33.8'); expect('wbgt extreme flag', r.flag, 'Black (extreme)');
+  r = run('wbgt', { tw: 20, tg: 25, td: 25 }); expect('wbgt low', r.wbgt, '21.5'); expect('wbgt low flag', r.flag, 'White (below the low band)');
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

@@ -2233,6 +2233,82 @@ export const CALCS = [
     ],
     related: ['twa', 'ndose', 'mix', 'ach'],
   },
+  // wbgt ---------------------------------------------------------------------
+  {
+    id: 'wbgt',
+    verified: '2026-12-20', updated: '2026-12-20',
+    slug: L('wbgt-calculator', 'wbgt-rechner'),
+    nav: L('WBGT (heat stress)', 'WBGT (Hitzebelastung)'),
+    short: L('Calculate the wet-bulb globe temperature (WBGT) from natural wet-bulb, globe and air temperature, outdoors in sun or indoors.',
+             'Den WBGT-Index aus natürlicher Feuchtkugel-, Globe- und Lufttemperatur berechnen, im Freien bei Sonne oder in Innenräumen.'),
+    title: L('WBGT Calculator – Wet Bulb Globe Temperature (Outdoor and Indoor)', 'WBGT-Rechner – Wet Bulb Globe Temperature (außen und innen)'),
+    h1: L('WBGT calculator (wet bulb globe temperature)', 'WBGT-Rechner (Wet Bulb Globe Temperature)'),
+    desc: L('Calculate WBGT in °C or °F: outdoors 0.7 × wet bulb + 0.2 × globe + 0.1 × air, indoors 0.7 × wet bulb + 0.3 × globe. Example: 25, 40 and 32 °C give 28.7 °C.',
+            'WBGT in °C oder °F berechnen: außen 0,7 × Feuchtkugel + 0,2 × Globe + 0,1 × Luft, innen 0,7 × Feuchtkugel + 0,3 × Globe. Beispiel: 25, 40 und 32 °C ergeben 28,7 °C.'),
+    lead: L('The wet-bulb globe temperature combines humidity, radiant heat and air temperature into one number that is used to judge heat stress at work. Enter the three readings from a WBGT meter or the three sensors, choose outdoor or indoor, and read the index and the heat category it falls in.',
+            'Der WBGT-Index fasst Luftfeuchte, Strahlungswärme und Lufttemperatur in einer Zahl zusammen, mit der Hitzebelastung am Arbeitsplatz beurteilt wird. Geben Sie die drei Messwerte eines WBGT-Messgeräts oder der drei Fühler ein, wählen Sie außen oder innen und lesen Sie Index und Hitzekategorie ab.'),
+    fields: [
+      { id: 'mode', type: 'select', def: 'out', span: true, label: L('Setting', 'Situation'),
+        options: [{ v: 'out', t: L('Outdoors in sunshine', 'Im Freien bei Sonne') }, { v: 'in', t: L('Indoors, or outdoors without a solar load', 'Innen oder im Freien ohne Sonneneinstrahlung') }] },
+      { id: 'unit', type: 'select', def: 'c', label: L('Temperature unit', 'Temperatureinheit'),
+        options: [{ v: 'c', t: L('°C', '°C') }, { v: 'f', t: L('°F', '°F') }] },
+      { id: 'tw', type: 'number', def: 25, label: L('Natural wet-bulb temperature', 'Natürliche Feuchtkugeltemperatur') },
+      { id: 'tg', type: 'number', def: 40, label: L('Globe temperature', 'Globetemperatur') },
+      { id: 'td', type: 'number', def: 32, label: L('Air (dry-bulb) temperature, outdoors only', 'Lufttemperatur (trocken), nur im Freien') },
+    ],
+    rows: { wbgt: L('WBGT', 'WBGT'), flag: L('Heat category (US military flag)', 'Hitzekategorie (US-Militärflagge)') },
+    compute: function (v, F) {
+      if (v.tw === null || v.tg === null) return null;
+      var out = v.mode !== 'in';
+      if (out && v.td === null) return null;
+      var w = out ? 0.7 * v.tw + 0.2 * v.tg + 0.1 * v.td : 0.7 * v.tw + 0.3 * v.tg;
+      var r = Math.round(w * 10) / 10;
+      var f = v.unit === 'f';
+      var cut = f ? [82, 85, 88, 90] : [27.8, 29.5, 31.1, 32.2];
+      var cat = r < cut[0] ? 'White (below the low band)' : r < cut[1] ? 'Green (low)' : r < cut[2] ? 'Yellow (moderate)' : r < cut[3] ? 'Red (severe)' : 'Black (extreme)';
+      return [
+        { k: 'wbgt', v: F(w, 1), u: f ? '°F' : '°C' },
+        { k: 'flag', v: cat, u: '' },
+      ];
+    },
+    how: L([
+      `Outdoors in sunshine the index is WBGT = 0.7 × natural wet-bulb + 0.2 × globe + 0.1 × air temperature. Indoors, or outdoors without a solar load, the air temperature drops out and the index is WBGT = 0.7 × natural wet-bulb + 0.3 × globe. The weights add up to one, so the formula works in °C or °F as long as all three readings use the same unit.`,
+      `The natural wet-bulb reading carries humidity and air movement, the black globe reflects radiant heat, and the dry-bulb air temperature only matters in sunshine. Use a natural (unventilated) wet bulb and a standard black globe. A psychrometric wet-bulb from a fan-ventilated sling psychrometer is not the same measurement and gives a different result.`,
+      `The result is the raw index. Clothing, work rate and acclimatization change what is acceptable, and these are handled with adjustments and limit values from NIOSH, ACGIH or ISO 7243, not by this formula. The heat category shown here follows the US military flag bands used in the NIOSH criteria document for fluid replacement: below 82 °F (27.8 °C) white, 82–84.9 °F green, 85–87.9 °F yellow, 88–89.9 °F red and 90 °F (32.2 °C) or more black.`,
+    ], [
+      `Im Freien bei Sonne gilt WBGT = 0,7 × natürliche Feuchtkugel + 0,2 × Globe + 0,1 × Lufttemperatur. Innen oder im Freien ohne Sonneneinstrahlung entfällt die Lufttemperatur, es gilt WBGT = 0,7 × natürliche Feuchtkugel + 0,3 × Globe. Die Gewichte ergeben zusammen eins, die Formel gilt daher in °C wie in °F, solange alle drei Messwerte dieselbe Einheit haben.`,
+      `Die natürliche Feuchtkugel erfasst Luftfeuchte und Luftbewegung, das schwarze Globe die Strahlungswärme, und die trockene Lufttemperatur zählt nur bei Sonne. Verwenden Sie eine natürliche (unbelüftete) Feuchtkugel und ein Standard-Schwarzkugelthermometer. Eine psychrometrische Feuchtkugel aus einem belüfteten Schleuderpsychrometer ist nicht dieselbe Messung und liefert ein anderes Ergebnis.`,
+      `Das Ergebnis ist der Rohwert. Kleidung, Arbeitsintensität und Akklimatisierung verändern das Zulässige und werden über Korrekturen und Grenzwerte von NIOSH, ACGIH oder ISO 7243 berücksichtigt, nicht über diese Formel. Die angezeigte Hitzekategorie folgt den Flaggenbereichen des US-Militärs, die auch im NIOSH-Kriteriendokument für die Flüssigkeitszufuhr verwendet werden: unter 82 °F (27,8 °C) weiß, 82–84,9 °F grün, 85–87,9 °F gelb, 88–89,9 °F rot und ab 90 °F (32,2 °C) schwarz.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `Outdoors in sunshine with a natural wet-bulb of 25 °C, a globe of 40 °C and an air temperature of 32 °C the index is {wbgt}, category {flag}. The same readings indoors give 0.7 × 25 + 0.3 × 40 = 29.5 °C, which is in the yellow band. In °F, 77, 104 and 90 °F outdoors give 83.7 °F.`,
+      `Im Freien bei Sonne mit natürlicher Feuchtkugel 25 °C, Globe 40 °C und Lufttemperatur 32 °C beträgt der Index {wbgt}, Kategorie {flag}. Dieselben Messwerte innen ergeben 0,7 × 25 + 0,3 × 40 = 29,5 °C, das liegt im gelben Bereich. In °F ergeben 77, 104 und 90 °F im Freien 83,7 °F.`) },
+    mistakes: L([
+      `Do not use a ventilated or psychrometric wet-bulb value. The formula needs the natural wet-bulb.`,
+      `Do not use the outdoor formula in the shade or indoors. Use the indoor formula when there is no solar load.`,
+      `Do not mix °C and °F between the three readings.`,
+      `Do not treat the heat category as a work limit. Work/rest schedules depend on workload, clothing and acclimatization, so use the limit values of your standard.`,
+    ], [
+      `Keine belüftete oder psychrometrische Feuchtkugeltemperatur verwenden. Die Formel braucht die natürliche Feuchtkugel.`,
+      `Die Außenformel nicht im Schatten oder innen verwenden. Ohne Sonneneinstrahlung gilt die Innenformel.`,
+      `°C und °F nicht zwischen den drei Messwerten mischen.`,
+      `Die Hitzekategorie nicht als Arbeitsgrenze lesen. Arbeits-/Ruhezeiten hängen von Arbeitsschwere, Kleidung und Akklimatisierung ab, nutzen Sie also die Grenzwerte Ihrer Norm.`,
+    ]),
+    faq: L([
+      { q: 'How do I calculate WBGT?', a: 'Outdoors in sunshine: 0.7 × natural wet-bulb + 0.2 × globe + 0.1 × air temperature. Indoors or without sun: 0.7 × natural wet-bulb + 0.3 × globe. For 25, 40 and 32 °C outdoors that is 17.5 + 8 + 3.2 = 28.7 °C.' },
+      { q: 'Can I use WBGT in °F?', a: 'Yes. The weights add up to one, so the same formula works in °C or °F if all three readings use the same unit. 77, 104 and 90 °F outdoors give 83.7 °F.' },
+      { q: 'What is the difference between WBGT and the heat index?', a: 'WBGT also includes radiant heat from the sun or hot equipment through the globe reading, while the heat index uses only air temperature and humidity. WBGT is the index used by NIOSH, OSHA and ACGIH for workplace heat stress.' },
+    ], [
+      { q: 'Wie berechne ich den WBGT?', a: 'Im Freien bei Sonne: 0,7 × natürliche Feuchtkugel + 0,2 × Globe + 0,1 × Lufttemperatur. Innen oder ohne Sonne: 0,7 × natürliche Feuchtkugel + 0,3 × Globe. Für 25, 40 und 32 °C im Freien ergibt das 17,5 + 8 + 3,2 = 28,7 °C.' },
+      { q: 'Kann ich den WBGT in °F verwenden?', a: 'Ja. Die Gewichte ergeben zusammen eins, dieselbe Formel gilt in °C oder °F, wenn alle drei Messwerte dieselbe Einheit haben. 77, 104 und 90 °F im Freien ergeben 83,7 °F.' },
+      { q: 'Was unterscheidet WBGT vom Hitzeindex?', a: 'Der WBGT berücksichtigt über die Globetemperatur auch Strahlungswärme von Sonne oder heißen Anlagen, der Hitzeindex nur Lufttemperatur und Feuchte. Der WBGT ist der Index, den NIOSH, OSHA und ACGIH für die Hitzebelastung am Arbeitsplatz verwenden.' },
+    ]),
+    sources: [
+      { t: 'NIOSH Criteria for a Recommended Standard: Occupational Exposure to Heat and Hot Environments (2016-106): WBGT indoors = 0.7 tnwb + 0.3 tg, outdoors = 0.7 tnwb + 0.2 tg + 0.1 ta; Table 8-1 WBGT bands in °F', u: 'https://www.cdc.gov/niosh/docs/2016-106/pdfs/2016-106.pdf' },
+      { t: 'Wet-bulb globe temperature: sensors, formulas, ISO 7243 and heat flag colors by WBGT (Wikipedia, secondary source; its indoor formula text shows air temperature, which differs from the NIOSH formula above, so the NIOSH formula is used)', u: 'https://en.wikipedia.org/wiki/Wet-bulb_globe_temperature' },
+    ],
+    related: ['twa', 'trir', 'ach', 'duct'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -2241,7 +2317,7 @@ export const CALCS = [
 export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate', 'btu'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
-  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct'] },
+  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
   { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir'] },

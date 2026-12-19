@@ -268,6 +268,14 @@ export const EXPLAIN = {
     summary: L('The rate is the case count scaled to 200,000 hours, the yearly hours of 100 full-time workers.{1} Use the hours actually worked, and divide by 2,000 for full-time equivalents.{2} Compare only with a rate that counts the same cases over the same period.{3}',
                'Die Rate rechnet die Fallzahl auf 200.000 Stunden hoch, die Jahresstunden von 100 Vollzeitkräften.{1} Die tatsächlich geleisteten Stunden verwenden und für Vollzeitäquivalente durch 2.000 teilen.{2} Nur mit einer Rate vergleichen, die dieselben Fälle im selben Zeitraum zählt.{3}'),
   },
+  wbgt: {
+    math: [eq(v('WBGT', 'out'), eqs, mn('0.7'), v('t', 'nwb'), plus, mn('0.2'), v('t', 'g'), plus, mn('0.1'), v('t', 'a')), eq(v('WBGT', 'in'), eqs, mn('0.7'), v('t', 'nwb'), plus, mn('0.3'), v('t', 'g'))],
+    where: L(
+      [[sym(v('t', 'nwb')), 'natural wet-bulb temperature'], [sym(v('t', 'g')), 'black globe temperature'], [sym(v('t', 'a')), 'air (dry-bulb) temperature, used outdoors in sunshine only']],
+      [[sym(v('t', 'nwb')), 'natürliche Feuchtkugeltemperatur'], [sym(v('t', 'g')), 'Schwarzkugel-(Globe-)Temperatur'], [sym(v('t', 'a')), 'Lufttemperatur (trocken), nur im Freien bei Sonne verwendet']]),
+    summary: L('Outdoors in sun the index weights wet-bulb 0.7, globe 0.2 and air 0.1; indoors it is wet-bulb 0.7 and globe 0.3.{1} The wet bulb must be the natural, unventilated one.{2} The result is the raw index; clothing, workload and acclimatization are handled by the limit values.{3}',
+               'Im Freien bei Sonne gewichtet der Index Feuchtkugel 0,7, Globe 0,2 und Luft 0,1; innen sind es Feuchtkugel 0,7 und Globe 0,3.{1} Die Feuchtkugel muss die natürliche, unbelüftete sein.{2} Das Ergebnis ist der Rohwert; Kleidung, Arbeitsintensität und Akklimatisierung regeln die Grenzwerte.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),
