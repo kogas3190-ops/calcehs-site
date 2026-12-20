@@ -147,6 +147,13 @@ function runTests() {
   r = run('wbgt', { mode: 'in', unit: 'f', tw: 80, tg: 110 }); expect('wbgt indoor F', r.wbgt, '89.0'); expect('wbgt indoor F flag', r.flag, 'Red (severe)');
   r = run('wbgt', { tw: 30, tg: 45, td: 38 }); expect('wbgt extreme', r.wbgt, '33.8'); expect('wbgt extreme flag', r.flag, 'Black (extreme)');
   r = run('wbgt', { tw: 20, tg: 25, td: 25 }); expect('wbgt low', r.wbgt, '21.5'); expect('wbgt low flag', r.flag, 'White (below the low band)');
+  // nrr: derating per Wikipedia (OSHA half; NIOSH 25/50/70 %); dual +5 dB on the higher NRR; independent arithmetic (2026-12-21)
+  r = run('nrr'); expect('nrr osha att', r.att, '12.50'); expect('nrr osha prot', r.prot, '82.50'); expect('nrr osha margin', r.margin, '2.50');
+  r = run('nrr', { type: 'muff' }); expect('nrr muff att', r.att, '18.75'); expect('nrr muff prot', r.prot, '76.25');
+  r = run('nrr', { type: 'form' }); expect('nrr formable att', r.att, '12.50');
+  r = run('nrr', { type: 'pre' }); expect('nrr pre-formed att', r.att, '7.50'); expect('nrr pre-formed prot', r.prot, '87.50'); expect('nrr pre-formed margin', r.margin, '-2.50');
+  r = run('nrr', { type: 'muff', nrr2: 20 }); expect('nrr dual base', r.base, '30.0'); expect('nrr dual att', r.att, '22.50'); expect('nrr dual prot', r.prot, '72.50');
+  expect('nrr negative nrr', run('nrr', { nrr: -1 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

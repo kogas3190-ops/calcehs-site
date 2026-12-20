@@ -2309,6 +2309,81 @@ export const CALCS = [
     ],
     related: ['twa', 'trir', 'ach', 'duct'],
   },
+  // nrr ----------------------------------------------------------------------
+  {
+    id: 'nrr',
+    verified: '2026-12-21', updated: '2026-12-21',
+    slug: L('hearing-protection-nrr-calculator', 'gehoerschutz-nrr-rechner'),
+    nav: L('Hearing protection NRR', 'Gehörschutz NRR'),
+    short: L('Estimate the real noise reduction of earplugs or earmuffs from the NRR with OSHA or NIOSH derating, and the resulting level at the ear.',
+             'Die reale Dämmung von Gehörschutz aus dem NRR mit OSHA- oder NIOSH-Abschlag schätzen und den resultierenden Pegel am Ohr berechnen.'),
+    title: L('Hearing Protection NRR Calculator – OSHA and NIOSH Derating', 'Gehörschutz-NRR-Rechner – Abschlag nach OSHA und NIOSH'),
+    h1: L('Hearing protection NRR calculator (OSHA and NIOSH derating)', 'Gehörschutz-NRR-Rechner (Abschlag nach OSHA und NIOSH)'),
+    desc: L('Estimate protected noise level from the NRR with OSHA (half) or NIOSH derating (25 % muffs, 50 % formable plugs, 70 % other plugs). NRR 25 at 95 dBA gives 82.5 dBA with OSHA.',
+            'Geschützten Pegel aus dem NRR mit OSHA-Abschlag (halb) oder NIOSH-Abschlag (25 % Kapsel, 50 % formbar, 70 % sonst) schätzen. NRR 25 bei 95 dBA ergibt mit OSHA 82,5 dBA.'),
+    lead: L('The noise reduction rating printed on a hearing protector is a laboratory value, and real wearers get less. OSHA and NIOSH therefore reduce the rating before it is used. Enter the noise level and the NRR, choose the derating method, and see the attenuation you can count on and the level that reaches the ear.',
+            'Der auf dem Gehörschutz aufgedruckte Noise Reduction Rating ist ein Laborwert, in der Praxis erreichen Träger weniger. OSHA und NIOSH verringern den Wert deshalb, bevor er verwendet wird. Geben Sie Lärmpegel und NRR ein, wählen Sie das Abschlagsverfahren, dann sehen Sie die anrechenbare Dämmung und den Pegel am Ohr.'),
+    fields: [
+      { id: 'lvl', type: 'number', def: 95, label: L('Noise level, dBA', 'Lärmpegel, dB(A)') },
+      { id: 'nrr', type: 'number', def: 25, label: L('NRR of the protector, dB', 'NRR des Gehörschützers, dB') },
+      { id: 'type', type: 'select', def: 'osha', span: true, label: L('Derating method', 'Abschlagsverfahren'),
+        options: [{ v: 'osha', t: L('OSHA: half of the NRR', 'OSHA: die Hälfte des NRR') }, { v: 'muff', t: L('NIOSH: earmuffs, minus 25 %', 'NIOSH: Kapselgehörschutz, minus 25 %') }, { v: 'form', t: L('NIOSH: formable earplugs, minus 50 %', 'NIOSH: formbare Stöpsel, minus 50 %') }, { v: 'pre', t: L('NIOSH: other (pre-formed) earplugs, minus 70 %', 'NIOSH: sonstige (vorgeformte) Stöpsel, minus 70 %') }] },
+      { id: 'nrr2', type: 'number', def: 0, label: L('NRR of a second protector worn with it, dB (0 = none)', 'NRR eines zweiten, zusätzlich getragenen Gehörschützers, dB (0 = keiner)') },
+    ],
+    rows: { att: L('Attenuation to count on', 'Anrechenbare Dämmung'), prot: L('Level at the ear', 'Pegel am Ohr'), margin: L('Margin below 85 dBA', 'Abstand unter 85 dB(A)'), base: L('Rating used before derating', 'Wert vor dem Abschlag') },
+    compute: function (v, F) {
+      if (v.lvl === null || v.nrr === null || v.nrr < 0 || v.lvl < 0) return null;
+      var n2 = v.nrr2 === null ? 0 : v.nrr2;
+      if (n2 < 0) return null;
+      var base = n2 > 0 ? Math.max(v.nrr, n2) + 5 : v.nrr;
+      var fac = v.type === 'muff' ? 0.75 : v.type === 'form' ? 0.5 : v.type === 'pre' ? 0.3 : 0.5;
+      var att = base * fac;
+      var prot = v.lvl - att;
+      return [
+        { k: 'prot', v: F(prot, 2), u: 'dBA' },
+        { k: 'att', v: F(att, 2), u: 'dB', minor: true },
+        { k: 'margin', v: F(85 - prot, 2), u: 'dB', minor: true },
+        { k: 'base', v: F(base, 1), u: 'dB', minor: true },
+      ];
+    },
+    how: L([
+      `A hearing protector is labelled with a noise reduction rating, the NRR, which comes from a laboratory test with carefully fitted devices. Real wearers get less, so the rating is derated: protected level = noise level − NRR × derating factor. OSHA applies half of the NRR. NIOSH reduces it by 25 % for earmuffs, by 50 % for formable earplugs and by 70 % for all other earplugs.`,
+      `When two protectors are worn together, for example earplugs under earmuffs, the ratings are not added. A rule of thumb is to add 5 dB to the higher of the two ratings. This calculator then applies the selected derating to that combined value. The sources do not say how the two steps should be combined, so check what your hearing conservation program prescribes.`,
+      `Adequate protection brings the exposure below 85 dBA over an 8-hour shift, which is the margin shown. The result is an estimate for a typical wearer: the label value comes from a laboratory test and no derating predicts the attenuation of a particular model for a particular worker. Another point is the frequency weighting. The NRR was developed for C-weighted levels, and many workplace levels are given in dBA, so check whether your method needs a weighting correction; none is applied here.`,
+    ], [
+      `Ein Gehörschützer trägt einen Noise Reduction Rating, den NRR, der aus einem Labortest mit sorgfältig angepassten Geräten stammt. Reale Träger erreichen weniger, deshalb wird der Wert abgeschlagen: geschützter Pegel = Lärmpegel − NRR × Abschlagsfaktor. OSHA verwendet die Hälfte des NRR. NIOSH zieht 25 % für Kapselgehörschutz, 50 % für formbare Gehörschutzstöpsel und 70 % für alle anderen Stöpsel ab.`,
+      `Werden zwei Schützer gemeinsam getragen, etwa Stöpsel unter Kapseln, addieren sich die Werte nicht. Als Faustregel gibt man 5 dB auf den höheren der beiden Werte. Der Rechner wendet den gewählten Abschlag dann auf diesen kombinierten Wert an. Die Quellen sagen nicht, wie beide Schritte zu kombinieren sind, prüfen Sie also die Vorgabe Ihres Gehörschutzprogramms.`,
+      `Ausreichender Schutz bringt die Belastung über eine 8-Stunden-Schicht unter 85 dB(A), das ist der angezeigte Abstand. Das Ergebnis ist eine Schätzung für einen typischen Träger: Der Etikettenwert stammt aus einem Labortest, und kein Abschlag sagt die Dämmung eines bestimmten Modells für einen bestimmten Beschäftigten voraus. Ein weiterer Punkt ist die Frequenzbewertung. Der NRR wurde für C-bewertete Pegel entwickelt, viele Arbeitsplatzpegel liegen aber in dB(A) vor, prüfen Sie also, ob Ihr Verfahren eine Bewertungskorrektur verlangt; hier wird keine angewendet.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `At 95 dBA with an NRR 25 protector and OSHA derating, the attenuation to count on is {att}, so the level at the ear is {prot} and the margin below 85 dBA is {margin}. With NIOSH derating for earmuffs the attenuation is 18.75 dB and the level 76.25 dBA. Earplugs with NRR 25 under earmuffs with NRR 20 start from 30 dB (25 + 5) before derating.`,
+      `Bei 95 dB(A) mit einem Schützer NRR 25 und OSHA-Abschlag beträgt die anrechenbare Dämmung {att}, der Pegel am Ohr {prot} und der Abstand unter 85 dB(A) {margin}. Mit NIOSH-Abschlag für Kapselgehörschutz sind es 18,75 dB Dämmung und 76,25 dB(A). Stöpsel mit NRR 25 unter Kapseln mit NRR 20 starten vor dem Abschlag bei 30 dB (25 + 5).`) },
+    mistakes: L([
+      `Do not subtract the full NRR from the noise level. The label value is a laboratory best case.`,
+      `Do not add the NRR of two protectors. Two protectors give much less than the sum.`,
+      `Do not use the result as a guarantee for one worker. Fit and use change the real attenuation a lot.`,
+      `Do not forget the weighting. The NRR is based on C-weighted levels, and your measurement may be in dBA.`,
+    ], [
+      `Nicht den vollen NRR vom Lärmpegel abziehen. Der Etikettenwert ist ein Laborbestfall.`,
+      `Die NRR zweier Schützer nicht addieren. Zwei Schützer ergeben deutlich weniger als die Summe.`,
+      `Das Ergebnis nicht als Garantie für einen einzelnen Beschäftigten lesen. Sitz und Anwendung verändern die reale Dämmung stark.`,
+      `Die Bewertung nicht vergessen. Der NRR beruht auf C-bewerteten Pegeln, Ihre Messung kann in dB(A) vorliegen.`,
+    ]),
+    faq: L([
+      { q: 'How do I derate an NRR?', a: 'OSHA uses half of the NRR. NIOSH reduces the NRR by 25 % for earmuffs, 50 % for formable earplugs and 70 % for other earplugs. An NRR 25 earmuff then counts as 25 × 0.75 = 18.75 dB.' },
+      { q: 'How much do two hearing protectors give?', a: 'Not the sum of the two ratings. A rule of thumb is to add 5 dB to the higher NRR, so NRR 25 earplugs under NRR 20 earmuffs are estimated at 30 dB before any derating.' },
+      { q: 'Is 85 dBA the target at the ear?', a: 'Adequate protection reduces the exposure to below 85 dBA over an average 8-hour shift, so the protected level should be at or under 85 dBA. OSHA sets the action level at 85 dBA and the permissible exposure limit at 90 dBA.' },
+    ], [
+      { q: 'Wie schlage ich einen NRR ab?', a: 'OSHA nimmt die Hälfte des NRR. NIOSH zieht 25 % für Kapselgehörschutz, 50 % für formbare Stöpsel und 70 % für andere Stöpsel ab. Ein Kapselgehörschutz mit NRR 25 zählt dann 25 × 0,75 = 18,75 dB.' },
+      { q: 'Wie viel bringen zwei Gehörschützer zusammen?', a: 'Nicht die Summe der beiden Werte. Als Faustregel gibt man 5 dB auf den höheren NRR, Stöpsel NRR 25 unter Kapseln NRR 20 werden also vor jedem Abschlag auf 30 dB geschätzt.' },
+      { q: 'Ist 85 dB(A) das Ziel am Ohr?', a: 'Ausreichender Schutz senkt die Belastung über eine durchschnittliche 8-Stunden-Schicht unter 85 dB(A), der geschützte Pegel sollte also bei höchstens 85 dB(A) liegen. OSHA setzt den Auslösewert bei 85 dB(A) und den zulässigen Expositionswert bei 90 dB(A).' },
+    ]),
+    sources: [
+      { t: 'Hearing protection device: NRR, OSHA half derating, NIOSH 25/50/70 % derating (citing NIOSH 98-126), 85 dBA adequate protection, OSHA action level 85 and PEL 90 dBA (Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/Hearing_protection_device' },
+      { t: 'Earmuffs: dual protection is not the sum of the NRRs, add 5 dB to the higher NRR (CSA Z94.2, via Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/Earmuffs' },
+    ],
+    related: ['ndose', 'db', 'bg', 'twa'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -2318,7 +2393,7 @@ export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate', 'btu'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt'] },
-  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl'] },
+  { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
   { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir'] },
 ];

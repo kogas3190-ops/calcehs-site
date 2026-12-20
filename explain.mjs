@@ -276,6 +276,14 @@ export const EXPLAIN = {
     summary: L('Outdoors in sun the index weights wet-bulb 0.7, globe 0.2 and air 0.1; indoors it is wet-bulb 0.7 and globe 0.3.{1} The wet bulb must be the natural, unventilated one.{2} The result is the raw index; clothing, workload and acclimatization are handled by the limit values.{3}',
                'Im Freien bei Sonne gewichtet der Index Feuchtkugel 0,7, Globe 0,2 und Luft 0,1; innen sind es Feuchtkugel 0,7 und Globe 0,3.{1} Die Feuchtkugel muss die natürliche, unbelüftete sein.{2} Das Ergebnis ist der Rohwert; Kleidung, Arbeitsintensität und Akklimatisierung regeln die Grenzwerte.{3}'),
   },
+  nrr: {
+    math: [eq(v('L', 'ear'), eqs, mi('L'), minus, tx('NRR'), times, mi('f'))],
+    where: L(
+      [[sym(v('L', 'ear')), 'protected level at the ear, dBA'], [sym(mi('L')), 'workplace noise level, dBA'], [sym(tx('NRR')), 'noise reduction rating on the label, dB'], [sym(mi('f')), 'derating factor: 0.5 (OSHA), 0.75 (muffs), 0.5 (formable plugs), 0.3 (other plugs) (NIOSH)']],
+      [[sym(v('L', 'ear')), 'geschützter Pegel am Ohr, dB(A)'], [sym(mi('L')), 'Arbeitsplatz-Lärmpegel, dB(A)'], [sym(tx('NRR')), 'Noise Reduction Rating vom Etikett, dB'], [sym(mi('f')), 'Abschlagsfaktor: 0,5 (OSHA), 0,75 (Kapsel), 0,5 (formbare Stöpsel), 0,3 (sonstige Stöpsel) (NIOSH)']]),
+    summary: L('The label NRR is derated before use, to half for OSHA or by 25, 50 or 70 % for NIOSH depending on the device.{1} Two protectors give the higher NRR plus 5 dB, not the sum.{2} The goal is a level under 85 dBA, and the result is an estimate for a typical wearer.{3}',
+               'Der NRR vom Etikett wird vor der Verwendung abgeschlagen, bei OSHA auf die Hälfte, bei NIOSH je nach Gerät um 25, 50 oder 70 %.{1} Zwei Schützer ergeben den höheren NRR plus 5 dB, nicht die Summe.{2} Ziel ist ein Pegel unter 85 dB(A), das Ergebnis ist eine Schätzung für einen typischen Träger.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),
