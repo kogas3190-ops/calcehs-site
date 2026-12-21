@@ -2307,7 +2307,7 @@ export const CALCS = [
       { t: 'NIOSH Criteria for a Recommended Standard: Occupational Exposure to Heat and Hot Environments (2016-106): WBGT indoors = 0.7 tnwb + 0.3 tg, outdoors = 0.7 tnwb + 0.2 tg + 0.1 ta; Table 8-1 WBGT bands in °F', u: 'https://www.cdc.gov/niosh/docs/2016-106/pdfs/2016-106.pdf' },
       { t: 'Wet-bulb globe temperature: sensors, formulas, ISO 7243 and heat flag colors by WBGT (Wikipedia, secondary source; its indoor formula text shows air temperature, which differs from the NIOSH formula above, so the NIOSH formula is used)', u: 'https://en.wikipedia.org/wiki/Wet-bulb_globe_temperature' },
     ],
-    related: ['twa', 'trir', 'ach', 'duct'],
+    related: ['hsl', 'twa', 'trir', 'ach'],
   },
   // nrr ----------------------------------------------------------------------
   {
@@ -2384,6 +2384,79 @@ export const CALCS = [
     ],
     related: ['ndose', 'db', 'bg', 'twa'],
   },
+  // hsl ----------------------------------------------------------------------
+  {
+    id: 'hsl',
+    verified: '2026-12-22', updated: '2026-12-22',
+    slug: L('niosh-heat-stress-limit-calculator', 'niosh-hitzebelastung-grenzwert-rechner'),
+    nav: L('NIOSH heat limits (REL, RAL)', 'NIOSH-Hitzegrenzwerte (REL, RAL)'),
+    short: L('Calculate the NIOSH heat stress limits REL and RAL in WBGT from the metabolic rate, with a clothing adjustment, and compare them with a measured WBGT.',
+             'Die NIOSH-Hitzegrenzwerte REL und RAL als WBGT aus der Stoffwechselrate berechnen, mit Kleidungskorrektur, und mit einem gemessenen WBGT vergleichen.'),
+    title: L('NIOSH Heat Stress Limit Calculator – REL and RAL from Metabolic Rate', 'NIOSH-Hitzebelastung-Grenzwertrechner – REL und RAL aus der Stoffwechselrate'),
+    h1: L('NIOSH heat stress limit calculator (REL and RAL, WBGT)', 'NIOSH-Grenzwertrechner Hitzebelastung (REL und RAL, WBGT)'),
+    desc: L('Calculate the NIOSH RAL = 59.9 − 14.1 log₁₀ M and REL = 56.7 − 11.5 log₁₀ M in °C-WBGT from metabolic rate M in watts. Example: 300 W gives REL 28.2 °C and RAL 25.0 °C.',
+            'NIOSH-RAL = 59,9 − 14,1 log₁₀ M und REL = 56,7 − 11,5 log₁₀ M in °C-WBGT aus der Stoffwechselrate M in Watt berechnen. Beispiel: 300 W ergibt REL 28,2 °C und RAL 25,0 °C.'),
+    lead: L('NIOSH sets heat stress limits as a WBGT value that depends on how hard people work: the harder the work, the lower the limit. The Recommended Exposure Limit (REL) is for acclimatized workers and the Recommended Alert Limit (RAL) for unacclimatized workers. Enter the metabolic rate and the clothing, and compare the limits with the WBGT you measured.',
+            'NIOSH legt Hitzebelastungsgrenzen als WBGT-Wert fest, der von der Arbeitsschwere abhängt: Je schwerer die Arbeit, desto niedriger der Grenzwert. Der Recommended Exposure Limit (REL) gilt für akklimatisierte, der Recommended Alert Limit (RAL) für nicht akklimatisierte Beschäftigte. Geben Sie Stoffwechselrate und Kleidung ein und vergleichen Sie die Grenzwerte mit Ihrem gemessenen WBGT.'),
+    fields: [
+      { id: 'm', type: 'number', def: 300, label: L('Metabolic rate M, W', 'Stoffwechselrate M, W') },
+      { id: 'clo', type: 'select', def: '0', span: true, label: L('Clothing', 'Kleidung'),
+        options: [{ v: '0', t: L('One-layer work clothes (no adjustment)', 'Einlagige Arbeitskleidung (keine Korrektur)') }, { v: '2', t: L('Two-layer clothing ensemble (limits lowered by 2 °C)', 'Zweilagige Kleidung (Grenzwerte um 2 °C gesenkt)') }, { v: '4', t: L('Partly vapor-impermeable clothing, aprons, leggings or gauntlets (lowered by 4 °C)', 'Teilweise dampfundurchlässige Kleidung, Schürzen, Beinlinge oder Handschuhe (um 4 °C gesenkt)') }] },
+      { id: 'w', type: 'number', def: 27, label: L('Measured WBGT, °C', 'Gemessener WBGT, °C') },
+    ],
+    rows: { rel: L('REL (acclimatized workers)', 'REL (akklimatisierte Beschäftigte)'), ral: L('RAL (unacclimatized workers)', 'RAL (nicht akklimatisierte Beschäftigte)'), relm: L('Margin to the REL', 'Abstand zum REL'), ralm: L('Margin to the RAL', 'Abstand zum RAL'), relf: L('REL in °F', 'REL in °F'), ralf: L('RAL in °F', 'RAL in °F') },
+    compute: function (v, F) {
+      if (v.m === null || v.w === null || v.m <= 0) return null;
+      var adj = v.clo === '2' ? 2 : v.clo === '4' ? 4 : 0;
+      var lg = Math.log(v.m) / Math.LN10;
+      var rel = 56.7 - 11.5 * lg - adj;
+      var ral = 59.9 - 14.1 * lg - adj;
+      return [
+        { k: 'rel', v: F(rel, 1), u: '°C-WBGT' },
+        { k: 'ral', v: F(ral, 1), u: '°C-WBGT' },
+        { k: 'relm', v: F(rel - v.w, 1), u: '°C', minor: true },
+        { k: 'ralm', v: F(ral - v.w, 1), u: '°C', minor: true },
+        { k: 'relf', v: F(rel * 1.8 + 32, 1), u: '°F-WBGT', minor: true },
+        { k: 'ralf', v: F(ral * 1.8 + 32, 1), u: '°F-WBGT', minor: true },
+      ];
+    },
+    how: L([
+      `NIOSH gives the heat stress limits as equations of the metabolic rate M in watts, in °C of WBGT: RAL = 59.9 − 14.1 log<sub>10</sub> M and REL = 56.7 − 11.5 log<sub>10</sub> M. The REL is the exposure limit for acclimatized workers and the RAL the alert limit for unacclimatized workers. Because the logarithm of M enters, the limit falls as work gets harder, and the RAL is always the lower of the two.`,
+      `The limits are meant for healthy workers in conventional one-layer work clothing. NIOSH suggests lowering the RAL and REL by 2 °C for a two-layer ensemble and by 4 °C for partly vapor-impermeable clothing or protective aprons, leggings or gauntlets, and it states that these corrections are scientific judgments that have not been substantiated by controlled laboratory studies. The calculator applies them as a subtraction from both limits.`,
+      `Compare the limits with a measured WBGT: a positive margin means the measured value is below the limit. The metabolic rate is the estimate that matters most, and the same document also shows limits for shorter work periods per hour (60, 45, 30 and 15 minutes) that this calculator does not compute. The limits are a screening tool and not a substitute for the full standard, a heat illness prevention program and medical judgment.`,
+    ], [
+      `NIOSH gibt die Hitzebelastungsgrenzen als Gleichungen der Stoffwechselrate M in Watt an, in °C WBGT: RAL = 59,9 − 14,1 log<sub>10</sub> M und REL = 56,7 − 11,5 log<sub>10</sub> M. Der REL ist der Expositionsgrenzwert für akklimatisierte, der RAL der Warngrenzwert für nicht akklimatisierte Beschäftigte. Da der Logarithmus von M eingeht, sinkt der Grenzwert mit der Arbeitsschwere, und der RAL ist immer der niedrigere von beiden.`,
+      `Die Grenzwerte sind für gesunde Beschäftigte in üblicher einlagiger Arbeitskleidung gedacht. NIOSH empfiehlt, RAL und REL bei einer zweilagigen Kleidung um 2 °C und bei teilweise dampfundurchlässiger Kleidung oder Schutzschürzen, Beinlingen und Handschuhen um 4 °C zu senken, und weist darauf hin, dass diese Korrekturen wissenschaftliche Einschätzungen sind, die nicht durch kontrollierte Laborstudien belegt wurden. Der Rechner wendet sie als Abzug von beiden Grenzwerten an.`,
+      `Vergleichen Sie die Grenzwerte mit einem gemessenen WBGT: Ein positiver Abstand bedeutet, dass der Messwert unter dem Grenzwert liegt. Die Stoffwechselrate ist die wichtigste Schätzgröße, und dasselbe Dokument zeigt auch Grenzwerte für kürzere Arbeitszeiten pro Stunde (60, 45, 30 und 15 Minuten), die dieser Rechner nicht berechnet. Die Grenzwerte sind ein Screening-Werkzeug und ersetzen weder die vollständige Norm noch ein Hitzeschutzprogramm oder ärztliche Beurteilung.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `For a metabolic rate of 300 W the REL is {rel} and the RAL is {ral}. A measured WBGT of 27 °C is {relm} below the REL, but the margin to the RAL is {ralm}, so it is above the alert limit for unacclimatized workers. In two-layer clothing both limits drop by 2 °C to 26.2 °C and 23.0 °C, and at 500 W the REL is 25.7 °C.`,
+      `Bei einer Stoffwechselrate von 300 W beträgt der REL {rel} und der RAL {ral}. Ein gemessener WBGT von 27 °C liegt {relm} unter dem REL, der Abstand zum RAL beträgt aber {ralm}, der Wert liegt also über dem Warngrenzwert für nicht akklimatisierte Beschäftigte. In zweilagiger Kleidung sinken beide Grenzwerte um 2 °C auf 26,2 °C und 23,0 °C, bei 500 W beträgt der REL 25,7 °C.`) },
+    mistakes: L([
+      `Do not use the REL for workers who are not acclimatized. Use the lower RAL.`,
+      `Do not take the metabolic rate from a job title. Estimate it from the actual work and check it against a table.`,
+      `Do not ignore clothing. Two-layer or impermeable ensembles lower the limits by 2 or 4 °C.`,
+      `Do not use the numbers for a work/rest schedule in the heat. Shorter work periods allow higher values, and these are not calculated here.`,
+    ], [
+      `Den REL nicht für nicht akklimatisierte Beschäftigte verwenden. Dafür gilt der niedrigere RAL.`,
+      `Die Stoffwechselrate nicht aus der Berufsbezeichnung ableiten. Aus der tatsächlichen Arbeit schätzen und mit einer Tabelle prüfen.`,
+      `Die Kleidung nicht ignorieren. Zweilagige oder undurchlässige Kleidung senkt die Grenzwerte um 2 oder 4 °C.`,
+      `Die Zahlen nicht für einen Arbeits-/Ruheplan in der Hitze verwenden. Kürzere Arbeitszeiten erlauben höhere Werte, diese werden hier nicht berechnet.`,
+    ]),
+    faq: L([
+      { q: 'What is the NIOSH REL for heat stress?', a: 'The REL is the NIOSH exposure limit for acclimatized workers: REL = 56.7 − 11.5 log₁₀ M in °C-WBGT with M in watts. For 300 W that is 28.2 °C-WBGT.' },
+      { q: 'What is the difference between REL and RAL?', a: 'The REL applies to acclimatized workers and the RAL, which is lower, to unacclimatized workers: RAL = 59.9 − 14.1 log₁₀ M. For 300 W the RAL is 25.0 °C-WBGT.' },
+      { q: 'How does clothing change the limits?', a: 'For a two-layer ensemble NIOSH suggests lowering the RAL and REL by 2 °C, and by 4 °C for partly vapor-impermeable clothing or protective aprons, leggings or gauntlets. NIOSH describes these corrections as scientific judgments.' },
+    ], [
+      { q: 'Was ist der NIOSH-REL für Hitzebelastung?', a: 'Der REL ist der NIOSH-Expositionsgrenzwert für akklimatisierte Beschäftigte: REL = 56,7 − 11,5 log₁₀ M in °C-WBGT mit M in Watt. Für 300 W sind das 28,2 °C-WBGT.' },
+      { q: 'Was ist der Unterschied zwischen REL und RAL?', a: 'Der REL gilt für akklimatisierte, der niedrigere RAL für nicht akklimatisierte Beschäftigte: RAL = 59,9 − 14,1 log₁₀ M. Für 300 W beträgt der RAL 25,0 °C-WBGT.' },
+      { q: 'Wie verändert die Kleidung die Grenzwerte?', a: 'Bei zweilagiger Kleidung empfiehlt NIOSH, RAL und REL um 2 °C zu senken, bei teilweise dampfundurchlässiger Kleidung oder Schutzschürzen, Beinlingen und Handschuhen um 4 °C. NIOSH beschreibt diese Korrekturen als wissenschaftliche Einschätzungen.' },
+    ]),
+    sources: [
+      { t: 'NIOSH Criteria for a Recommended Standard: Occupational Exposure to Heat and Hot Environments (2016-106): RAL and REL equations in °C-WBGT, definitions (RAL unacclimatized, REL acclimatized), clothing corrections of 2 and 4 °C', u: 'https://www.cdc.gov/niosh/docs/2016-106/pdfs/2016-106.pdf' },
+    ],
+    related: ['wbgt', 'twa', 'ach', 'trir'],
+  },
 ];
 
 // Categories for the sidebar and the home page. Every calculator must be in exactly one group
@@ -2392,7 +2465,7 @@ export const CALCS = [
 export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate', 'btu'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
-  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt'] },
+  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
   { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir'] },

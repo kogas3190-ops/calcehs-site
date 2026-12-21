@@ -154,6 +154,13 @@ function runTests() {
   r = run('nrr', { type: 'pre' }); expect('nrr pre-formed att', r.att, '7.50'); expect('nrr pre-formed prot', r.prot, '87.50'); expect('nrr pre-formed margin', r.margin, '-2.50');
   r = run('nrr', { type: 'muff', nrr2: 20 }); expect('nrr dual base', r.base, '30.0'); expect('nrr dual att', r.att, '22.50'); expect('nrr dual prot', r.prot, '72.50');
   expect('nrr negative nrr', run('nrr', { nrr: -1 }), null);
+  // hsl: NIOSH 2016-106 RAL = 59.9 - 14.1 log10 M, REL = 56.7 - 11.5 log10 M (+ clothing -2/-4 C); independent Python arithmetic (2026-12-22)
+  r = run('hsl'); expect('hsl REL 300 W', r.rel, '28.2'); expect('hsl RAL 300 W', r.ral, '25.0'); expect('hsl REL margin', r.relm, '1.2'); expect('hsl RAL margin', r.ralm, '-2.0'); expect('hsl REL F', r.relf, '82.8');
+  r = run('hsl', { m: 180 }); expect('hsl REL 180 W', r.rel, '30.8'); expect('hsl RAL 180 W', r.ral, '28.1');
+  r = run('hsl', { m: 500 }); expect('hsl REL 500 W', r.rel, '25.7'); expect('hsl RAL 500 W', r.ral, '21.8');
+  r = run('hsl', { clo: '2' }); expect('hsl REL two-layer', r.rel, '26.2'); expect('hsl RAL two-layer', r.ral, '23.0');
+  r = run('hsl', { clo: '4' }); expect('hsl REL impermeable', r.rel, '24.2'); expect('hsl RAL impermeable', r.ral, '21.0');
+  expect('hsl zero metabolic rate', run('hsl', { m: 0 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

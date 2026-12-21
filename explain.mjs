@@ -284,6 +284,14 @@ export const EXPLAIN = {
     summary: L('The label NRR is derated before use, to half for OSHA or by 25, 50 or 70 % for NIOSH depending on the device.{1} Two protectors give the higher NRR plus 5 dB, not the sum.{2} The goal is a level under 85 dBA, and the result is an estimate for a typical wearer.{3}',
                'Der NRR vom Etikett wird vor der Verwendung abgeschlagen, bei OSHA auf die Hälfte, bei NIOSH je nach Gerät um 25, 50 oder 70 %.{1} Zwei Schützer ergeben den höheren NRR plus 5 dB, nicht die Summe.{2} Ziel ist ein Pegel unter 85 dB(A), das Ergebnis ist eine Schätzung für einen typischen Träger.{3}'),
   },
+  hsl: {
+    math: [eq(tx('RAL'), eqs, mn('59.9'), minus, mn('14.1'), sub(mi('log'), mn('10')), mi('M')), eq(tx('REL'), eqs, mn('56.7'), minus, mn('11.5'), sub(mi('log'), mn('10')), mi('M'))],
+    where: L(
+      [[sym(tx('RAL')), 'recommended alert limit for unacclimatized workers, °C-WBGT'], [sym(tx('REL')), 'recommended exposure limit for acclimatized workers, °C-WBGT'], [sym(mi('M')), 'metabolic rate, W']],
+      [[sym(tx('RAL')), 'empfohlener Warngrenzwert für nicht akklimatisierte Beschäftigte, °C-WBGT'], [sym(tx('REL')), 'empfohlener Expositionsgrenzwert für akklimatisierte Beschäftigte, °C-WBGT'], [sym(mi('M')), 'Stoffwechselrate, W']]),
+    summary: L('NIOSH gives the limits as a WBGT that falls with the logarithm of the metabolic rate, lower for unacclimatized workers.{1} Two-layer or impermeable clothing lowers both limits by 2 or 4 °C, a judgment rather than a tested value.{2} A positive margin means the measured WBGT is below the limit; shorter work periods are not calculated.{3}',
+               'NIOSH gibt die Grenzwerte als WBGT an, der mit dem Logarithmus der Stoffwechselrate sinkt und für nicht akklimatisierte Beschäftigte niedriger liegt.{1} Zweilagige oder undurchlässige Kleidung senkt beide Grenzwerte um 2 oder 4 °C, eine Einschätzung und kein getesteter Wert.{2} Ein positiver Abstand heißt, der gemessene WBGT liegt unter dem Grenzwert; kürzere Arbeitszeiten werden nicht berechnet.{3}'),
+  },
   ndose: {
     math: [
       eq(mi('T'), eqs, frac(row(mn('8'), unit('h')), sup(mn('2'), row(par(mi('L'), minus, mn('90')), mo('/'), mn('5'))))),
