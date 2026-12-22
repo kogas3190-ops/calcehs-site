@@ -50,6 +50,7 @@ export const UI = {
     disclaimer: 'Calculation aid only. Results are not a compliance determination. Check the reference conditions and methods required by your regulation, permit or standard before using a figure in a report.',
     updated: 'Last reviewed',
     sources: 'Sources',
+    verdict: 'What the result means',
     checked: 'Figures and statements on this page were checked against these pages on',
     homeTitle: 'EPA Stack Test & OSHA Exposure Calculators | calcehs',
     homeH1: 'EPA stack testing and OSHA exposure calculators',
@@ -91,6 +92,7 @@ export const UI = {
     disclaimer: 'Nur eine Rechenhilfe. Die Ergebnisse sind keine Konformitätsbewertung. Prüfen Sie vor der Verwendung in einem Bericht die Bezugsbedingungen und Verfahren, die Ihre Vorschrift, Genehmigung oder Norm verlangt.',
     updated: 'Zuletzt geprüft',
     sources: 'Quellen',
+    verdict: 'Was das Ergebnis bedeutet',
     checked: 'Zahlen und Aussagen auf dieser Seite wurden an diesen Seiten geprüft am',
     homeTitle: 'calcehs – Rechner für Gase, Emissionen, Lärm und Exposition',
     homeH1: 'Rechner für Umwelt- und Arbeitsschutz',
@@ -216,7 +218,8 @@ export const CALCS = [
   // 1 ------------------------------------------------------------------------
   {
     id: 'gas',
-    modified: '2026-12-19',
+    modified: '2026-12-22',
+    updated: '2026-12-22',
     slug: L('ppm-to-mg-m3-calculator', 'ppm-in-mg-m3-rechner'),
     nav: L('ppm ↔ mg/m³', 'ppm ↔ mg/m³'),
     short: L('Convert gas concentrations between ppm and mg/m³ at any temperature and pressure.',
@@ -248,10 +251,40 @@ export const CALCS = [
       var vm = 22.414 * ((t + 273.15) / 273.15) * (101.325 / p);
       var toMass = v.dir !== 'toPpm';
       return [
-        { k: 'result', v: F(toMass ? val * mw / vm : val * vm / mw, 3), u: toMass ? 'mg/m³' : 'ppm' },
+        { k: 'result', v: F(toMass ? val * mw / vm : val * vm / mw, 3), u: toMass ? 'mg/m³' : 'ppm', n: toMass ? val : val * vm / mw },
         { k: 'vm', v: F(vm, 3), u: 'L/mol', minor: true },
       ];
     },
+    judge: function (v, R, F) {
+      if (R.result === undefined) return null;
+      var T = { '78.11': ['TWA 1 ppm, ST 5 ppm (29 CFR 1910.1028)', 'Ca, TWA 0.1 ppm, ST 1 ppm', 1, 'T'],
+        '92.14': ['TWA 200 ppm, C 300 ppm, 500 ppm 10-minute maximum peak', 'TWA 100 ppm, ST 150 ppm', 200, 'T'],
+        '106.17': ['TWA 100 ppm (o-xylene entry)', 'TWA 100 ppm, ST 150 ppm (o-xylene entry)', 100, 'T'],
+        '104.15': ['TWA 100 ppm, C 200 ppm, 600 ppm 5-minute maximum peak in any 3 hours', 'TWA 50 ppm, ST 100 ppm', 100, 'T'],
+        '30.03': ['TWA 0.75 ppm, ST 2 ppm (29 CFR 1910.1048)', 'Ca, TWA 0.016 ppm, C 0.1 ppm (15-minute)', 0.75, 'T'],
+        '32.04': ['TWA 200 ppm', 'TWA 200 ppm, ST 250 ppm, skin', 200, 'T'],
+        '58.08': ['TWA 1000 ppm', 'TWA 250 ppm', 1000, 'T'],
+        '84.93': ['TWA 25 ppm, ST 125 ppm (29 CFR 1910.1052)', 'Ca (NIOSH Appendix A)', 25, 'T'],
+        '17.03': ['TWA 50 ppm', 'TWA 25 ppm, ST 35 ppm', 50, 'T'],
+        '28.01': ['TWA 50 ppm', 'TWA 35 ppm, C 200 ppm', 50, 'T'],
+        '44.01': ['TWA 5000 ppm', 'TWA 5000 ppm, ST 30,000 ppm', 5000, 'T'],
+        '46.01': ['C 5 ppm', 'ST 1 ppm', 5, 'C'],
+        '64.06': ['TWA 5 ppm', 'TWA 2 ppm, ST 5 ppm', 5, 'T'],
+        '34.08': ['C 20 ppm, 50 ppm 10-minute maximum peak', 'C 10 ppm (10-minute)', 20, 'C'],
+        '70.9': ['C 1 ppm', 'C 0.5 ppm (15-minute)', 1, 'C'],
+        '36.46': ['C 5 ppm', 'C 5 ppm', 5, 'C'],
+        '48': ['TWA 0.1 ppm', 'C 0.1 ppm', 0.1, 'T'] };
+      var e = v.sub !== '' && Number(v.sub) === v.mw ? T[String(v.mw)] : null;
+      if (!e) return [{ tone: 'info', key: 'other' }];
+      var ppm = R.result, r = ppm / e[2];
+      var x = { ppm: F(ppm, 3, true), p: F(r * 100, 0), pl: F(e[2], 3, true), pel: e[0], rel: e[1] };
+      var out = [{ tone: 'info', key: 'lim', x: x }];
+      if (e[3] === 'C') out.push({ tone: r > 1 ? 'bad' : 'info', key: r > 1 ? 'ceilover' : 'ceilund', x: x });
+      else out.push({ tone: r > 1 ? 'warn' : 'info', key: r > 1 ? 'twaover' : 'twaund', x: x });
+      return out;
+    },
+    jt: L({ lim: 'OSHA PEL: {pel}. NIOSH REL: {rel}. Values from the NIOSH Pocket Guide.', twaund: '{ppm} ppm is {p} % of the OSHA 8-hour PEL of {pl} ppm. The PEL applies to an 8-hour time-weighted average, so compare a full-shift average with it, not a single reading.', twaover: '{ppm} ppm is {p} % of the OSHA 8-hour PEL of {pl} ppm. If this is a full-shift average, the exposure is above the limit.', ceilund: '{ppm} ppm is {p} % of the OSHA ceiling of {pl} ppm. A ceiling may not be exceeded at any time during the workday (29 CFR 1910.1000(a)(1)).', ceilover: '{ppm} ppm is above the OSHA ceiling of {pl} ppm ({p} %). A ceiling may not be exceeded at any time during the workday (29 CFR 1910.1000(a)(1)).', other: 'Pick one of the preset substances to see its OSHA PEL and NIOSH REL next to the result.' },
+          { lim: 'OSHA-PEL: {pel}. NIOSH-REL: {rel}. Werte aus dem NIOSH Pocket Guide (US-Grenzwerte).', twaund: '{ppm} ppm sind {p} % des OSHA-8-Stunden-Grenzwerts von {pl} ppm. Der Grenzwert gilt für einen Schichtmittelwert; damit vergleichen, nicht mit einem einzelnen Messwert.', twaover: '{ppm} ppm sind {p} % des OSHA-8-Stunden-Grenzwerts von {pl} ppm. Ist das ein Schichtmittelwert, liegt die Exposition über dem Grenzwert.', ceilund: '{ppm} ppm sind {p} % des OSHA-Spitzenwerts (ceiling) von {pl} ppm. Ein ceiling darf zu keinem Zeitpunkt des Arbeitstags überschritten werden (29 CFR 1910.1000(a)(1)).', ceilover: '{ppm} ppm liegen über dem OSHA-Spitzenwert (ceiling) von {pl} ppm ({p} %). Ein ceiling darf zu keinem Zeitpunkt des Arbeitstags überschritten werden (29 CFR 1910.1000(a)(1)).', other: 'Einen der voreingestellten Stoffe wählen, um OSHA-PEL und NIOSH-REL neben dem Ergebnis zu sehen.' }),
     how: L([
       `One mole of an ideal gas occupies 22.414 L at 0 °C and 101.325 kPa. The molar volume grows with temperature and shrinks with pressure, which is why the same reading in ppm corresponds to different mg/m³ values in a cold stack and in a warm laboratory. M is the molar mass in g/mol, T the gas temperature in kelvin and P the absolute pressure.`,
       `Many tables use 24.45 L/mol, a rounded value for 25 °C and one atmosphere (the ideal-gas value is 24.465 L/mol, so the difference is 0.06 %). Reference conditions differ between sources. The NIOSH Pocket Guide converts at 25 °C and 1 atmosphere. Germany's TRGS 900 relates the molar volume to 20 °C and 101.3 kPa (24.1 L/mol) for gases and vapours, and gives mg/m³ values for particulates at workplace conditions instead. Use the conditions stated in the document that sets your limit. Here ppm means parts per million by volume.`,
@@ -294,6 +327,8 @@ export const CALCS = [
       { t: 'NIOSH Pocket Guide to Chemical Hazards, introduction (conversion at 25 °C and 1 atmosphere)', u: 'https://www.cdc.gov/niosh/npg/pgintrod.html' },
       { t: 'TRGS 900, section 1 (molar volume at 20 °C and 101.3 kPa; BGN copy of the text)', u: 'https://vorschriften.bgn-branchenwissen.de/daten/tr/trgs900/1.htm' },
       { t: 'Molar volume of an ideal gas at 0 °C and 25 °C (Wikipedia, secondary source)', u: 'https://en.wikipedia.org/wiki/Molar_volume' },
+      { t: 'NIOSH Pocket Guide, CAS index: OSHA PEL and NIOSH REL of the 17 preset substances (each entry opened on 2026-12-22; mixed xylene shown with the o-xylene entry)', u: 'https://www.cdc.gov/niosh/npg/npgdcas.html' },
+      { t: '29 CFR 1910.1000(a)(1): ceiling values may at no time be exceeded', u: 'https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1000' },
     ],
     related: ['norm', 'o2', 'twa', 'lel'],
   },
@@ -301,7 +336,8 @@ export const CALCS = [
   // 2 ------------------------------------------------------------------------
   {
     id: 'o2',
-    modified: '2026-12-19',
+    modified: '2026-12-22',
+    updated: '2026-12-22',
     slug: L('oxygen-correction-calculator', 'sauerstoffbezug-umrechnen'),
     nav: L('Oxygen correction', 'Sauerstoffbezug'),
     short: L('Correct a measured emission concentration to the reference oxygen content.',
@@ -319,6 +355,7 @@ export const CALCS = [
       { id: 'air', type: 'select', span: true, def: 20.9, label: L('Oxygen content of air used in the formula', 'Sauerstoffgehalt der Luft in der Formel'),
         options: [{ v: 20.9, t: L('20.9 % (US EPA methods)', '20,9 % (US-EPA-Verfahren)') }, { v: 21, t: L('21 % (rounded; check your regulation)', '21 % (gerundet; Vorschrift prüfen)') }] },
       { id: 'unit', type: 'text', def: 'mg/Nm³', label: L('Unit label', 'Einheit (Beschriftung)') },
+      { id: 'lim', type: 'number', def: '', label: L('Your limit at the reference O₂ (optional)', 'Ihr Grenzwert beim Bezugs-O₂ (optional)') },
     ],
     rows: { corrected: L('Corrected concentration', 'Umgerechnete Konzentration'), factor: L('Correction factor', 'Umrechnungsfaktor') },
     compute: function (v, F) {
@@ -326,10 +363,24 @@ export const CALCS = [
       if (c === null || m === null || r === null || m >= a || r >= a || m < 0 || r < 0) return null;
       var f = (a - r) / (a - m);
       return [
-        { k: 'corrected', v: F(c * f, 3), u: v.unit || '' },
-        { k: 'factor', v: F(f, 4), u: '', minor: true },
+        { k: 'corrected', v: F(c * f, 3), u: v.unit || '', n: c * f },
+        { k: 'factor', v: F(f, 4), u: '', minor: true, n: f },
       ];
     },
+    judge: function (v, R, F) {
+      if (R.corrected === undefined) return null;
+      var a = Number(v.air) || 20.9, out = [];
+      if (v.lim !== null && v.lim > 0) {
+        var r = R.corrected / v.lim;
+        var x = { c: F(R.corrected, 3), l: F(v.lim, 3, true), u: v.unit || '', p: F(r * 100, 0), ref: F(v.ref, 1, true) };
+        out.push({ tone: r <= 1 ? 'ok' : 'bad', key: r <= 1 ? 'under' : 'over', x: x });
+      } else out.push({ tone: 'info', key: 'nolim' });
+      var s = 10 / (a - v.meas);
+      out.push(s >= 2 ? { tone: 'warn', key: 'senshi', x: { s: F(s, 1) } } : { tone: 'info', key: 'sens', x: { s: F(s, 1) } });
+      return out;
+    },
+    jt: L({ under: 'Below your limit: {c} {u} at {ref} % O₂ is {p} % of the limit of {l} {u}.', over: 'Above your limit: {c} {u} at {ref} % O₂ is {p} % of the limit of {l} {u}.', nolim: 'Enter the limit from your permit, stated at the same reference O₂, to compare the corrected value with it.', sens: 'An O₂ reading 0.1 percentage point off changes the corrected value by about {s} %.', senshi: 'Sensitive result: an O₂ reading 0.1 percentage point off changes the corrected value by about {s} %. Check the O₂ analyser calibration and look for air in-leakage before you rely on the figure.' },
+          { under: 'Unter Ihrem Grenzwert: {c} {u} bei {ref} % O₂ sind {p} % des Grenzwerts von {l} {u}.', over: 'Über Ihrem Grenzwert: {c} {u} bei {ref} % O₂ sind {p} % des Grenzwerts von {l} {u}.', nolim: 'Den Grenzwert aus der Genehmigung beim selben Bezugs-O₂ eingeben, um den umgerechneten Wert damit zu vergleichen.', sens: 'Ein um 0,1 Prozentpunkte falscher O₂-Messwert ändert den umgerechneten Wert um etwa {s} %.', senshi: 'Empfindliches Ergebnis: Ein um 0,1 Prozentpunkte falscher O₂-Messwert ändert den umgerechneten Wert um etwa {s} %. Vor der Verwendung die Kalibrierung des O₂-Analysators prüfen und nach Falschluft suchen.' }),
     how: L([
       `The formula scales the measured value by the amount of dilution air in the flue gas. Air contains about 20.9 % oxygen, and US EPA methods use 20.9 in this equation. The calculator lets you choose 20.9 or 21, because the constant is part of the wording of each regulation. The German ordinances for large combustion plants and for waste incineration (13. and 17. BImSchV, Anlage 5), for example, define the conversion with the symbols E_B, E_M, O_B and O_M, so take the constant from the text of the rule that applies to you. The more oxygen the measurement shows, the more the flue gas has been diluted, and the larger the correction becomes.`,
       `Limits are usually written for dry gas at normal conditions. If your measurement was made wet or at actual conditions, convert it to a dry normal basis first (see the normal volume calculator), then apply the oxygen correction. Concentration and oxygen must refer to the same basis.`,
@@ -731,7 +782,8 @@ export const CALCS = [
   // 8 ------------------------------------------------------------------------
   {
     id: 'twa',
-    modified: '2026-12-19',
+    modified: '2026-12-22',
+    updated: '2026-12-22',
     slug: L('time-weighted-average-calculator', 'schichtmittelwert-rechner'),
     nav: L('8-hour TWA', '8-Stunden-Schichtmittelwert'),
     short: L('Average sampled exposures across a shift against an eight-hour reference period.',
@@ -754,6 +806,23 @@ export const CALCS = [
       { id: 'gap', type: 'select', span: true, def: 'zero', label: L('Time that was not sampled counts as', 'Nicht gemessene Zeit zählt als'),
         options: [{ v: 'zero', t: L('zero exposure (divide by 480 min)', 'keine Exposition (Division durch 480 min)') },
                   { v: 'avg', t: L('the sampled average, as an estimate (divide by sampled min)', 'dem Mittelwert der gemessenen Zeit, als Schätzung (Division durch gemessene min)') }] },
+      { id: 'sub', type: 'select', span: true, sets: 'lim', def: '', label: L('Compare with an OSHA 8-hour PEL (concentrations in ppm)', 'Mit einem OSHA-8-Stunden-Grenzwert vergleichen (Konzentrationen in ppm)'),
+        options: [{ v: '', t: L('None, or enter your own limit below', 'Keiner, oder eigenen Grenzwert unten eingeben') },
+          { v: 1, t: L('Benzene · 1 ppm (1910.1028)', 'Benzol · 1 ppm (1910.1028)') },
+          { v: 200, t: L('Toluene · 200 ppm', 'Toluol · 200 ppm') },
+          { v: 100, t: L('o-Xylene · 100 ppm', 'o-Xylol · 100 ppm') },
+          { v: 100, t: L('Styrene · 100 ppm', 'Styrol · 100 ppm') },
+          { v: 0.75, t: L('Formaldehyde · 0.75 ppm (1910.1048)', 'Formaldehyd · 0,75 ppm (1910.1048)') },
+          { v: 200, t: L('Methanol · 200 ppm', 'Methanol · 200 ppm') },
+          { v: 1000, t: L('Acetone · 1000 ppm', 'Aceton · 1000 ppm') },
+          { v: 25, t: L('Methylene chloride · 25 ppm (1910.1052)', 'Dichlormethan · 25 ppm (1910.1052)') },
+          { v: 50, t: L('Ammonia · 50 ppm', 'Ammoniak · 50 ppm') },
+          { v: 50, t: L('Carbon monoxide · 50 ppm', 'Kohlenmonoxid · 50 ppm') },
+          { v: 5000, t: L('Carbon dioxide · 5000 ppm', 'Kohlendioxid · 5000 ppm') },
+          { v: 5, t: L('Sulfur dioxide · 5 ppm', 'Schwefeldioxid · 5 ppm') },
+          { v: 0.1, t: L('Ozone · 0.1 ppm', 'Ozon · 0,1 ppm') },
+        ] },
+      { id: 'lim', type: 'number', span: true, def: '', resetSel: 'sub', label: L('Limit, same unit as the concentrations (optional)', 'Grenzwert, gleiche Einheit wie die Konzentrationen (optional)') },
     ],
     rows: { twa: L('8-hour TWA', '8-Stunden-Mittelwert'), cov: L('Time sampled', 'Gemessene Zeit') },
     compute: function (v, F) {
@@ -766,10 +835,22 @@ export const CALCS = [
       if (mins <= 0) return null;
       var twa = v.gap === 'avg' ? tot / mins : tot / 480;
       return [
-        { k: 'twa', v: F(twa, 1), u: '' },
+        { k: 'twa', v: F(twa, 1), u: '', n: twa },
         { k: 'cov', v: F(mins, 0), u: 'min', minor: true },
       ];
     },
+    judge: function (v, R, F) {
+      if (R.twa === undefined) return null;
+      var out = [];
+      if (v.lim !== null && v.lim > 0) {
+        var r = R.twa / v.lim, x = { t: F(R.twa, 1), l: F(v.lim, 3, true), p: F(r * 100, 0) };
+        out.push(r > 1 ? { tone: 'bad', key: 'over', x: x } : r >= 0.5 ? { tone: 'warn', key: 'half', x: x } : { tone: 'ok', key: 'under', x: x });
+      } else out.push({ tone: 'info', key: 'nolim' });
+      if (v.gap === 'avg') out.push({ tone: 'info', key: 'est' });
+      return out;
+    },
+    jt: L({ under: 'Below the limit: the 8-hour TWA of {t} is {p} % of {l}.', half: 'Below the limit, but at {p} % of it: the 8-hour TWA of {t} against {l}. Several OSHA substance standards set an action level at half the PEL (benzene: 0.5 ppm as an 8-hour TWA, 29 CFR 1910.1028), so check the standard for your substance.', over: 'Above the limit: the 8-hour TWA of {t} is {p} % of {l}. Under 29 CFR 1910.1000(e) administrative or engineering controls come first wherever feasible; protective equipment covers the gap until they work.', nolim: 'Pick a substance or enter a limit in the same unit as your concentrations to compare the TWA with it.', est: 'Unsampled time was counted at the sampled average, so the TWA is an estimate. For an OSHA comparison, divide by 480 minutes (29 CFR 1910.1000(d)(1)).' },
+          { under: 'Unter dem Grenzwert: Der 8-Stunden-Mittelwert von {t} sind {p} % von {l}.', half: 'Unter dem Grenzwert, aber bei {p} % davon: 8-Stunden-Mittelwert {t} gegenüber {l}. Mehrere OSHA-Stoffnormen setzen eine Auslöseschwelle (action level) bei der Hälfte des PEL (Benzol: 0,5 ppm als 8-Stunden-Mittelwert, 29 CFR 1910.1028); die Norm für Ihren Stoff prüfen.', over: 'Über dem Grenzwert: Der 8-Stunden-Mittelwert von {t} sind {p} % von {l}. Nach 29 CFR 1910.1000(e) gehen organisatorische und technische Maßnahmen vor, wo immer machbar; Schutzausrüstung überbrückt, bis sie wirken.', nolim: 'Einen Stoff wählen oder einen Grenzwert in derselben Einheit wie die Konzentrationen eingeben, um den Mittelwert damit zu vergleichen.', est: 'Nicht gemessene Zeit wurde mit dem gemessenen Mittelwert angesetzt, der Mittelwert ist daher eine Schätzung. Für einen OSHA-Vergleich durch 480 Minuten teilen (29 CFR 1910.1000(d)(1)).' }),
     how: L([
       `Each concentration is multiplied by its duration; the products are added and divided by the 480 minutes of the reference period. The unit of the result is the unit of the input concentrations (ppm, mg/m³ and so on). A TWA is an average: it does not replace short-term or ceiling limits, which apply to peaks.`,
       `Time that was not sampled can be treated in different ways. In an interpretation letter from 1997, OSHA calculates the balance of the exposure period as zero exposure when sampling covered most of the shift (seven of eight hours in the case discussed). Assuming that the unsampled time equals the sampled average is a different and usually higher estimate; the calculator offers it for comparison, and it is not an OSHA convention. Which treatment is appropriate depends on the standard or measurement method you follow, so check it before reporting a number.`,
@@ -802,6 +883,8 @@ export const CALCS = [
     ]),
     sources: [
       { t: '29 CFR 1910.1000(d)(1), computing an 8-hour time-weighted average', u: 'https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1000' },
+      { t: '29 CFR 1910.1000(e): administrative or engineering controls first; OSHA PELs of the preset substances (via NIOSH Pocket Guide entries opened 2026-12-22)', u: 'https://www.cdc.gov/niosh/npg/npgdcas.html' },
+      { t: '29 CFR 1910.1028(b): benzene action level 0.5 ppm as an 8-hour TWA', u: 'https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1028' },
       { t: 'OSHA interpretation letter, 23 January 1997 (balance of the period calculated as zero exposure)', u: 'https://www.osha.gov/laws-regs/standardinterpretations/1997-01-23' },
       { t: 'ACGIH, TLV chemical substances introduction (definition of TLV-STEL, 15-minute TWA)', u: 'https://www.acgih.org/tlv-chemical-substances-introduction/' },
     ],
@@ -811,7 +894,8 @@ export const CALCS = [
   // 9 ------------------------------------------------------------------------
   {
     id: 'rate',
-    modified: '2026-12-19',
+    modified: '2026-12-22',
+    updated: '2026-12-22',
     slug: L('emission-rate-calculator', 'emissionsmassenstrom-rechner'),
     nav: L('Emission rate (kg/h, t/yr)', 'Emissionsmassenstrom'),
     short: L('Turn a stack concentration and flow into an emission rate in g/h, kg/h and tonnes per year.',
@@ -826,6 +910,9 @@ export const CALCS = [
       { id: 'c', type: 'number', def: 50, label: L('Concentration, mg/m³', 'Konzentration, mg/m³') },
       { id: 'q', type: 'number', def: 20000, label: L('Gas flow, m³/h (same basis as the concentration)', 'Volumenstrom, m³/h (gleiche Basis wie die Konzentration)') },
       { id: 'hrs', type: 'number', span: true, def: 8000, label: L('Operating hours per year', 'Betriebsstunden pro Jahr') },
+      { id: 'lim', type: 'number', def: '', label: L('Your permit limit (optional)', 'Ihr Genehmigungswert (optional)') },
+      { id: 'limu', type: 'select', def: 'tyr', label: L('Unit of the limit', 'Einheit des Grenzwerts'),
+        options: [{ v: 'tyr', t: L('t/yr', 't/a') }, { v: 'kgh', t: L('kg/h', 'kg/h') }] },
     ],
     rows: { kgh: L('Emission rate', 'Massenstrom'), gh: L('Emission rate', 'Massenstrom'), kgd: L('Per 24 h of operation', 'Pro 24 h Betrieb'), tyr: L('Per year', 'Pro Jahr') },
     compute: function (v, F) {
@@ -833,12 +920,25 @@ export const CALCS = [
       if (c === null || q === null || h === null || c < 0 || q < 0 || h < 0 || h > 8784) return null;
       var gh = c * q / 1000;
       return [
-        { k: 'kgh', v: F(gh / 1000, 3), u: 'kg/h' },
+        { k: 'kgh', v: F(gh / 1000, 3), u: 'kg/h', n: gh / 1000 },
         { k: 'gh', v: F(gh, 1), u: 'g/h', minor: true },
         { k: 'kgd', v: F(gh * 24 / 1000, 2), u: 'kg', minor: true },
-        { k: 'tyr', v: F(gh * h / 1e6, 3), u: 't', minor: true },
+        { k: 'tyr', v: F(gh * h / 1e6, 3), u: 't', minor: true, n: gh * h / 1e6 },
       ];
     },
+    judge: function (v, R, F) {
+      if (R.kgh === undefined) return null;
+      var out = [];
+      if (v.lim !== null && v.lim > 0) {
+        var yr = v.limu !== 'kgh', e = yr ? R.tyr : R.kgh, r = e / v.lim;
+        var x = { e: F(e, 3), l: F(v.lim, 3, true), u: yr ? 't/yr' : 'kg/h', p: F(r * 100, 0) };
+        out.push({ tone: r <= 1 ? 'ok' : 'bad', key: r <= 1 ? 'under' : 'over', x: x });
+      } else out.push({ tone: 'info', key: 'nolim' });
+      out.push({ tone: 'info', key: 'basis' });
+      return out;
+    },
+    jt: L({ under: 'Below your permit limit: {e} {u} is {p} % of {l} {u}.', over: 'Above your permit limit: {e} {u} is {p} % of {l} {u}. Check the hours, the flow basis and the concentration before you report it.', nolim: 'Enter the mass limit from your permit, in t/yr or kg/h, to compare this result with it.', basis: 'Concentration and flow must be on the same basis. EU limits refer to dry gas at 273.15 K and 101.3 kPa; US standard conditions in 40 CFR 60.2 are 293 K and 101.3 kPa.' },
+          { under: 'Unter Ihrem Genehmigungswert: {e} {u} sind {p} % von {l} {u}.', over: 'Über Ihrem Genehmigungswert: {e} {u} sind {p} % von {l} {u}. Vor einer Meldung Betriebsstunden, Bezug des Volumenstroms und Konzentration prüfen.', nolim: 'Den Massengrenzwert aus der Genehmigung in t/a oder kg/h eingeben, um das Ergebnis damit zu vergleichen.', basis: 'Konzentration und Volumenstrom müssen dieselbe Basis haben. EU-Grenzwerte gelten für trockenes Abgas bei 273,15 K und 101,3 kPa; die US-Standardbedingungen nach 40 CFR 60.2 sind 293 K und 101,3 kPa.' }),
     how: L([
       `The calculation is a unit conversion: milligrams per cubic metre times cubic metres per hour gives milligrams per hour, and dividing by 1,000 gives grams per hour. The yearly figure multiplies the hourly rate by the operating hours you enter; a year has 8,760 hours (8,784 in a leap year), so continuous operation uses that number and a plant that runs part of the year uses its actual hours.`,
       `Concentration and flow must describe the same gas. If the concentration is given for dry gas at normal conditions, use the dry normal flow; if it is corrected to a reference oxygen content, do not multiply it by the measured flow, because the correction changes the concentration but not the gas that actually left the stack. For a mass balance use the measured (uncorrected) concentration with the matching flow. The normal volume calculator converts an actual flow to dry normal conditions.`,
@@ -869,14 +969,18 @@ export const CALCS = [
       { q: 'Wie komme ich auf Tonnen pro Jahr?', a: 'Den Massenstrom in kg/h mit den Betriebsstunden pro Jahr multiplizieren und durch 1.000 teilen. Bei 1 kg/h und 8.000 Stunden sind das 8 t pro Jahr.' },
       { q: 'Welchen Volumenstrom nehme ich, Betriebs- oder Normzustand?', a: 'Den, der zur Konzentration passt. Bezieht sich die Konzentration auf Normkubikmeter, nehmen Sie den Normvolumenstrom; gilt sie im Betriebszustand, den Betriebsvolumenstrom.' },
     ]),
-    sources: [],
+    sources: [
+      { t: 'Directive 2010/75/EU, Annex V, Part 1 (273.15 K, 101.3 kPa, dry gas; UK-retained text)', u: 'https://legislation.gov.uk/eudr/2010/75/annex/V/part/1/division/1' },
+      { t: '40 CFR 60.2, definition of standard conditions (293 K, 101.3 kPa)', u: 'https://www.law.cornell.edu/cfr/text/40/60.2' },
+    ],
     related: ['norm', 'o2', 'f19', 'm2', 'duct'],
   },
 
   // 10 -----------------------------------------------------------------------
   {
     id: 'lel',
-    modified: '2026-12-19',
+    modified: '2026-12-22',
+    updated: '2026-12-22',
     slug: L('lel-to-ppm-calculator', 'ueg-in-ppm-rechner'),
     nav: L('%LEL ↔ ppm', '% UEG ↔ ppm'),
     short: L('Convert a combustible gas reading between %LEL, vol-% and ppm for a given lower explosive limit.',
@@ -921,12 +1025,21 @@ export const CALCS = [
       var rows = [
         { k: 'ppm', v: F(ppm, 0), u: 'ppm' },
         { k: 'vol', v: F(ppm / 10000, 3), u: 'vol-%', minor: true },
-        { k: 'pct', v: F(pct, 2), u: '% LEL', minor: true },
+        { k: 'pct', v: F(pct, 2), u: '% LEL', minor: true, n: pct },
       ];
       if (v.dir === 'toLel') rows = [rows[2], rows[1], rows[0]];
       rows[0].minor = false; rows[1].minor = true; rows[2].minor = true;
       return rows;
     },
+    judge: function (v, R, F) {
+      if (R.pct === undefined) return null;
+      var x = { p: F(R.pct, 1, true) };
+      var out = [R.pct >= 100 ? { tone: 'bad', key: 'flam', x: x } : R.pct > 10 ? { tone: 'bad', key: 'haz', x: x } : { tone: 'ok', key: 'below', x: x }];
+      out.push({ tone: 'info', key: 'ox' });
+      return out;
+    },
+    jt: L({ flam: 'At or above the LEL ({p} % LEL): the mixture can ignite. Under 29 CFR 1910.146(b) any reading above 10 % of the lower flammable limit is a hazardous atmosphere in a confined space.', haz: 'Hazardous atmosphere for confined space entry: {p} % LEL is above 10 % of the lower flammable limit (29 CFR 1910.146(b)).', below: '{p} % LEL is not above 10 % of the lower flammable limit, the confined space threshold for a hazardous atmosphere in 29 CFR 1910.146(b).', ox: 'Check oxygen and toxic gases too: oxygen below 19.5 % or above 23.5 %, or a toxic gas above its PEL, also makes a hazardous atmosphere (29 CFR 1910.146(b)).' },
+          { flam: 'Bei oder über der UEG ({p} % UEG): Das Gemisch kann sich entzünden. Nach 29 CFR 1910.146(b) gilt in engen Räumen jeder Wert über 10 % der unteren Explosionsgrenze als gefährliche Atmosphäre.', haz: 'Gefährliche Atmosphäre für das Befahren enger Räume: {p} % UEG liegen über 10 % der unteren Explosionsgrenze (29 CFR 1910.146(b), US-Vorschrift).', below: '{p} % UEG liegen nicht über 10 % der unteren Explosionsgrenze, der Schwelle für eine gefährliche Atmosphäre in engen Räumen nach 29 CFR 1910.146(b).', ox: 'Auch Sauerstoff und giftige Gase prüfen: Sauerstoff unter 19,5 % oder über 23,5 % oder ein giftiges Gas über seinem PEL ergibt ebenfalls eine gefährliche Atmosphäre (29 CFR 1910.146(b)).' }),
     how: L([
       `100 %LEL means the gas has reached its lower explosive limit. A reading of 10 %LEL therefore corresponds to one tenth of the LEL concentration. Multiply that share by the LEL in vol-% to get the gas concentration in vol-%, and multiply by 10,000 to get ppm, because 1 vol-% is 10,000 parts per million by volume.`,
       `The result is only as good as the LEL you enter. Use the value your detector is calibrated for, or the value from the safety data sheet of the substance, because published LEL figures for the same substance can differ between references. A detector calibrated on one gas and exposed to another does not show the true %LEL of the second gas; the manufacturer's cross-sensitivity or correction factors apply then, not this conversion.`,
@@ -962,6 +1075,7 @@ export const CALCS = [
       { t: 'NIOSH Pocket Guide – acetone', u: 'https://www.cdc.gov/niosh/npg/npgd0004.html' },
       { t: 'NIOSH Pocket Guide – toluene', u: 'https://www.cdc.gov/niosh/npg/npgd0619.html' },
       { t: 'NIOSH Pocket Guide – hydrogen sulfide', u: 'https://www.cdc.gov/niosh/npg/npgd0337.html' },
+      { t: '29 CFR 1910.146(b), definition of hazardous atmosphere (above 10 % of the LFL; O₂ below 19.5 % or above 23.5 %; above a PEL)', u: 'https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146' },
     ],
     related: ['gas', 'twa', 'ach', 'dil'],
   },
@@ -1039,7 +1153,8 @@ export const CALCS = [
   },
   {
     id: 'f19',
-    modified: '2026-12-19',
+    modified: '2026-12-22',
+    updated: '2026-12-22',
     slug: L('lb-mmbtu-f-factor-calculator', 'lb-mmbtu-f-faktor-rechner'),
     nav: L('lb/MMBtu (F factor)', 'lb/MMBtu (F-Faktor)'),
     short: L('Convert a stack concentration (ppm NOx, ppm SO₂ or mg/scm) to an emission rate in lb/MMBtu with EPA Method 19 F factors.',
@@ -1076,6 +1191,7 @@ export const CALCS = [
       { id: 'basis', type: 'select', def: 'o2', label: L('Diluent measured', 'Gemessenes Bezugsgas'),
         options: [{ v: 'o2', t: L('O₂, dry (Eq. 19-1)', 'O₂, trocken (Gl. 19-1)') }, { v: 'co2', t: L('CO₂, dry (Eq. 19-6)', 'CO₂, trocken (Gl. 19-6)') }] },
       { id: 'dil', type: 'number', def: 3, label: L('O₂ or CO₂ reading, vol-% dry', 'O₂- bzw. CO₂-Messwert, Vol.-% trocken') },
+      { id: 'lim', type: 'number', def: '', label: L('Your limit, lb/MMBtu (optional)', 'Ihr Grenzwert, lb/MMBtu (optional)') },
     ],
     rows: { e: L('Emission rate', 'Emissionsrate'), ng: L('Emission rate', 'Emissionsrate'), f: L('F factor used', 'Verwendeter F-Faktor'), k: L('Diluent factor', 'Bezugsfaktor') },
     compute: function (v, F) {
@@ -1092,12 +1208,24 @@ export const CALCS = [
       else { if (d >= 20.9) return null; k = 20.9 / (20.9 - d); }
       var e = c * perUnit * f * k;
       return [
-        { k: 'e', v: F(e, 4), u: 'lb/MMBtu' },
+        { k: 'e', v: F(e, 4), u: 'lb/MMBtu', n: e },
         { k: 'ng', v: F(e * 453.59237 / 1055.05585262 * 1000, 2), u: 'ng/J', minor: true },
         { k: 'f', v: F(f, 0), u: 'scf/MMBtu', minor: true },
         { k: 'k', v: F(k, 4), u: '', minor: true },
       ];
     },
+    judge: function (v, R, F) {
+      if (R.e === undefined) return null;
+      var out = [];
+      if (v.lim !== null && v.lim > 0) {
+        var r = R.e / v.lim;
+        out.push({ tone: r <= 1 ? 'ok' : 'bad', key: r <= 1 ? 'under' : 'over', x: { e: F(R.e, 4), l: F(v.lim, 4, true), p: F(r * 100, 0) } });
+      } else out.push({ tone: 'info', key: 'nolim' });
+      out.push({ tone: 'info', key: v.basis === 'co2' ? 'fc' : 'fd' });
+      return out;
+    },
+    jt: L({ under: 'Below your limit: {e} lb/MMBtu is {p} % of the limit of {l} lb/MMBtu.', over: 'Above your limit: {e} lb/MMBtu is {p} % of the limit of {l} lb/MMBtu.', nolim: 'Enter the lb/MMBtu limit from your permit or the applicable subpart to compare the result with it.', fd: 'This result pairs Fd with a dry O₂ reading (Eq. 19-1). If you measured CO₂ instead, switch the diluent so the calculator uses Fc (Eq. 19-6).', fc: 'This result pairs Fc with a dry CO₂ reading (Eq. 19-6). If you measured O₂ instead, switch the diluent so the calculator uses Fd (Eq. 19-1).' },
+          { under: 'Unter Ihrem Grenzwert: {e} lb/MMBtu sind {p} % des Grenzwerts von {l} lb/MMBtu.', over: 'Über Ihrem Grenzwert: {e} lb/MMBtu sind {p} % des Grenzwerts von {l} lb/MMBtu.', nolim: 'Den Grenzwert in lb/MMBtu aus Genehmigung oder Vorschrift eingeben, um das Ergebnis damit zu vergleichen.', fd: 'Dieses Ergebnis verbindet Fd mit einem trockenen O₂-Messwert (Gl. 19-1). Wurde stattdessen CO₂ gemessen, das Bezugsgas umstellen, damit der Rechner Fc verwendet (Gl. 19-6).', fc: 'Dieses Ergebnis verbindet Fc mit einem trockenen CO₂-Messwert (Gl. 19-6). Wurde stattdessen O₂ gemessen, das Bezugsgas umstellen, damit der Rechner Fd verwendet (Gl. 19-1).' }),
     how: L([
       `An F factor is the volume of flue gas that burning a fuel produces per million Btu of heat. Method 19 gives a dry factor F<sub>d</sub> (all combustion products except water) and a carbon factor F<sub>c</sub> (carbon dioxide only), in standard cubic feet per million Btu at 20 °C and 760 mm Hg. Multiplying a pollutant concentration in lb/scf by F<sub>d</sub> gives pounds of pollutant per million Btu for gas that contains no excess air.`,
       `Real flue gas is diluted with excess air. The term 20.9 / (20.9 − %O₂) scales the result back to zero excess air, using the dry oxygen reading measured with the pollutant. With a CO₂ analyser instead, 100 / %CO₂ does the same with F<sub>c</sub>. This calculator covers the two dry-basis equations; Method 19 has further equations for wet or mixed wet/dry readings, for fuel mixtures and for fuel-sampling methods.`,
@@ -1138,8 +1266,8 @@ export const CALCS = [
   },
   {
     id: 'm2',
-    modified: '2026-12-19',
-    verified: '2026-12-09', updated: '2026-12-09',
+    modified: '2026-12-22',
+    verified: '2026-12-09', updated: '2026-12-22',
     slug: L('stack-gas-velocity-calculator', 'abgasgeschwindigkeit-rechner'),
     nav: L('Stack gas velocity (Method 2)', 'Abgasgeschwindigkeit (Methode 2)'),
     short: L('Stack gas velocity and dry standard flow (dscfm) from a pitot velocity head, with EPA Method 2 equations 2-6 to 2-8.',
@@ -1189,13 +1317,23 @@ export const CALCS = [
       var qh = 3600 * (1 - bws) * vs * area * (528 / T) * (ps / 29.92);
       return [
         { k: 'vs', v: F(vs, 2), u: 'ft/s' },
-        { k: 'q', v: F(qh / 60, 0), u: 'dscfm' },
+        { k: 'q', v: F(qh / 60, 0), u: 'dscfm', n: qh / 60 },
         { k: 'vm', v: F(vs * 0.3048, 2), u: 'm/s', minor: true },
         { k: 'qm', v: F(qh * Math.pow(0.3048, 3), 0), u: 'dscm/h (20 °C)', minor: true },
         { k: 'ms', v: F(ms, 2), u: 'lb/lb-mol', minor: true },
         { k: 'ps', v: F(ps, 3), u: 'in. Hg', minor: true },
       ];
     },
+    judge: function (v, R, F) {
+      if (R.q === undefined) return null;
+      var out = [];
+      var x = { dp: F(v.dp, 3) };
+      out.push(v.dp < 0.05 ? { tone: 'warn', key: 'lowdp', x: x } : { tone: 'ok', key: 'dpok', x: x });
+      out.push({ tone: 'info', key: 'next', x: { q: F(R.q, 0) } });
+      return out;
+    },
+    jt: L({ lowdp: 'Low velocity head: Δp = {dp} in. H₂O is below 0.05 in. H₂O. If the average of your traverse readings is this low, Method 2 (section 6.2) calls for a differential pressure gauge of greater sensitivity, and section 8.3 says to remeasure Δp and temperature at each traverse point with it.', dpok: 'Δp = {dp} in. H₂O is at or above 0.05 in. H₂O. Method 2 (section 6.2) still calls for a more sensitive gauge if, in a traverse of 12 or more points, more than 10 % of the individual readings are below 0.05 in. H₂O.', next: 'Next step: multiply a dry concentration by this flow of {q} dscfm to get a mass rate, for example with the particulate concentration or emission rate calculator.' },
+          { lowdp: 'Niedriger Staudruck: Δp = {dp} in. H₂O liegt unter 0,05 in. H₂O. Ist der Mittelwert Ihrer Netzmessung so niedrig, verlangt Methode 2 (Abschnitt 6.2) ein empfindlicheres Differenzdruckmessgerät; nach Abschnitt 8.3 werden Δp und Temperatur damit an jedem Messpunkt neu gemessen.', dpok: 'Δp = {dp} in. H₂O liegt bei oder über 0,05 in. H₂O. Methode 2 (Abschnitt 6.2) verlangt trotzdem ein empfindlicheres Gerät, wenn bei 12 oder mehr Messpunkten mehr als 10 % der Einzelwerte unter 0,05 in. H₂O liegen.', next: 'Nächster Schritt: eine trockene Konzentration mit diesem Volumenstrom von {q} dscfm multiplizieren, um einen Massenstrom zu erhalten, zum Beispiel mit dem Rechner für die Staubkonzentration oder den Massenstrom.' }),
     how: L([
       `A pitot tube reads velocity head, the pressure difference between the opening facing the flow and the opening facing away. Velocity is proportional to the square root of that difference and to the square root of absolute temperature divided by pressure and molecular weight (Eq. 2-7). The constant 85.49 makes the units come out in ft/s; C<sub>p</sub> corrects for the shape of the Type S tube. Method 2 allows a baseline C<sub>p</sub> of 0.84 for a Type S tube built to its dimensions, otherwise the calibrated value.`,
       `In a full traverse you read Δp at every Method 1 point and average the square roots, not the Δp values. To use this calculator for a traverse, enter the square of the average √Δp. The difference matters when the flow profile is uneven: averaging Δp first overstates the velocity.`,
@@ -1233,7 +1371,7 @@ export const CALCS = [
       { q: 'Wie rechne ich die Geschwindigkeit in dscfm um?', a: 'Geschwindigkeit mal Querschnittsfläche mal 60 ergibt den Betriebsvolumenstrom in cfm; dann mal (1 − Bws), mal 528 / T<sub>s</sub> und mal P<sub>s</sub> / 29,92. Das ist Gl. 2-8 der Methode 2 je Minute.' },
     ]),
     sources: [
-      { t: 'US EPA, Method 2 (40 CFR Part 60, Appendix A-1): sections 6.1, 8.6, 12.1, Eq. 2-6, 2-7, 2-8', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_2.pdf' },
+      { t: 'US EPA, Method 2 (40 CFR Part 60, Appendix A-1): sections 6.1, 6.2, 8.3, 8.6, 12.1, Eq. 2-6, 2-7, 2-8', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_2.pdf' },
       { t: 'US EPA, Method 3: Eq. 3-1, dry molecular weight', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_3.pdf' },
       { t: 'US EPA, Method 5: nomenclature, 13.6 = specific gravity of mercury', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
       { t: 'eCFR, 40 CFR Part 60, Appendix A-1 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-1%20to%20Part%2060' },
@@ -1242,8 +1380,8 @@ export const CALCS = [
   },
   {
     id: 'm4',
-    modified: '2026-12-19',
-    verified: '2026-12-10', updated: '2026-12-10',
+    modified: '2026-12-22',
+    verified: '2026-12-10', updated: '2026-12-22',
     slug: L('stack-moisture-calculator', 'abgasfeuchte-rechner'),
     nav: L('Stack moisture Bws (Method 4)', 'Abgasfeuchte Bws (Methode 4)'),
     short: L('Water vapour fraction Bws of stack gas from impinger and silica gel catch and dry gas meter volume, with EPA Method 4 equations 4-1 to 4-4.',
@@ -1278,13 +1416,23 @@ export const CALCS = [
       var vwc = K1 * w, vsg = K3 * sg, vms = K4 * y * vm * pm / (tm + add);
       var b = (vwc + vsg) / (vwc + vsg + vms);
       return [
-        { k: 'b', v: F(b * 100, 2), u: '%' },
+        { k: 'b', v: F(b * 100, 2), u: '%', n: b * 100 },
         { k: 'bf', v: F(b, 4), u: '', minor: true },
         { k: 'vwc', v: F(vwc, 4), u: vu, minor: true },
         { k: 'vsg', v: F(vsg, 4), u: vu, minor: true },
         { k: 'vms', v: F(vms, 3), u: si ? 'dscm' : 'dscf', minor: true },
       ];
     },
+    judge: function (v, R, F) {
+      if (R.b === undefined) return null;
+      return [
+        { tone: 'info', key: 'sat' },
+        { tone: 'info', key: 'leak' },
+        { tone: 'info', key: 'next', x: { b: F(R.b, 2) } },
+      ];
+    },
+    jt: L({ sat: 'If the stack gas may be saturated or carries water droplets, also work out the moisture at saturation for the stack temperature. Method 4 (section 12.1.7) counts the lower of the two Bws values as correct.', leak: 'Check that the post-test leak rate was no more than 0.020 cfm or 4 % of the average sampling rate, whichever is less (Method 4, section 8.1.3.4).', next: 'Next step: enter Bws = {b} % in the stack velocity calculator (Method 2) to get the dry flow, and use it for every dry-basis concentration.' },
+          { sat: 'Kann das Abgas gesättigt sein oder Tröpfchen enthalten, zusätzlich die Feuchte bei Sättigung für die Abgastemperatur bestimmen. Methode 4 (Abschnitt 12.1.7) wertet den kleineren der beiden Bws-Werte als richtig.', leak: 'Prüfen, ob die Leckrate nach der Messung höchstens 0,020 cfm oder 4 % der mittleren Absaugrate betrug, je nachdem, welcher Wert kleiner ist (Methode 4, Abschnitt 8.1.3.4).', next: 'Nächster Schritt: Bws = {b} % im Rechner für die Abgasgeschwindigkeit (Methode 2) eingeben, um den trockenen Volumenstrom zu erhalten, und für jede Konzentration im trockenen Zustand verwenden.' }),
     how: L([
       `Each millilitre of water caught becomes a volume of water vapour at standard conditions (20 °C, 760 mm Hg). Method 4 builds this from the ideal gas law with water at 18.0 g/mol and a density of 0.9982 g/ml, which gives K<sub>1</sub> = 0.04706 ft³ per ml (0.001333 m³ per ml). Silica gel is weighed, so its factor K<sub>3</sub> = 0.04715 ft³ per g (0.001335 m³ per g) works on grams.`,
       `The gas that went through the dry gas meter is corrected to standard conditions with the meter calibration factor Y, the meter pressure and the meter temperature (Eq. 4-3); K<sub>4</sub> = 17.64 °R per in. Hg (0.3855 K per mm Hg) is 528 °R divided by 29.92 in. Hg. Method 4 takes the meter pressure as the barometric pressure.`,
@@ -1318,15 +1466,15 @@ export const CALCS = [
       { q: 'Wofür braucht man Bws?', a: 'Die Methode 2 verwendet ihn für die feuchte Molmasse und für die Umrechnung auf trockenen Normvolumenstrom; jede Konzentration im trockenen Zustand hängt davon ab.' },
     ]),
     sources: [
-      { t: 'US EPA, Method 4 (40 CFR Part 60, Appendix A-3): section 12.1, Eq. 4-1 to 4-4, K1 to K4', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_4_0.pdf' },
+      { t: 'US EPA, Method 4 (40 CFR Part 60, Appendix A-3): sections 8.1.3.4, 12.1, 12.1.7, Eq. 4-1 to 4-4, K1 to K4', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_4_0.pdf' },
       { t: 'eCFR, 40 CFR Part 60, Appendix A-3 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-3%20to%20Part%2060' },
     ],
     related: ['m2', 'iso', 'norm', 'f19', 'rate'],
   },
   {
     id: 'ndose',
-    modified: '2026-12-19',
-    verified: '2026-12-10', updated: '2026-12-10',
+    modified: '2026-12-22',
+    verified: '2026-12-10', updated: '2026-12-22',
     slug: L('noise-dose-calculator', 'laermdosis-rechner'),
     nav: L('Noise dose (OSHA)', 'Lärmdosis (OSHA)'),
     short: L('Daily noise dose in percent and the 8-hour TWA in dBA from up to four periods at different levels, with the OSHA 1910.95 formulas.',
@@ -1360,12 +1508,21 @@ export const CALCS = [
       }
       if (!n || hrs > 24) return null;
       var d = 100 * sum;
-      var out = [{ k: 'd', v: F(d, 1), u: '%' }];
-      if (d > 0) out.push({ k: 'twa', v: F(16.61 * Math.log10(d / 100) + 90, 1), u: 'dBA' });
+      var out = [{ k: 'd', v: F(d, 1), u: '%', n: d }];
+      if (d > 0) out.push({ k: 'twa', v: F(16.61 * Math.log10(d / 100) + 90, 1), u: 'dBA', n: 16.61 * Math.log10(d / 100) + 90 });
       out.push({ k: 'hrs', v: F(hrs, 2), u: 'h', minor: true });
       out.push({ k: 'skip', v: F(skip, 2), u: 'h', minor: true });
       return out;
     },
+    judge: function (v, R, F) {
+      if (R.d === undefined) return null;
+      var x = { d: F(R.d, 1), t: R.twa === undefined ? '—' : F(R.twa, 1) };
+      if (R.d > 100) return [{ tone: 'bad', key: 'over', x: x }, { tone: 'info', key: 'hcp2' }];
+      if (R.d >= 50) return [{ tone: 'warn', key: 'hcp', x: x }];
+      return [{ tone: 'ok', key: 'under', x: x }];
+    },
+    jt: L({ over: 'Above the OSHA limit: a dose of {d} % (TWA {t} dBA) is more than 100 %. Feasible administrative or engineering controls are required, and hearing protection where they do not bring the exposure within Table G-16 (29 CFR 1910.95(b)(1)).', hcp2: 'The exposure is also above the 85 dBA action level, so a hearing conservation program is required as well (29 CFR 1910.95(c)(1)).', hcp: 'Hearing conservation program required: a dose of {d} % (TWA {t} dBA) is at or above 50 %, the 85 dBA action level of 29 CFR 1910.95(c)(1). Employees at this level who have no baseline audiogram yet, or who show a standard threshold shift, must wear hearing protectors (1910.95(i)(2)(ii)).', under: 'Below the action level: a dose of {d} % is under 50 % (an 8-hour TWA below 85 dBA).' },
+          { over: 'Über dem OSHA-Grenzwert: Eine Dosis von {d} % (Mittelwert {t} dB(A)) liegt über 100 %. Machbare organisatorische oder technische Maßnahmen sind vorgeschrieben, Gehörschutz dort, wo sie die Exposition nicht unter Tabelle G-16 bringen (29 CFR 1910.95(b)(1)).', hcp2: 'Die Exposition liegt auch über der Auslöseschwelle von 85 dB(A); ein Gehörschutzprogramm ist ebenfalls vorgeschrieben (29 CFR 1910.95(c)(1)).', hcp: 'Gehörschutzprogramm vorgeschrieben: Eine Dosis von {d} % (Mittelwert {t} dB(A)) liegt bei oder über 50 %, der Auslöseschwelle von 85 dB(A) nach 29 CFR 1910.95(c)(1). Beschäftigte auf diesem Niveau ohne Ausgangsaudiogramm oder mit Hörschwellenverschiebung müssen Gehörschutz tragen (1910.95(i)(2)(ii)).', under: 'Unter der Auslöseschwelle: Eine Dosis von {d} % liegt unter 50 % (8-Stunden-Mittelwert unter 85 dB(A)).' }),
     how: L([
       `OSHA gives every sound level a reference duration T, the time that alone would make a 100 % dose: T = 8 / 2<sup>(L − 90)/5</sup> hours. That is 8 hours at 90 dBA, and the time halves for every 5 dB increase (the 5 dB exchange rate): 4 hours at 95 dBA, 16 hours at 85 dBA. The formula reproduces Table G-16a of Appendix A.`,
       `The dose adds up the time at each level as a fraction of its reference duration: D = 100 (C<sub>1</sub>/T<sub>1</sub> + C<sub>2</sub>/T<sub>2</sub> + …). Paragraph (d)(2)(i) of 1910.95 integrates sound levels from 80 to 130 dBA, so time below 80 dBA is listed but not counted.`,
@@ -1399,14 +1556,14 @@ export const CALCS = [
       { q: 'Was bedeutet eine Lärmdosis von 100 %?', a: 'Den OSHA-Grenzwert: das Äquivalent von 8 Stunden bei 90 dB(A). Darüber ist der Grenzwert überschritten, und technische oder organisatorische Maßnahmen sind erforderlich.' },
     ]),
     sources: [
-      { t: 'eCFR, 29 CFR 1910.95 Occupational noise exposure: (b), (c)(1), (d)(2)(i), Table G-16, Appendix A (Table G-16a, Table A-1)', u: 'https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-G/section-1910.95' },
+      { t: 'eCFR, 29 CFR 1910.95 Occupational noise exposure: (b)(1), (c)(1), (d)(2)(i), (i)(2)(ii), Table G-16, Appendix A (Table G-16a, Table A-1)', u: 'https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-G/section-1910.95' },
     ],
     related: ['db', 'twa', 'pres', 'ach'],
   },
   {
     id: 'iso',
-    modified: '2026-12-19',
-    verified: '2026-12-10', updated: '2026-12-10',
+    modified: '2026-12-22',
+    verified: '2026-12-10', updated: '2026-12-22',
     slug: L('isokinetic-sampling-rate-calculator', 'isokinetische-probenahme-rechner'),
     nav: L('Isokinetic sampling % (Method 5)', 'Isokinetik in % (Methode 5)'),
     short: L('Percent isokinetic sampling I from the run data of a particulate test, with EPA Method 5 equation 5-7 and the 90 to 110 % acceptance range.',
@@ -1440,12 +1597,22 @@ export const CALCS = [
       var vms = 17.64 * v.y * v.vm * pm / Tm, vws = 0.04706 * v.vlc;
       var I = 100 * Ts * (0.002669 * v.vlc + (v.vm * v.y / Tm) * pm) / (60 * v.theta * v.vs * v.ps * an);
       return [
-        { k: 'i', v: F(I, 2), u: '%' },
+        { k: 'i', v: F(I, 2), u: '%', n: I },
         { k: 'vms', v: F(vms, 3), u: 'dscf', minor: true },
         { k: 'vws', v: F(vws, 3), u: 'scf', minor: true },
         { k: 'b', v: F(100 * vws / (vws + vms), 2), u: '%', minor: true },
       ];
     },
+    judge: function (v, R, F) {
+      var I = R.i;
+      if (I === undefined) return null;
+      var x = { i: F(I, 2) };
+      var out = [I >= 90 && I <= 110 ? { tone: 'ok', key: 'pass', x: x } : { tone: 'bad', key: I < 90 ? 'low' : 'high', x: x }];
+      out.push({ tone: 'info', key: 'leak' });
+      return out;
+    },
+    jt: L({ pass: 'Acceptable run: I = {i} % is inside the 90 to 110 % range of Method 5, section 12.11.3.', low: 'Not acceptable as it stands: I = {i} % is below 90 %. Method 5 (section 12.11.3) accepts a run only between 90 and 110 %, so plan a repeat run. The Administrator may accept it only if the particulate result is low in comparison to the standard.', high: 'Not acceptable as it stands: I = {i} % is above 110 %. Method 5 (section 12.11.3) accepts a run only between 90 and 110 %, so plan a repeat run. The Administrator may accept it only if the particulate result is low in comparison to the standard.', leak: 'Before you report the run, check that the post-test leak rate was no more than 0.020 cfm or 4 % of the average sampling rate, whichever is less (Method 5, section 8.4.4).' },
+          { pass: 'Gültiger Lauf: I = {i} % liegt im Bereich von 90 bis 110 % nach Methode 5, Abschnitt 12.11.3.', low: 'So nicht gültig: I = {i} % liegt unter 90 %. Methode 5 (Abschnitt 12.11.3) erkennt einen Lauf nur zwischen 90 und 110 % an, also einen Wiederholungslauf einplanen. Die Behörde kann ihn nur anerkennen, wenn das Staubergebnis im Vergleich zum Grenzwert niedrig ist.', high: 'So nicht gültig: I = {i} % liegt über 110 %. Methode 5 (Abschnitt 12.11.3) erkennt einen Lauf nur zwischen 90 und 110 % an, also einen Wiederholungslauf einplanen. Die Behörde kann ihn nur anerkennen, wenn das Staubergebnis im Vergleich zum Grenzwert niedrig ist.', leak: 'Vor dem Bericht prüfen, ob die Leckrate nach der Messung höchstens 0,020 cfm oder 4 % der mittleren Absaugrate betrug, je nachdem, welcher Wert kleiner ist (Methode 5, Abschnitt 8.4.4).' }),
     how: L([
       `Isokinetic means the nozzle takes in gas at the stack velocity. Equation 5-7 compares what the sampling train actually drew, the metered dry gas plus the water vapour from the condensate, with what an isokinetic nozzle of that size would have drawn in the same time at the stack velocity. 100 % is a perfect match.`,
       `The sample leaves the stack at stack temperature T<sub>s</sub> and enters the meter at meter temperature T<sub>m</sub>, so the metered volume is scaled by T<sub>s</sub> / T<sub>m</sub>. The meter volume is also corrected with the calibration factor Y and the pressure at the meter, P<sub>bar</sub> + ΔH / 13.6. The constant 0.002669 turns the condensate volume into the equivalent gas volume at the same conditions.`,
@@ -1481,15 +1648,15 @@ export const CALCS = [
       { q: 'Wie lautet die Isokinetik-Gleichung der Methode 5?', a: 'I = 100 T<sub>s</sub> [K<sub>4</sub> V<sub>lc</sub> + (V<sub>m</sub> Y / T<sub>m</sub>)(P<sub>bar</sub> + ΔH / 13,6)] / (60 θ v<sub>s</sub> P<sub>s</sub> A<sub>n</sub>), mit K<sub>4</sub> = 0,002669 in US-Einheiten (Gl. 5-7).' },
     ]),
     sources: [
-      { t: 'US EPA, Method 5 (40 CFR Part 60, Appendix A-3): sections 12.1, 12.3, 12.11, Eq. 5-1, 5-2, 5-7, K1, K2, K4', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
+      { t: 'US EPA, Method 5 (40 CFR Part 60, Appendix A-3): sections 8.4.4, 12.1, 12.3, 12.11, 12.11.3, Eq. 5-1, 5-2, 5-7, K1, K2, K4', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
       { t: 'eCFR, 40 CFR Part 60, Appendix A-3 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-3%20to%20Part%2060' },
     ],
     related: ['pmc', 'm2', 'm4', 'f19'],
   },
   {
     id: 'pmc',
-    modified: '2026-12-19',
-    verified: '2026-12-10', updated: '2026-12-10',
+    modified: '2026-12-22',
+    verified: '2026-12-10', updated: '2026-12-22',
     slug: L('particulate-concentration-calculator', 'staubkonzentration-rechner'),
     nav: L('Particulate concentration (Method 5)', 'Staubkonzentration (Methode 5)'),
     short: L('Particulate concentration in gr/dscf and mg/dscm, and the mass rate in lb/h, from the filter catch and the dry sample volume, with EPA Method 5 equations 5-1 and 5-6.',
@@ -1508,6 +1675,9 @@ export const CALCS = [
       { id: 'pbar', type: 'number', def: 29.92, label: L('Barometric pressure, in. Hg', 'Luftdruck, in. Hg') },
       { id: 'tm', type: 'number', def: 85, label: L('Average meter temperature, °F', 'Mittlere Gaszählertemperatur, °F') },
       { id: 'q', type: 'number', def: 22828, label: L('Dry stack flow Qsd, dscfm (optional, for lb/h)', 'Trockener Abgasvolumenstrom Qsd, dscfm (optional, für lb/h)') },
+      { id: 'lim', type: 'number', def: '', label: L('Your limit (optional)', 'Ihr Grenzwert (optional)') },
+      { id: 'limu', type: 'select', def: 'gr', label: L('Unit of the limit', 'Einheit des Grenzwerts'),
+        options: [{ v: 'gr', t: L('gr/dscf', 'gr/dscf') }, { v: 'mg', t: L('mg/dscm', 'mg/dscm') }] },
     ],
     rows: { c: L('Concentration', 'Konzentration'), mg: L('Concentration', 'Konzentration'), lbh: L('Mass rate', 'Massenstrom'), vms: L('Dry sample volume Vm(std)', 'Trockenes Probevolumen Vm(std)') },
     compute: function (v, F) {
@@ -1516,13 +1686,27 @@ export const CALCS = [
       var vms = 17.64 * v.y * v.vm * (v.pbar + v.dh / 13.6) / (v.tm + 460);
       var cs = 0.0154 * v.mn / vms;
       var out = [
-        { k: 'c', v: F(cs, 5), u: 'gr/dscf' },
-        { k: 'mg', v: F(cs * 2288.4, 2), u: 'mg/dscm' },
+        { k: 'c', v: F(cs, 5), u: 'gr/dscf', n: cs },
+        { k: 'mg', v: F(cs * 2288.4, 2), u: 'mg/dscm', n: cs * 2288.4 },
       ];
       if (v.q !== null && v.q >= 0) out.push({ k: 'lbh', v: F(cs * v.q * 60 * 1.429e-4, 2), u: 'lb/h' });
       out.push({ k: 'vms', v: F(vms, 3), u: 'dscf', minor: true });
       return out;
     },
+    judge: function (v, R, F) {
+      if (R.c === undefined) return null;
+      var out = [];
+      if (v.lim !== null && v.lim > 0) {
+        var mg = v.limu === 'mg', c = mg ? R.mg : R.c, r = c / v.lim;
+        var x = { c: F(c, mg ? 2 : 5), l: F(v.lim, mg ? 2 : 5), u: mg ? 'mg/dscm' : 'gr/dscf', p: F(r * 100, 0) };
+        out.push({ tone: r <= 1 ? 'ok' : 'bad', key: r <= 1 ? 'under' : 'over', x: x });
+      } else out.push({ tone: 'info', key: 'nolim' });
+      out.push({ tone: 'info', key: 'iso' });
+      out.push({ tone: 'info', key: 'o2' });
+      return out;
+    },
+    jt: L({ under: 'Below your limit: {c} {u} is {p} % of the limit of {l} {u}.', over: 'Above your limit: {c} {u} is {p} % of the limit of {l} {u}. Check the run data and the blank correction before you report an exceedance.', nolim: 'Enter the limit from your permit or standard, in gr/dscf or mg/dscm, to see whether this run is below it.', iso: 'The concentration only counts if the run was isokinetic within 90 to 110 % (Method 5, section 12.11.3). Check it with the percent isokinetic calculator.', o2: 'If your limit is stated at a reference O₂ or CO₂ content, correct the concentration with the oxygen correction calculator before you compare.' },
+          { under: 'Unter Ihrem Grenzwert: {c} {u} sind {p} % des Grenzwerts von {l} {u}.', over: 'Über Ihrem Grenzwert: {c} {u} sind {p} % des Grenzwerts von {l} {u}. Vor einer Meldung Messdaten und Blindwertabzug prüfen.', nolim: 'Den Grenzwert aus Genehmigung oder Vorschrift in gr/dscf oder mg/dscm eingeben, um zu sehen, ob dieser Lauf darunter liegt.', iso: 'Die Konzentration zählt nur, wenn der Lauf mit 90 bis 110 % isokinetisch war (Methode 5, Abschnitt 12.11.3). Mit dem Rechner für die Isokinetik prüfen.', o2: 'Gilt Ihr Grenzwert bei einem Bezugs-O₂- oder -CO₂-Gehalt, die Konzentration vor dem Vergleich mit dem Rechner für den Sauerstoffbezug umrechnen.' }),
     how: L([
       `The dry gas meter reads gas at meter conditions, so Method 5 first corrects it to 68 °F and 29.92 in. Hg (Eq. 5-1): V<sub>m(std)</sub> = 17.64 × Y × V<sub>m</sub> × (P<sub>bar</sub> + ΔH / 13.6) / T<sub>m</sub>. The orifice pressure drop ΔH is added to the barometric pressure because the gas in the meter is slightly above atmospheric.`,
       `The concentration is the catch mass over that standard volume (Eq. 5-6): c<sub>s</sub> = 0.0154 × m<sub>n</sub> / V<sub>m(std)</sub> in grains per dry standard cubic foot. Method 5 lists the conversion 1 gr/ft³ = 2288.4 mg/m³, used for the mg/dscm line.`,
@@ -1556,7 +1740,7 @@ export const CALCS = [
       { q: 'Wie komme ich von gr/dscf auf lb/h?', a: 'Die Konzentration in gr/dscf mit dem trockenen Volumenstrom in dscfm und mit 60 multiplizieren und Grains mit 1,429 × 10<sup>−4</sup> lb je Grain in Pfund umrechnen.' },
     ]),
     sources: [
-      { t: 'US EPA, Method 5 (40 CFR Part 60, Appendix A-3): sections 12.3, 12.8, 12.9, 12.10, Eq. 5-1, 5-6, K1, K3, conversion table', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
+      { t: 'US EPA, Method 5 (40 CFR Part 60, Appendix A-3): sections 12.3, 12.8, 12.9, 12.10, 12.11.3, Eq. 5-1, 5-6, K1, K3, conversion table', u: 'https://www.epa.gov/sites/default/files/2017-08/documents/method_5.pdf' },
       { t: 'eCFR, 40 CFR Part 60, Appendix A-3 (official current text)', u: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-60/appendix-Appendix%20A-3%20to%20Part%2060' },
     ],
     related: ['iso', 'm2', 'm4', 'rate', 'o2'],
@@ -1641,8 +1825,8 @@ export const CALCS = [
   // mix ----------------------------------------------------------------------
   {
     id: 'mix',
-    modified: '2026-12-19',
-    verified: '2026-12-11', updated: '2026-12-11',
+    modified: '2026-12-22',
+    verified: '2026-12-11', updated: '2026-12-22',
     slug: L('mixture-exposure-calculator', 'schadstoffgemisch-expositionsindex-rechner'),
     nav: L('Mixture exposure (ΣC/L)', 'Gemisch (ΣC/L)'),
     short: L('Combined exposure index for several substances with similar effects: the sum of each concentration divided by its limit.',
@@ -1676,12 +1860,21 @@ export const CALCS = [
       }
       if (!n) return null;
       return [
-        { k: 'em', v: F(sum, 3), u: '' },
+        { k: 'em', v: F(sum, 3), u: '', n: sum },
         { k: 'pct', v: F(sum * 100, 1), u: '%' },
-        { k: 'n', v: F(n, 0), u: '', minor: true },
-        { k: 'top', v: F(top, 3), u: '', minor: true },
+        { k: 'n', v: F(n, 0), u: '', minor: true, n: n },
+        { k: 'top', v: F(top, 3), u: '', minor: true, n: top },
       ];
     },
+    judge: function (v, R, F) {
+      if (R.em === undefined) return null;
+      var x = { em: F(R.em, 3), top: F(R.top, 3) };
+      var out = [R.em > 1 ? { tone: 'bad', key: 'over', x: x } : { tone: 'ok', key: 'under', x: x }];
+      if (R.n > 1) out.push({ tone: 'info', key: 'top', x: x });
+      return out;
+    },
+    jt: L({ over: 'Above the limit: Em = {em}. Under 29 CFR 1910.1000(d)(2)(i) the equivalent exposure of the mixture may not exceed 1.', under: 'Within the limit: Em = {em} does not exceed 1 (29 CFR 1910.1000(d)(2)(i)).', top: 'The largest single share is {top} of Em = {em}, so that substance moves the total most.' },
+          { over: 'Über dem Grenzwert: Em = {em}. Nach 29 CFR 1910.1000(d)(2)(i) darf die Summenexposition des Gemischs 1 nicht überschreiten.', under: 'Innerhalb des Grenzwerts: Em = {em} überschreitet 1 nicht (29 CFR 1910.1000(d)(2)(i)).', top: 'Der größte Einzelanteil beträgt {top} von Em = {em}; dieser Stoff bestimmt die Summe am stärksten.' }),
     how: L([
       `The rule is written for substances whose effects on the body are additive, for example solvents that all irritate the airways or all act on the central nervous system. For each substance the measured concentration is divided by its limit, which gives the fraction of that substance's allowance that is used. The fractions are added, and the mixture is within the limit when the sum does not exceed unity (29 CFR 1910.1000(d)(2)(i)).`,
       `Concentration and limit must be in the same unit and refer to the same averaging time, for example both as 8-hour TWA in ppm. You can mix units between substances, because each fraction is dimensionless. If the effects are not additive, the sum has no meaning. For substances that act on different organs, each is judged on its own.`,
@@ -1723,8 +1916,8 @@ export const CALCS = [
   // sat ----------------------------------------------------------------------
   {
     id: 'sat',
-    modified: '2026-12-19',
-    verified: '2026-12-12', updated: '2026-12-12',
+    modified: '2026-12-22',
+    verified: '2026-12-12', updated: '2026-12-22',
     slug: L('saturated-vapor-concentration-calculator', 'saettigungskonzentration-dampfdruck-rechner'),
     nav: L('Saturated vapor (ppm)', 'Sättigung aus Dampfdruck'),
     short: L('Highest vapor concentration above a pure liquid, in ppm and vol-%, from its vapor pressure, compared with the LEL and an exposure limit.',
@@ -1751,10 +1944,22 @@ export const CALCS = [
       if (pv === null || pv < 0 || pt <= 0 || pv > pt) return null;
       var f = pv / pt;
       var out = [{ k: 'ppm', v: F(f * 1e6, 0), u: 'ppm' }, { k: 'pct', v: F(f * 100, 2), u: 'vol-%' }];
-      if (v.lel !== null && v.lel > 0 && v.lel < 100) out.push({ k: 'xlel', v: F(f * 100 / v.lel, 2), u: '', minor: true });
-      if (v.lim !== null && v.lim > 0) out.push({ k: 'xlim', v: F(f * 1e6 / v.lim, 1), u: '', minor: true });
+      if (v.lel !== null && v.lel > 0 && v.lel < 100) out.push({ k: 'xlel', v: F(f * 100 / v.lel, 2), u: '', minor: true, n: f * 100 / v.lel });
+      if (v.lim !== null && v.lim > 0) out.push({ k: 'xlim', v: F(f * 1e6 / v.lim, 1), u: '', minor: true, n: f * 1e6 / v.lim });
       return out;
     },
+    judge: function (v, R, F) {
+      var out = [];
+      if (R.xlel !== undefined) {
+        var x = { x: F(R.xlel, 2), p: F(R.xlel * 100, 0) };
+        out.push(R.xlel >= 1 ? { tone: 'bad', key: 'flam', x: x } : R.xlel > 0.1 ? { tone: 'warn', key: 'cs', x: x } : { tone: 'ok', key: 'low', x: x });
+      }
+      if (R.xlim !== undefined) out.push(R.xlim > 1 ? { tone: 'warn', key: 'lim', x: { x: F(R.xlim, 1) } } : { tone: 'ok', key: 'limok', x: { x: F(R.xlim, 2) } });
+      if (!out.length) out.push({ tone: 'info', key: 'none' });
+      return out;
+    },
+    jt: L({ flam: 'The saturated vapour reaches {x} times the LEL, so the headspace of a closed container can hold a flammable mixture at this temperature.', cs: 'The saturated vapour reaches {p} % of the LEL. That is above 10 % of the lower flammable limit, the hazardous-atmosphere threshold for confined spaces (29 CFR 1910.146(b)).', low: 'The saturated vapour stays at {p} % of the LEL, not above the 10 % confined space threshold of 29 CFR 1910.146(b).', lim: 'Saturated air holds {x} times the exposure limit. Spills and open containers can therefore produce exposures above the limit; the actual concentration in the room depends on ventilation.', limok: 'Even saturated air holds only {x} times the exposure limit, so evaporation alone cannot exceed it at this temperature.', none: 'Enter the LEL and an exposure limit to see whether the saturated vapour can reach them.' },
+          { flam: 'Der Sättigungsdampf erreicht das {x}-Fache der UEG; im Gasraum eines geschlossenen Behälters kann sich bei dieser Temperatur ein zündfähiges Gemisch bilden.', cs: 'Der Sättigungsdampf erreicht {p} % der UEG. Das liegt über 10 % der unteren Explosionsgrenze, der Schwelle für eine gefährliche Atmosphäre in engen Räumen (29 CFR 1910.146(b)).', low: 'Der Sättigungsdampf bleibt bei {p} % der UEG und damit nicht über der Schwelle von 10 % für enge Räume nach 29 CFR 1910.146(b).', lim: 'Gesättigte Luft enthält das {x}-Fache des Grenzwerts. Verschüttete Flüssigkeit und offene Behälter können daher Expositionen über dem Grenzwert verursachen; die tatsächliche Raumkonzentration hängt von der Lüftung ab.', limok: 'Selbst gesättigte Luft enthält nur das {x}-Fache des Grenzwerts; Verdunstung allein kann ihn bei dieser Temperatur nicht überschreiten.', none: 'UEG und Grenzwert eingeben, um zu sehen, ob der Sättigungsdampf sie erreichen kann.' }),
     how: L([
       `A liquid in a closed space evaporates until the vapor pressure of the liquid is reached. At that point the vapor is a gas component whose partial pressure equals the vapor pressure. By Dalton's law the partial pressure of a component is the total pressure times its volume concentration, so the saturation concentration is the vapor pressure divided by the total pressure. Multiply by one million for ppm or by 100 for vol-%.`,
       `The vapor pressure depends strongly on temperature. The NIOSH Pocket Guide, for example, lists vapor pressures at 68 °F (20 °C) unless another temperature is noted. Enter the value for the temperature of your liquid, not just the room temperature on the data sheet. A liquid that is warmer than the surrounding air gives a higher concentration.`,
@@ -1790,6 +1995,7 @@ export const CALCS = [
     sources: [
       { t: 'NIOSH Pocket Guide to Chemical Hazards: toluene (vapor pressure 21 mmHg, LEL 1.1 %, REL 100 ppm)', u: 'https://www.cdc.gov/niosh/npg/npgd0619.html' },
       { t: 'NIOSH Pocket Guide, introduction: key to abbreviations (VP at 68 °F unless noted, in mmHg)', u: 'https://www.cdc.gov/niosh/npg/pgintrod.html' },
+      { t: '29 CFR 1910.146(b), hazardous atmosphere above 10 % of the lower flammable limit', u: 'https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146' },
       { t: 'Dalton\'s law: partial pressure p_i = p_total × c_i (volume-based concentration)', u: 'https://en.wikipedia.org/wiki/Dalton%27s_law' },
     ],
     related: ['lel', 'gas', 'twa', 'mix', 'dil'],

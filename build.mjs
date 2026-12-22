@@ -39,6 +39,15 @@ function runTests() {
     return Object.fromEntries(rows.map((r) => [r.k, r.v]));
   };
   const expect = (label, got, want) => { if (got !== want) fail(`TEST ${label}: got ${got}, expected ${want}`); };
+  // verdict keys for given inputs, joined with commas (texts are checked separately)
+  const judged = (id, over = {}) => {
+    const c = calc(id), v = { ...defaults(c), ...over };
+    const rows = c.compute(v, plain);
+    if (!rows || !c.judge) return null;
+    const R = {}; rows.forEach((x) => { if (x.n !== undefined) R[x.k] = x.n; });
+    const it = c.judge(v, R, plain);
+    return it ? it.map((x) => x.key).join(',') : null;
+  };
   let r;
   r = run('gas'); expect('gas 25C result', r.result, '3.193'); expect('gas 25C Vm', r.vm, '24.465');
   r = run('gas', { t: 0 }); expect('gas 0C result', r.result, '3.485');
@@ -182,6 +191,43 @@ function runTests() {
   r = run('pmc'); expect('pmc gr/dscf', r.c, '0.00509'); expect('pmc mg/dscm', r.mg, '11.65'); expect('pmc lb/h', r.lbh, '1.00'); expect('pmc Vm(std)', r.vms, '72.588');
   r = run('pmc', { mn: 10, vm: 30, y: 1, dh: 1, tm: 70, q: 10000 }); expect('pmc run 2 gr/dscf', r.c, '0.00514'); expect('pmc run 2 mg/dscm', r.mg, '11.77'); expect('pmc run 2 lb/h', r.lbh, '0.44');
   expect('pmc no flow gives no lb/h', run('pmc', { q: null }).lbh, undefined);
+
+  // verdicts (2026-12-22): thresholds from Method 5 12.11.3, Method 2 6.2, 29 CFR 1910.146(b), 1910.95(c)(1), 1910.1000(a)(1), (d)(2)(i)
+  expect('J iso default 94.77 %', judged('iso'), 'pass,leak');
+  expect('J iso low', judged('iso', { vs: 60 }), 'low,leak');
+  expect('J iso high', judged('iso', { vs: 38 }), 'high,leak');
+  expect('J pmc no limit', judged('pmc'), 'nolim,iso,o2');
+  expect('J pmc under gr', judged('pmc', { lim: 0.01 }), 'under,iso,o2');
+  expect('J pmc over mg', judged('pmc', { lim: 10, limu: 'mg' }), 'over,iso,o2');
+  expect('J m4', judged('m4'), 'sat,leak,next');
+  expect('J m2 ok', judged('m2'), 'dpok,next');
+  expect('J m2 low dp', judged('m2', { dp: 0.03 }), 'lowdp,next');
+  expect('J o2 default', judged('o2'), 'nolim,sens');
+  expect('J o2 over', judged('o2', { lim: 50 }), 'over,sens');
+  expect('J o2 high O2 sensitive', judged('o2', { meas: 17, lim: 200 }), 'under,senshi');
+  expect('J f19 under', judged('f19', { lim: 0.05 }), 'under,fd');
+  expect('J f19 co2', judged('f19', { basis: 'co2', dil: 10 }), 'nolim,fc');
+  expect('J gas benzene 1 ppm = PEL', judged('gas'), 'lim,twaund');
+  expect('J gas benzene 2 ppm', judged('gas', { val: 2 }), 'lim,twaover');
+  expect('J gas H2S ceiling', judged('gas', { sub: 34.08, mw: 34.08, val: 25 }), 'lim,ceilover');
+  expect('J gas custom', judged('gas', { sub: '', mw: 50 }), 'other');
+  expect('J twa no limit', judged('twa'), 'nolim');
+  expect('J twa half', judged('twa', { lim: 100 }), 'half');
+  expect('J twa over', judged('twa', { lim: 50 }), 'over');
+  expect('J twa under est', judged('twa', { lim: 1000, gap: 'avg' }), 'under,est');
+  expect('J mix OSHA example', judged('mix'), 'under,top');
+  expect('J mix over', judged('mix', { c1: 900 }), 'over,top');
+  expect('J lel 10 % not above', judged('lel'), 'below,ox');
+  expect('J lel 11 %', judged('lel', { val: 11 }), 'haz,ox');
+  expect('J lel 100 %', judged('lel', { val: 100 }), 'flam,ox');
+  expect('J sat toluene', judged('sat'), 'flam,lim');
+  expect('J sat none', judged('sat', { lel: null, lim: null }), 'none');
+  expect('J ndose 91 %', judged('ndose'), 'hcp');
+  expect('J ndose 200 %', judged('ndose', { l1: 95, h1: 8, l2: null, h2: null }), 'over,hcp2');
+  expect('J ndose 40 %', judged('ndose', { l1: 85, h1: 6, l2: null, h2: null }), 'under');
+  expect('J rate no limit', judged('rate'), 'nolim,basis');
+  expect('J rate over t/yr', judged('rate', { lim: 5 }), 'over,basis');
+  expect('J rate under kg/h', judged('rate', { lim: 2, limu: 'kgh' }), 'under,basis');
 }
 
 // ---- helpers ----
@@ -209,6 +255,29 @@ function rowsHtml(rows, c, lang) {
   }).join('');
 }
 
+// Verdict box: c.judge(v, R, F) returns [{tone, key, x}] or null; R maps row keys to the raw numbers (row.n).
+// c.jt holds the texts per language; {name} is replaced by x.name. Texts are plain (no HTML).
+function rowNumbers(rows) {
+  const R = {};
+  (rows || []).forEach((r) => { if (r.n !== undefined) R[r.k] = r.n; });
+  return R;
+}
+function judgeHtml(c, lang, vals, rows, F) {
+  if (!c.judge || !rows) return '';
+  let items = null;
+  try { items = c.judge(vals, rowNumbers(rows), F); } catch (e) { fail(`${c.id}: judge threw ${e.message}`); }
+  if (!items || !items.length) return '';
+  return items.map((it) => {
+    const tpl = c.jt && c.jt[lang] && c.jt[lang][it.key];
+    if (!tpl) { fail(`${c.id}/${lang}: verdict text "${it.key}" missing`); return ''; }
+    const t = esc(tpl).replace(/\{(\w+)\}/g, (m, k) => {
+      if (!it.x || !(k in it.x)) { fail(`${c.id}/${lang}: verdict "${it.key}" placeholder ${m} has no value`); return m; }
+      return esc(it.x[k]);
+    });
+    return `<p class="j ${esc(it.tone)}">${t}</p>`;
+  }).join('');
+}
+
 function fieldHtml(f, c, lang, vals) {
   const id = 'f-' + f.id;
   const hidden = f.showIf && String(vals[f.showIf[0]]) !== String(f.showIf[1]) ? ' hidden' : '';
@@ -228,6 +297,15 @@ function clientScript(c, lang) {
   const fields = c.fields.map((f) => ({ id: f.id, type: f.type, showIf: f.showIf || null, sets: f.sets || null, resetSel: f.resetSel || null }));
   const rows = {};
   for (const [k, v] of Object.entries(c.rows)) rows[k] = v[lang];
+  const judge = c.judge ? `var JUDGE=(${c.judge.toString()});
+var JT=${jsonForScript(c.jt[lang])};
+var jb=document.getElementById('jdg-b');
+function renderJ(v,rows){if(!jb)return;jb.textContent='';if(!rows)return;
+  var R={};rows.forEach(function(r){if(r.n!==undefined)R[r.k]=r.n;});
+  var it=null;try{it=JUDGE(v,R,F);}catch(e){it=null;}
+  if(!it)return;
+  it.forEach(function(x){var t=(JT[x.key]||'').replace(/\\{(\\w+)\\}/g,function(m,k){return x.x&&(k in x.x)?x.x[k]:m;});
+    jb.appendChild(node('p','j '+x.tone,t));});}` : 'function renderJ(){}';
   return `(function(){
 var FIELDS=${jsonForScript(fields)};
 var ROWS=${jsonForScript(rows)};
@@ -249,11 +327,17 @@ function render(rows){
     var v=node('span','v',r.v);
     if(r.u){v.appendChild(node('small','',' '+r.u));}
     line.appendChild(v);out.appendChild(line);});}
+${judge}
 function update(){
   FIELDS.forEach(function(f){if(f.showIf){document.getElementById('w-'+f.id).hidden=el(f.showIf[0]).value!==String(f.showIf[1]);}});
   var v={};FIELDS.forEach(function(f){v[f.id]=val(f);});
   var rows=null;try{rows=COMPUTE(v,F);}catch(e){rows=null;}
-  render(rows);}
+  render(rows);renderJ(v,rows);}
+function openTo(h){if(!h||h.charAt(0)!=='#')return;var t=document.getElementById(h.slice(1));if(!t)return;
+  var d=t.closest?t.closest('details'):null;while(d){d.open=true;d=d.parentElement?d.parentElement.closest('details'):null;}
+  var inner=t.querySelector?t.querySelector(':scope>details'):null;if(inner)inner.open=true;}
+window.addEventListener('hashchange',function(){openTo(location.hash);});openTo(location.hash);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(a)openTo(a.getAttribute('href'));});
 FIELDS.forEach(function(f){
   var e=el(f.id);
   e.addEventListener(f.type==='select'?'change':'input',function(){
@@ -393,17 +477,20 @@ function calcPage(c, lang) {
 <form class="fields" onsubmit="return false">${c.fields.map((f) => fieldHtml(f, c, lang, vals)).join('')}</form>
 <div class="read" id="out" aria-live="polite" aria-label="${esc(u.result)}">${rowsHtml(rows, c, lang)}</div>
 </section>
+${c.judge ? `<section class="verdict" id="verdict" aria-labelledby="jdg-h"><h2 id="jdg-h">${esc(u.verdict)}</h2><div id="jdg-b" aria-live="polite">${judgeHtml(c, lang, vals, rows, F)}</div></section>` : ''}
+<section id="check"><h2>${esc(u.mistakes)}</h2><ul>${c.mistakes[lang].map((m) => `<li>${m}</li>`).join('')}</ul></section>
 <section id="formula"><h2>${esc(u.formula)}</h2><div class="eq">${x.math.join('')}</div>
 <table class="where"><caption>${esc(u.where)}</caption>${x.where[lang].map(([s, t]) => `<tr><th scope="row">${s}</th><td>${t}</td></tr>`).join('')}</table></section>
 <section id="how"><h2>${esc(u.how)}</h2><p>${summary}</p></section>
 <section id="example"><h2>${esc(u.example)}</h2><p>${example}</p></section>
-<section id="check"><h2>${esc(u.mistakes)}</h2><ul>${c.mistakes[lang].map((m) => `<li>${m}</li>`).join('')}</ul></section>
-<section id="faq"><h2>${esc(u.faq)}</h2>${c.faq[lang].map((f) => `<h3>${escSub(f.q)}</h3><p>${escSub(f.a)}</p>`).join('')}</section>
-<section id="notes"><h2>${esc(u.notes)}</h2><ol class="notes">${c.how[lang].map((p, i) => `<li id="note-${i + 1}">${p} <a class="back" href="#ref-${i + 1}" aria-label="${esc(u.backToText)}">↩</a></li>`).join('')}</ol></section>
+<section id="faq" class="fold"><details><summary><h2>${esc(u.faq)}</h2></summary>${c.faq[lang].map((f) => `<h3>${escSub(f.q)}</h3><p>${escSub(f.a)}</p>`).join('')}</details></section>
+<section id="notes" class="fold"><details><summary><h2>${esc(u.notes)}</h2></summary><ol class="notes">${c.how[lang].map((p, i) => `<li id="note-${i + 1}">${p} <a class="back" href="#ref-${i + 1}" aria-label="${esc(u.backToText)}">↩</a></li>`).join('')}</ol></details></section>
 ${c.sources.length ? `<section id="sources"><h2>${esc(u.sources)}</h2><p class="small">${esc(u.checked)} ${esc(c.verified || SITE.verified)}.</p><ul class="src">${c.sources.map((s) => `<li><a href="${esc(s.u)}" rel="noopener" target="_blank">${esc(s.t)}</a></li>`).join('')}</ul></section>` : ''}
 <section id="related"><h2>${esc(u.related)}</h2><ul class="rel">${related}</ul></section>
 <p class="stamp">${esc(u.updated)}: ${esc(c.updated || SITE.updated)}</p>`;
-  const toc = [['calculator', u.calculator], ['formula', u.formula], ['how', u.how], ['example', u.example], ['check', u.mistakes], ['faq', u.faq], ['notes', u.notes]];
+  const toc = [['calculator', u.calculator]];
+  if (c.judge) toc.push(['verdict', u.verdict]);
+  toc.push(['check', u.mistakes], ['formula', u.formula], ['how', u.how], ['example', u.example], ['faq', u.faq], ['notes', u.notes]);
   if (c.sources.length) toc.push(['sources', u.sources]);
   toc.push(['related', u.related]);
   return layout({ lang, title: `${c.title[lang]} | ${SITE.name}`, desc: c.desc[lang], path: calcPath(c, lang), alts, body, crumb: c.nav[lang], script: clientScript(c, lang), side: sidebar(lang, c.id, toc) });
@@ -523,6 +610,13 @@ ul{padding-left:1.2em;max-width:68ch}li{margin:.3em 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .cards a{display:block;height:100%;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;text-decoration:none;color:var(--ink)}
 .cards a:hover{border-color:var(--accent)}.cards strong{display:block;margin-bottom:4px}.cards span{font-size:.9rem;color:var(--ink2)}
+.verdict{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin:16px 0}
+.verdict h2{font-size:1rem;margin:0 0 6px}
+.j{margin:.45em 0;padding:2px 0 2px 12px;border-left:4px solid var(--rule);max-width:72ch}
+.j.ok{border-color:#2e7d32}.j.warn{border-color:#c77700}.j.bad{border-color:#c62828}.j.info{border-color:var(--accent)}
+.fold>details>summary{cursor:pointer;list-style-position:outside}
+.fold>details>summary h2{display:inline;margin:0}
+.fold>details{margin:1.2em 0}
 .small{font-size:.88rem;color:var(--ink2)}.src li{overflow-wrap:anywhere}
 .stamp{font-size:.82rem;color:var(--ink2);margin-top:2em}
 .prose h2{font-size:1.1rem}
@@ -546,6 +640,14 @@ function main() {
       }
       if (c.desc[l] && c.desc[l].length > 175) fail(`${c.id}: desc.${l} is ${c.desc[l].length} chars (max 175)`);
       for (const f of c.fields) if (!f.label[l]) fail(`${c.id}.${f.id}: missing label.${l}`);
+    }
+    if (c.judge) {
+      if (!c.jt || !c.jt.en || !c.jt.de) fail(`${c.id}: judge without jt texts`);
+      else {
+        const ke = Object.keys(c.jt.en).sort().join(','), kd = Object.keys(c.jt.de).sort().join(',');
+        if (ke !== kd) fail(`${c.id}: verdict keys differ between en and de`);
+        for (const l of ['en', 'de']) for (const [k, t] of Object.entries(c.jt[l])) if (/[<>]/.test(t)) fail(`${c.id}/${l}: verdict "${k}" must be plain text`);
+      }
     }
     c.related.forEach((id) => { if (!calcById(id)) fail(`${c.id}: unknown related id ${id}`); });
     if (!Array.isArray(c.sources)) fail(`${c.id}: sources list missing (use [] only if the page makes no factual claims from outside sources)`);
@@ -594,7 +696,7 @@ function main() {
     write('/ads.txt', `google.com, ${SITE.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
   }
   write('/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
-  for (const sel of ['.tool{', '.eq{', '.eq math{', '.cards a{', '.line{', '.where{', '.notes{', '.side{', '.menu-btn{', 'h1{', 'input,select{']) {
+  for (const sel of ['.verdict{', '.j.ok{', '.fold>details>summary{', '.tool{', '.eq{', '.eq math{', '.cards a{', '.line{', '.where{', '.notes{', '.side{', '.menu-btn{', 'h1{', 'input,select{']) {
     if (!CSS.includes(sel)) fail(`style.css: expected rule "${sel}" is missing (an edit may have removed CSS)`);
   }
   write('/style.css', CSS);
