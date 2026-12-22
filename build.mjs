@@ -170,6 +170,15 @@ function runTests() {
   r = run('hsl', { clo: '2' }); expect('hsl REL two-layer', r.rel, '26.2'); expect('hsl RAL two-layer', r.ral, '23.0');
   r = run('hsl', { clo: '4' }); expect('hsl REL impermeable', r.rel, '24.2'); expect('hsl RAL impermeable', r.ral, '21.0');
   expect('hsl zero metabolic rate', run('hsl', { m: 0 }), null);
+  // hi: Rothfusz regression with the Wikipedia coefficients; expected values from independent Python evaluation (2026-12-23); worked example 96 F, 65% = 121 F is in the source
+  r = run('hi'); expect('hi 96F 65%', r.hi, '121.0'); expect('hi 96F in C', r.alt, '49.5'); expect('hi 96F category', r.cat, 'Danger'); expect('hi fit inside', r.fit, 'Inside (80 °F and 40% or more)');
+  r = run('hi', { t: 90, rh: 70 }); expect('hi 90F 70%', r.hi, '105.9'); expect('hi 90F category', r.cat, 'Danger');
+  r = run('hi', { t: 100, rh: 50 }); expect('hi 100F 50%', r.hi, '118.3');
+  r = run('hi', { unit: 'c', t: 32, rh: 70 }); expect('hi 32C 70%', r.hi, '40.4'); expect('hi 32C in F', r.alt, '104.7'); expect('hi 32C category', r.cat, 'Extreme caution');
+  r = run('hi', { unit: 'c', t: 40, rh: 50 }); expect('hi 40C 50%', r.hi, '54.8'); expect('hi 40C category', r.cat, 'Extreme danger');
+  r = run('hi', { t: 82, rh: 45 }); expect('hi 82F 45%', r.hi, '82.1'); expect('hi 82F category', r.cat, 'Caution');
+  r = run('hi', { t: 75, rh: 30 }); expect('hi outside fit range', r.fit, 'Outside: treat as a rough estimate');
+  expect('hi humidity above 100', run('hi', { rh: 120 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

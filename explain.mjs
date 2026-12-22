@@ -284,6 +284,14 @@ export const EXPLAIN = {
     summary: L('The label NRR is derated before use, to half for OSHA or by 25, 50 or 70 % for NIOSH depending on the device.{1} Two protectors give the higher NRR plus 5 dB, not the sum.{2} The goal is a level under 85 dBA, and the result is an estimate for a typical wearer.{3}',
                'Der NRR vom Etikett wird vor der Verwendung abgeschlagen, bei OSHA auf die Hälfte, bei NIOSH je nach Gerät um 25, 50 oder 70 %.{1} Zwei Schützer ergeben den höheren NRR plus 5 dB, nicht die Summe.{2} Ziel ist ein Pegel unter 85 dB(A), das Ergebnis ist eine Schätzung für einen typischen Träger.{3}'),
   },
+  hi: {
+    math: [eq(tx('HI'), eqs, sub(mi('c'), mn('1')), plus, sub(mi('c'), mn('2')), mi('T'), plus, sub(mi('c'), mn('3')), mi('R'), plus, sub(mi('c'), mn('4')), mi('T'), mi('R'), plus, mi('…'))],
+    where: L(
+      [[sym(tx('HI')), 'heat index, °F or °C'], [sym(mi('T')), 'air (dry-bulb) temperature'], [sym(mi('R')), 'relative humidity, %'], [sym(sub(mi('c'), mi('i'))), 'regression coefficients, one set for °F and one for °C']],
+      [[sym(tx('HI')), 'Hitzeindex, °F oder °C'], [sym(mi('T')), 'Lufttemperatur (trocken)'], [sym(mi('R')), 'relative Feuchte, %'], [sym(sub(mi('c'), mi('i'))), 'Regressionskoeffizienten, ein Satz für °F und einer für °C']]),
+    summary: L('The heat index is a nine-term regression of air temperature and relative humidity.{1} It is fitted for 80 °F and 40% or more and accurate to about 1.3 °F, and the calculator marks results outside that range as rough.{2} It leaves out sun and radiant heat, so use the WBGT for outdoor work.{3}',
+               'Der Hitzeindex ist eine Regression mit neun Termen aus Lufttemperatur und relativer Feuchte.{1} Sie ist für ab 80 °F und 40 % angepasst und auf etwa 1,3 °F genau, außerhalb dieses Bereichs kennzeichnet der Rechner das Ergebnis als grob.{2} Sonne und Strahlungswärme fehlen, für Arbeit im Freien nutzen Sie den WBGT.{3}'),
+  },
   hsl: {
     math: [eq(tx('RAL'), eqs, mn('59.9'), minus, mn('14.1'), sub(mi('log'), mn('10')), mi('M')), eq(tx('REL'), eqs, mn('56.7'), minus, mn('11.5'), sub(mi('log'), mn('10')), mi('M'))],
     where: L(

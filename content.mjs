@@ -2515,6 +2515,85 @@ export const CALCS = [
     ],
     related: ['hsl', 'twa', 'trir', 'ach'],
   },
+  // hi -----------------------------------------------------------------------
+  {
+    id: 'hi',
+    verified: '2026-12-23', updated: '2026-12-23',
+    slug: L('heat-index-calculator', 'hitzeindex-rechner'),
+    nav: L('Heat index (feels-like)', 'Hitzeindex (gefühlte Temperatur)'),
+    short: L('Calculate the heat index from air temperature and relative humidity with the Rothfusz regression, in °F or °C, with the caution category.',
+             'Den Hitzeindex aus Lufttemperatur und relativer Feuchte mit der Rothfusz-Regression berechnen, in °F oder °C, mit Warnstufe.'),
+    title: L('Heat Index Calculator – Rothfusz Regression in °F and °C', 'Hitzeindex-Rechner – Rothfusz-Regression in °F und °C'),
+    h1: L('Heat index calculator (air temperature and humidity)', 'Hitzeindex-Rechner (Lufttemperatur und Luftfeuchte)'),
+    desc: L('Calculate the heat index from air temperature and relative humidity with the Rothfusz regression, in °F or °C. Example: 96 °F and 65% give 121 °F (49.5 °C).',
+            'Den Hitzeindex aus Lufttemperatur und relativer Feuchte mit der Rothfusz-Regression berechnen, in °F oder °C. Beispiel: 96 °F und 65 % ergeben 121 °F (49,5 °C).'),
+    lead: L('The heat index is the temperature the body seems to feel when humidity is added to the air temperature. Enter the air temperature and the relative humidity, and the calculator returns the heat index and the caution category. It uses the Rothfusz regression, which is fitted for temperatures from 80 °F and humidity from 40%.',
+            'Der Hitzeindex ist die Temperatur, die der Körper empfindet, wenn man die Luftfeuchte zur Lufttemperatur hinzunimmt. Geben Sie Lufttemperatur und relative Feuchte ein, der Rechner liefert den Hitzeindex und die Warnstufe. Er nutzt die Rothfusz-Regression, die für Temperaturen ab 80 °F und Feuchten ab 40 % angepasst ist.'),
+    fields: [
+      { id: 'unit', type: 'select', def: 'f', label: L('Temperature unit', 'Temperatureinheit'),
+        options: [{ v: 'f', t: L('°F', '°F') }, { v: 'c', t: L('°C', '°C') }] },
+      { id: 't', type: 'number', def: 96, label: L('Air (dry-bulb) temperature', 'Lufttemperatur (trocken)') },
+      { id: 'rh', type: 'number', def: 65, label: L('Relative humidity, %', 'Relative Feuchte, %') },
+    ],
+    rows: { hi: L('Heat index', 'Hitzeindex'), alt: L('Heat index in the other unit', 'Hitzeindex in der anderen Einheit'), cat: L('Category (shade values)', 'Stufe (Werte im Schatten)'), fit: L('Fit range', 'Gültigkeitsbereich') },
+    compute: function (v, F) {
+      if (v.t === null || v.rh === null || v.rh < 0 || v.rh > 100) return null;
+      var f = v.unit !== 'c';
+      var k = f
+        ? [-42.379, 2.04901523, 10.14333127, -0.22475541, -6.83783e-3, -5.481717e-2, 1.22874e-3, 8.5282e-4, -1.99e-6]
+        : [-8.78469475556, 1.61139411, 2.33854883889, -0.14611605, -0.012308094, -0.0164248277778, 2.211732e-3, 7.2546e-4, -3.582e-6];
+      var T = v.t, R = v.rh;
+      var h = k[0] + k[1] * T + k[2] * R + k[3] * T * R + k[4] * T * T + k[5] * R * R + k[6] * T * T * R + k[7] * T * R * R + k[8] * T * T * R * R;
+      var hc = f ? (h - 32) / 1.8 : h;
+      var r = Math.round(hc * 10) / 10;
+      var cat = r < 27 ? 'Below the caution band' : r < 32 ? 'Caution' : r < 41 ? 'Extreme caution' : r < 54 ? 'Danger' : 'Extreme danger';
+      var tf = f ? T : T * 1.8 + 32;
+      var fit = tf >= 80 && R >= 40 ? 'Inside (80 °F and 40% or more)' : 'Outside: treat as a rough estimate';
+      return [
+        { k: 'hi', v: F(h, 1), u: f ? '°F' : '°C' },
+        { k: 'alt', v: F(f ? hc : h * 1.8 + 32, 1), u: f ? '°C' : '°F', minor: true },
+        { k: 'cat', v: cat, u: '' },
+        { k: 'fit', v: fit, u: '', minor: true },
+      ];
+    },
+    how: L([
+      `The heat index combines air temperature T and relative humidity R in one regression: HI = c1 + c2·T + c3·R + c4·T·R + c5·T² + c6·R² + c7·T²·R + c8·T·R² + c9·T²·R². In °F the coefficients are c1 = −42.379, c2 = 2.04901523, c3 = 10.14333127, c4 = −0.22475541, c5 = −6.83783×10⁻³, c6 = −5.481717×10⁻², c7 = 1.22874×10⁻³, c8 = 8.5282×10⁻⁴ and c9 = −1.99×10⁻⁶. A separate set of coefficients works directly in °C.`,
+      `The regression is a fit to a model of the human body and is stated to be accurate to about 1.3 °F, within a temperature of at least 80 °F and a relative humidity of at least 40%. Outside that range the calculator still evaluates the formula but marks the result as a rough estimate. The categories use the °C bands for values in the shade: 27 to 32 °C caution, 32 to 41 °C extreme caution, 41 to 54 °C danger and above 54 °C extreme danger.`,
+      `Full sunshine can raise the heat index by up to 8 °C (14 °F). The heat index assumes a healthy person with easy access to water and shade, and it does not include radiant heat from the sun or hot equipment. For work in the sun or near heat sources use the WBGT, and for work limits use the NIOSH limits, not this index.`,
+    ], [
+      `Der Hitzeindex verknüpft Lufttemperatur T und relative Feuchte R in einer Regression: HI = c1 + c2·T + c3·R + c4·T·R + c5·T² + c6·R² + c7·T²·R + c8·T·R² + c9·T²·R². In °F lauten die Koeffizienten c1 = −42,379, c2 = 2,04901523, c3 = 10,14333127, c4 = −0,22475541, c5 = −6,83783×10⁻³, c6 = −5,481717×10⁻², c7 = 1,22874×10⁻³, c8 = 8,5282×10⁻⁴ und c9 = −1,99×10⁻⁶. Ein eigener Koeffizientensatz gilt direkt in °C.`,
+      `Die Regression ist eine Anpassung an ein Modell des menschlichen Körpers und gilt als auf etwa 1,3 °F genau, bei einer Temperatur von mindestens 80 °F und einer relativen Feuchte von mindestens 40 %. Außerhalb dieses Bereichs wertet der Rechner die Formel trotzdem aus, kennzeichnet das Ergebnis aber als grobe Schätzung. Die Stufen nutzen die °C-Bänder für Werte im Schatten: 27 bis 32 °C Vorsicht, 32 bis 41 °C erhöhte Vorsicht, 41 bis 54 °C Gefahr und über 54 °C extreme Gefahr.`,
+      `Volle Sonne kann den Hitzeindex um bis zu 8 °C (14 °F) erhöhen. Der Hitzeindex setzt eine gesunde Person mit leichtem Zugang zu Wasser und Schatten voraus und enthält keine Strahlungswärme von Sonne oder heißen Anlagen. Für Arbeit in der Sonne oder nahe Wärmequellen nutzen Sie den WBGT, für Arbeitsgrenzen die NIOSH-Grenzwerte, nicht diesen Index.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `At an air temperature of 96 °F and a relative humidity of 65% the heat index is {hi}, which is {alt}, category {cat}. At 90 °F and 70% it is about 105.9 °F, and at 32 °C and 70% about 40.4 °C. In full sun add up to 14 °F.`,
+      `Bei einer Lufttemperatur von 96 °F und einer relativen Feuchte von 65 % beträgt der Hitzeindex {hi}, das sind {alt}, Stufe {cat}. Bei 90 °F und 70 % sind es etwa 105,9 °F, bei 32 °C und 70 % etwa 40,4 °C. In voller Sonne kommen bis zu 14 °F hinzu.`) },
+    mistakes: L([
+      `Do not use the heat index for work in the sun or near hot equipment. It has no radiant heat term.`,
+      `Do not trust values below 80 °F or 40% humidity. The regression is not fitted there.`,
+      `Do not mix units. Choose °F or °C and enter the temperature in that unit.`,
+      `Do not treat the category as a work limit. Use the WBGT and the NIOSH limits for that.`,
+    ], [
+      `Den Hitzeindex nicht für Arbeit in der Sonne oder nahe heißer Anlagen verwenden. Er hat keinen Strahlungsterm.`,
+      `Werten unter 80 °F oder 40 % Feuchte nicht trauen. Die Regression ist dort nicht angepasst.`,
+      `Einheiten nicht mischen. °F oder °C wählen und die Temperatur in dieser Einheit eingeben.`,
+      `Die Stufe nicht als Arbeitsgrenze lesen. Dafür gelten WBGT und die NIOSH-Grenzwerte.`,
+    ]),
+    faq: L([
+      { q: 'How do you calculate the heat index?', a: 'With the Rothfusz regression HI = c1 + c2·T + c3·R + c4·T·R + c5·T² + c6·R² + c7·T²·R + c8·T·R² + c9·T²·R², where T is the air temperature in °F and R the relative humidity in percent. For 96 °F and 65% it gives 121 °F.' },
+      { q: 'What is the difference between heat index and WBGT?', a: 'The heat index uses only air temperature and humidity, while the WBGT also includes radiant heat through the globe reading. For work in the sun or near hot equipment the WBGT is the better measure.' },
+      { q: 'Does sunshine change the heat index?', a: 'Yes. Full sunshine can increase heat index values by up to 8 °C (14 °F). The calculator gives the value for the shade.' },
+    ], [
+      { q: 'Wie berechnet man den Hitzeindex?', a: 'Mit der Rothfusz-Regression HI = c1 + c2·T + c3·R + c4·T·R + c5·T² + c6·R² + c7·T²·R + c8·T·R² + c9·T²·R², mit T als Lufttemperatur in °F und R als relativer Feuchte in Prozent. Für 96 °F und 65 % ergibt sie 121 °F.' },
+      { q: 'Was unterscheidet Hitzeindex und WBGT?', a: 'Der Hitzeindex nutzt nur Lufttemperatur und Feuchte, der WBGT berücksichtigt über die Globetemperatur auch Strahlungswärme. Für Arbeit in der Sonne oder nahe heißer Anlagen ist der WBGT das bessere Maß.' },
+      { q: 'Ändert Sonne den Hitzeindex?', a: 'Ja. Volle Sonne kann den Hitzeindex um bis zu 8 °C (14 °F) erhöhen. Der Rechner liefert den Wert für den Schatten.' },
+    ]),
+    sources: [
+      { t: 'Heat index (Wikipedia, secondary source): Rothfusz regression and coefficients in °F and °C, fit range of 80 °F and 40% humidity, accuracy of ±1.3 °F, shade category bands, up to 8 °C increase in full sun, worked example 96 °F and 65% = 121 °F. The National Weather Service pages could not be opened, so its table was not checked directly', u: 'https://en.wikipedia.org/wiki/Heat_index' },
+    ],
+    related: ['wbgt', 'hsl', 'twa', 'ach'],
+  },
+
   // nrr ----------------------------------------------------------------------
   {
     id: 'nrr',
@@ -2671,7 +2750,7 @@ export const CALCS = [
 export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate', 'btu'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
-  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl'] },
+  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
   { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir'] },
