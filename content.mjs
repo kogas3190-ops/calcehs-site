@@ -2593,6 +2593,93 @@ export const CALCS = [
     ],
     related: ['wbgt', 'hsl', 'twa', 'ach'],
   },
+  // rnle ---------------------------------------------------------------------
+  {
+    id: 'rnle',
+    verified: '2026-12-24', updated: '2026-12-24',
+    slug: L('niosh-lifting-equation-calculator', 'niosh-hebeformel-rechner'),
+    nav: L('NIOSH lifting equation (RWL, LI)', 'NIOSH-Hebeformel (RWL, LI)'),
+    short: L('Calculate the recommended weight limit (RWL) and lifting index (LI) of the revised NIOSH lifting equation for one manual lifting task, in kg and cm or lb and inches.',
+             'Das empfohlene Lastgewicht (RWL) und den Lifting Index (LI) der überarbeiteten NIOSH-Hebeformel für eine manuelle Hebeaufgabe berechnen, in kg und cm oder lb und Zoll.'),
+    title: L('NIOSH Lifting Equation Calculator – RWL and Lifting Index', 'NIOSH-Hebeformel-Rechner – RWL und Lifting Index'),
+    h1: L('NIOSH lifting equation calculator (RWL and lifting index)', 'NIOSH-Hebeformel-Rechner (RWL und Lifting Index)'),
+    desc: L('Calculate the revised NIOSH lifting equation: RWL = LC × HM × VM × DM × AM × FM × CM and LI = load / RWL. Example: 15 kg lifted at H 35 cm, V 60 cm gives RWL 13.9 kg.',
+            'Die überarbeitete NIOSH-Hebeformel berechnen: RWL = LC × HM × VM × DM × AM × FM × CM und LI = Last / RWL. Beispiel: 15 kg bei H 35 cm, V 60 cm ergibt RWL 13,9 kg.'),
+    lead: L('The revised NIOSH lifting equation gives the recommended weight limit (RWL) for a two-handed manual lift: a load constant that is reduced by multipliers for how far away, how high, how far and how twisted the lift is, how often it is repeated and how good the grip is. The lifting index (LI) divides the load by the RWL. Enter one lift at the origin or the destination, and read the RWL and the LI.',
+            'Die überarbeitete NIOSH-Hebeformel liefert das empfohlene Lastgewicht (RWL) für ein beidhändiges manuelles Heben: eine Lastkonstante, die durch Faktoren für Entfernung, Höhe, Hubweg, Verdrehung, Häufigkeit und Griffqualität verringert wird. Der Lifting Index (LI) teilt die Last durch den RWL. Geben Sie ein Heben am Anfang oder am Ende ein und lesen Sie RWL und LI ab.'),
+    fields: [
+      { id: 'unit', type: 'select', def: 'm', label: L('Units', 'Einheiten'),
+        options: [{ v: 'm', t: L('kg and cm', 'kg und cm') }, { v: 'u', t: L('lb and inches', 'lb und Zoll') }] },
+      { id: 'l', type: 'number', def: 15, label: L('Load weight L, kg or lb', 'Lastgewicht L, kg oder lb') },
+      { id: 'h', type: 'number', def: 35, label: L('Horizontal distance H of the hands from the ankles, cm or in', 'Horizontaler Abstand H der Hände zu den Knöcheln, cm oder Zoll') },
+      { id: 'vv', type: 'number', def: 60, label: L('Vertical height V of the hands above the floor, cm or in', 'Vertikale Höhe V der Hände über dem Boden, cm oder Zoll') },
+      { id: 'd', type: 'number', def: 40, label: L('Vertical travel distance D, cm or in', 'Vertikaler Hubweg D, cm oder Zoll') },
+      { id: 'a', type: 'number', def: 0, label: L('Asymmetry angle A, degrees', 'Asymmetriewinkel A, Grad') },
+      { id: 'fm', type: 'number', def: 1, label: L('Frequency multiplier FM from Table 5 (1.00 if rare)', 'Frequenzfaktor FM aus Tabelle 5 (1,00 bei seltenem Heben)') },
+      { id: 'cp', type: 'select', def: 'fair', label: L('Coupling quality', 'Griffqualität'),
+        options: [{ v: 'good', t: L('Good', 'Gut') }, { v: 'fair', t: L('Fair', 'Mittel') }, { v: 'poor', t: L('Poor', 'Schlecht') }] },
+    ],
+    rows: { rwl: L('Recommended weight limit (RWL)', 'Empfohlenes Lastgewicht (RWL)'), li: L('Lifting index (LI)', 'Lifting Index (LI)'), hm: L('Horizontal multiplier HM', 'Horizontalfaktor HM'), vm: L('Vertical multiplier VM', 'Vertikalfaktor VM'), dm: L('Distance multiplier DM', 'Hubwegfaktor DM'), am: L('Asymmetric multiplier AM', 'Asymmetriefaktor AM'), cm: L('Coupling multiplier CM', 'Griffaktor CM') },
+    compute: function (v, F) {
+      if ([v.l, v.h, v.vv, v.d, v.a, v.fm].some(function (x) { return x === null; })) return null;
+      if (v.l <= 0 || v.h <= 0 || v.vv < 0 || v.d < 0 || v.a < 0 || v.fm < 0 || v.fm > 1) return null;
+      var us = v.unit === 'u';
+      var lc = us ? 51 : 23;
+      var hMin = us ? 10 : 25, hMax = us ? 25 : 63, vMax = us ? 70 : 175, v0 = us ? 30 : 75, dMin = us ? 10 : 25;
+      var hm = v.h <= hMin ? 1 : v.h > hMax ? 0 : (us ? 10 : 25) / v.h;
+      var vm = v.vv > vMax ? 0 : 1 - (us ? 0.0075 : 0.003) * Math.abs(v.vv - v0);
+      var dm = 0.82 + (us ? 1.8 : 4.5) / Math.max(v.d, dMin);
+      var am = v.a > 135 ? 0 : 1 - 0.0032 * v.a;
+      var cm = v.cp === 'poor' ? 0.9 : v.cp === 'fair' ? (v.vv < v0 ? 0.95 : 1) : 1;
+      var rwl = lc * hm * vm * dm * am * v.fm * cm;
+      return [
+        { k: 'rwl', v: F(rwl, 1), u: us ? 'lb' : 'kg' },
+        { k: 'li', v: rwl > 0 ? F(v.l / rwl, 2) : 'not defined (RWL is zero)', u: '' },
+        { k: 'hm', v: F(hm, 2), u: '', minor: true },
+        { k: 'vm', v: F(vm, 2), u: '', minor: true },
+        { k: 'dm', v: F(dm, 2), u: '', minor: true },
+        { k: 'am', v: F(am, 2), u: '', minor: true },
+        { k: 'cm', v: F(cm, 2), u: '', minor: true },
+      ];
+    },
+    how: L([
+      `The revised NIOSH lifting equation is RWL = LC × HM × VM × DM × AM × FM × CM. The load constant LC is 23 kg (51 lb). The horizontal multiplier is HM = 25/H in cm (10/H in inches), the vertical multiplier VM = 1 − 0.003 |V − 75| in cm (1 − 0.0075 |V − 30| in inches), the distance multiplier DM = 0.82 + 4.5/D in cm (0.82 + 1.8/D in inches) and the asymmetric multiplier AM = 1 − 0.0032 A. The frequency multiplier FM comes from Table 5 of the manual and the coupling multiplier CM from Table 7.`,
+      `Limits apply: HM is 1.0 when H is 25 cm (10 in) or less and 0 when H is greater than 63 cm (25 in); VM is 0 when V is greater than 70 in (175 cm); D below 25 cm (10 in) is treated as 25 cm (10 in); and AM is 0 when A is greater than 135°, which makes the RWL zero. The coupling multiplier is 1.00 for a good coupling, 0.90 for a poor one and, for a fair one, 0.95 when V is below 75 cm (30 in) and 1.00 at or above it. Enter FM from Table 5 of the manual: it depends on lifts per minute, the work duration and V.`,
+      `The lifting index is LI = load weight / RWL. NIOSH regards lifting tasks with an LI above 1.0 as posing an increased risk of lifting-related low back pain for some of the workforce, and the goal is to design jobs for an LI of 1.0 or less. Some experts agree that nearly all workers are at increased risk above an LI of 3.0. This calculator covers one single task at one point of the lift. For multiple tasks, use the composite lifting index of the manual.`,
+    ], [
+      `Die überarbeitete NIOSH-Hebeformel lautet RWL = LC × HM × VM × DM × AM × FM × CM. Die Lastkonstante LC beträgt 23 kg (51 lb). Der Horizontalfaktor ist HM = 25/H in cm (10/H in Zoll), der Vertikalfaktor VM = 1 − 0,003 |V − 75| in cm (1 − 0,0075 |V − 30| in Zoll), der Hubwegfaktor DM = 0,82 + 4,5/D in cm (0,82 + 1,8/D in Zoll) und der Asymmetriefaktor AM = 1 − 0,0032 A. Der Frequenzfaktor FM stammt aus Tabelle 5 des Handbuchs, der Griffaktor CM aus Tabelle 7.`,
+      `Es gelten Grenzen: HM ist 1,0 bei H bis 25 cm (10 Zoll) und 0 bei H über 63 cm (25 Zoll); VM ist 0 bei V über 70 Zoll (175 cm); D unter 25 cm (10 Zoll) wird als 25 cm (10 Zoll) behandelt; und AM ist 0 bei A über 135°, wodurch der RWL null wird. Der Griffaktor beträgt 1,00 bei gutem Griff, 0,90 bei schlechtem und bei mittlerem 0,95, wenn V unter 75 cm (30 Zoll) liegt, sonst 1,00. Tragen Sie FM aus Tabelle 5 des Handbuchs ein: Er hängt von Hüben pro Minute, Arbeitsdauer und V ab.`,
+      `Der Lifting Index ist LI = Lastgewicht / RWL. NIOSH sieht Hebeaufgaben mit einem LI über 1,0 als erhöhtes Risiko für hebebedingte Rückenschmerzen für einen Teil der Beschäftigten, und das Ziel ist, Arbeitsplätze auf einen LI von höchstens 1,0 zu gestalten. Einige Fachleute stimmen zu, dass nahezu alle Beschäftigten über einem LI von 3,0 ein erhöhtes Risiko tragen. Dieser Rechner deckt eine einzelne Aufgabe an einem Punkt des Hubs ab. Für mehrere Aufgaben nutzen Sie den zusammengesetzten Lifting Index des Handbuchs.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `For a 15 kg load lifted with the hands 35 cm from the ankles, 60 cm above the floor, over a 40 cm travel, without twisting and a fair grip, the RWL is {rwl} and the lifting index is {li}, just above 1.0. In the NIOSH manual a 44 lb reel lifted at H 23 in, V 15 in and D 48 in with a fair grip has an RWL of 16.3 lb on the worksheet; the exact formula gives 16.0 lb because the worksheet rounds each multiplier to two decimals.`,
+      `Bei einer Last von 15 kg, die mit den Händen 35 cm von den Knöcheln und 60 cm über dem Boden über einen Hubweg von 40 cm ohne Verdrehung und mit mittlerem Griff gehoben wird, beträgt der RWL {rwl} und der Lifting Index {li}, knapp über 1,0. Im NIOSH-Handbuch hat eine 44-lb-Rolle bei H 23 Zoll, V 15 Zoll und D 48 Zoll mit mittlerem Griff auf dem Arbeitsblatt einen RWL von 16,3 lb; die exakte Formel ergibt 16,0 lb, weil das Arbeitsblatt jeden Faktor auf zwei Dezimalstellen rundet.`) },
+    mistakes: L([
+      `Do not mix units. Use kg with cm or lb with inches.`,
+      `Do not use one number for a lift that needs control at the destination. Compute the RWL at the origin and at the destination and use the lower.`,
+      `Do not guess the frequency multiplier. Look it up in Table 5 for the lifts per minute, duration and height.`,
+      `Do not use the equation for one-handed lifting, seated or kneeling lifting, or lifting of unstable loads. The manual lists such limits.`,
+    ], [
+      `Einheiten nicht mischen. kg mit cm oder lb mit Zoll verwenden.`,
+      `Nicht eine Zahl für ein Heben verwenden, das am Ende Kontrolle braucht. RWL am Anfang und am Ende berechnen und den niedrigeren nehmen.`,
+      `Den Frequenzfaktor nicht schätzen. In Tabelle 5 nach Hüben pro Minute, Dauer und Höhe nachschlagen.`,
+      `Die Formel nicht für einhändiges Heben, Heben im Sitzen oder Knien oder instabile Lasten verwenden. Das Handbuch nennt solche Grenzen.`,
+    ]),
+    faq: L([
+      { q: 'What is the NIOSH lifting equation?', a: 'RWL = LC × HM × VM × DM × AM × FM × CM, where LC is 23 kg (51 lb) and the multipliers reduce it for horizontal distance, vertical height, travel distance, asymmetry, frequency and coupling.' },
+      { q: 'What does a lifting index above 1.0 mean?', a: 'NIOSH considers that tasks with a lifting index above 1.0 pose an increased risk of lifting-related low back pain for some workers and aims for 1.0 or less. Nearly all workers are at increased risk above 3.0 according to experts cited in the manual.' },
+      { q: 'Why does my RWL differ from the worksheet in the manual?', a: 'The manual worksheets round each multiplier to two decimals. Computing the multipliers exactly from the formulas gives slightly different values, for example 16.0 lb instead of 16.3 lb in its first example.' },
+    ], [
+      { q: 'Was ist die NIOSH-Hebeformel?', a: 'RWL = LC × HM × VM × DM × AM × FM × CM, mit LC gleich 23 kg (51 lb) und Faktoren, die sie für horizontalen Abstand, Höhe, Hubweg, Asymmetrie, Häufigkeit und Griff verringern.' },
+      { q: 'Was bedeutet ein Lifting Index über 1,0?', a: 'NIOSH sieht bei Aufgaben mit einem Lifting Index über 1,0 ein erhöhtes Risiko für hebebedingte Rückenschmerzen bei einem Teil der Beschäftigten und strebt 1,0 oder weniger an. Nach im Handbuch zitierten Fachleuten sind über 3,0 nahezu alle Beschäftigten gefährdet.' },
+      { q: 'Warum weicht mein RWL vom Arbeitsblatt im Handbuch ab?', a: 'Die Arbeitsblätter des Handbuchs runden jeden Faktor auf zwei Dezimalstellen. Berechnet man die Faktoren exakt aus den Formeln, ergeben sich leicht andere Werte, im ersten Beispiel etwa 16,0 lb statt 16,3 lb.' },
+    ]),
+    sources: [
+      { t: 'NIOSH Applications Manual for the Revised NIOSH Lifting Equation (94-110, revised 2021): equation and multipliers in metric and US units, limits, Table 5 frequency multiplier, Table 7 coupling multiplier, lifting index and its interpretation, Example 1 worksheet', u: 'https://www.cdc.gov/niosh/publications/numbered/94-110.html' },
+    ],
+    related: ['trir', 'hsl', 'twa', 'ach'],
+  },
+
 
   // nrr ----------------------------------------------------------------------
   {
@@ -2753,7 +2840,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

@@ -292,6 +292,14 @@ export const EXPLAIN = {
     summary: L('The heat index is a nine-term regression of air temperature and relative humidity.{1} It is fitted for 80 °F and 40% or more and accurate to about 1.3 °F, and the calculator marks results outside that range as rough.{2} It leaves out sun and radiant heat, so use the WBGT for outdoor work.{3}',
                'Der Hitzeindex ist eine Regression mit neun Termen aus Lufttemperatur und relativer Feuchte.{1} Sie ist für ab 80 °F und 40 % angepasst und auf etwa 1,3 °F genau, außerhalb dieses Bereichs kennzeichnet der Rechner das Ergebnis als grob.{2} Sonne und Strahlungswärme fehlen, für Arbeit im Freien nutzen Sie den WBGT.{3}'),
   },
+  rnle: {
+    math: [eq(tx('RWL'), eqs, tx('LC'), times, tx('HM'), times, tx('VM'), times, tx('DM'), times, tx('AM'), times, tx('FM'), times, tx('CM')), eq(tx('LI'), eqs, frac(mi('L'), tx('RWL')))],
+    where: L(
+      [[sym(tx('RWL')), 'recommended weight limit, kg or lb'], [sym(tx('LC')), 'load constant, 23 kg or 51 lb'], [sym(tx('HM'), mo(','), tx('VM'), mo(','), tx('DM'), mo(','), tx('AM')), 'multipliers for horizontal distance, vertical height, travel distance and asymmetry'], [sym(tx('FM'), mo(','), tx('CM')), 'frequency and coupling multipliers from the manual tables'], [sym(mi('L')), 'load weight, kg or lb']],
+      [[sym(tx('RWL')), 'empfohlenes Lastgewicht, kg oder lb'], [sym(tx('LC')), 'Lastkonstante, 23 kg oder 51 lb'], [sym(tx('HM'), mo(','), tx('VM'), mo(','), tx('DM'), mo(','), tx('AM')), 'Faktoren für horizontalen Abstand, Höhe, Hubweg und Asymmetrie'], [sym(tx('FM'), mo(','), tx('CM')), 'Frequenz- und Griffaktor aus den Tabellen des Handbuchs'], [sym(mi('L')), 'Lastgewicht, kg oder lb']]),
+    summary: L('A load constant of 23 kg is reduced by six multipliers, four of which come from formulas and two from tables.{1} Limits for H, V and A set the RWL to zero when they are exceeded.{2} The lifting index is the load divided by the RWL, and NIOSH aims for 1.0 or less.{3}',
+               'Eine Lastkonstante von 23 kg wird durch sechs Faktoren verringert, vier aus Formeln und zwei aus Tabellen.{1} Grenzen für H, V und A setzen den RWL bei Überschreitung auf null.{2} Der Lifting Index ist die Last geteilt durch den RWL, und NIOSH strebt 1,0 oder weniger an.{3}'),
+  },
   hsl: {
     math: [eq(tx('RAL'), eqs, mn('59.9'), minus, mn('14.1'), sub(mi('log'), mn('10')), mi('M')), eq(tx('REL'), eqs, mn('56.7'), minus, mn('11.5'), sub(mi('log'), mn('10')), mi('M'))],
     where: L(

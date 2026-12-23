@@ -179,6 +179,15 @@ function runTests() {
   r = run('hi', { t: 82, rh: 45 }); expect('hi 82F 45%', r.hi, '82.1'); expect('hi 82F category', r.cat, 'Caution');
   r = run('hi', { t: 75, rh: 30 }); expect('hi outside fit range', r.fit, 'Outside: treat as a rough estimate');
   expect('hi humidity above 100', run('hi', { rh: 120 }), null);
+  // rnle: NIOSH 94-110 formulas; expected values from independent Python evaluation (2026-12-24). The manual worksheet gives 16.3 lb and 14.5 lb for Example 1 because it rounds each multiplier to two decimals; exact formulas give 16.0 and 14.3.
+  r = run('rnle', { unit: 'u', l: 44, h: 23, vv: 15, d: 48, a: 0, fm: 1, cp: 'fair' }); expect('rnle ex1 origin RWL', r.rwl, '16.0'); expect('rnle ex1 origin LI', r.li, '2.74'); expect('rnle ex1 CM', r.cm, '0.95'); expect('rnle ex1 HM', r.hm, '0.43'); expect('rnle ex1 AM', r.am, '1.00');
+  r = run('rnle', { unit: 'u', l: 44, h: 23, vv: 63, d: 48, a: 0, fm: 1, cp: 'fair' }); expect('rnle ex1 destination RWL', r.rwl, '14.3'); expect('rnle ex1 destination LI', r.li, '3.08'); expect('rnle ex1 destination CM', r.cm, '1.00');
+  r = run('rnle', { unit: 'm', l: 23, h: 25, vv: 75, d: 25, a: 0, fm: 1, cp: 'good' }); expect('rnle ideal lift RWL', r.rwl, '23.0'); expect('rnle ideal lift LI', r.li, '1.00');
+  r = run('rnle', { unit: 'm', l: 20, h: 40, vv: 30, d: 50, a: 30, fm: 0.88, cp: 'poor' }); expect('rnle metric RWL', r.rwl, '8.1'); expect('rnle metric LI', r.li, '2.47'); expect('rnle metric AM', r.am, '0.90'); expect('rnle metric DM', r.dm, '0.91'); expect('rnle metric CM', r.cm, '0.90');
+  r = run('rnle'); expect('rnle default RWL', r.rwl, '13.9'); expect('rnle default LI', r.li, '1.08'); expect('rnle default HM', r.hm, '0.71');
+  r = run('rnle', { unit: 'u', l: 20, h: 30, vv: 10, d: 10, a: 0, fm: 1, cp: 'fair' }); expect('rnle H above 25 in RWL', r.rwl, '0.0'); expect('rnle H above 25 in LI', r.li, 'not defined (RWL is zero)');
+  r = run('rnle', { a: 140 }); expect('rnle asymmetry above 135', r.rwl, '0.0');
+  expect('rnle zero load', run('rnle', { l: 0 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');
