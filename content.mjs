@@ -2679,6 +2679,87 @@ export const CALCS = [
     ],
     related: ['trir', 'hsl', 'twa', 'ach'],
   },
+  // muc ----------------------------------------------------------------------
+  {
+    id: 'muc',
+    verified: '2026-12-25', updated: '2026-12-25',
+    slug: L('respirator-maximum-use-concentration-calculator', 'atemschutz-hoechstkonzentration-rechner'),
+    nav: L('Respirator MUC (APF)', 'Atemschutz-Höchstkonzentration (APF)'),
+    short: L('Calculate the maximum use concentration of a respirator from its assigned protection factor and the exposure limit, and the protection factor a given concentration requires.',
+             'Die Höchstkonzentration eines Atemschutzgeräts aus Schutzfaktor und Grenzwert berechnen und den Schutzfaktor, den eine gegebene Konzentration verlangt.'),
+    title: L('Respirator Maximum Use Concentration (MUC) Calculator – APF × Exposure Limit', 'Atemschutz-Höchstkonzentration berechnen (MUC) – Schutzfaktor × Grenzwert'),
+    h1: L('Respirator maximum use concentration calculator (MUC and required APF)', 'Atemschutz-Rechner: Höchstkonzentration (MUC) und erforderlicher Schutzfaktor'),
+    desc: L('Calculate respirator MUC = APF × exposure limit and the APF a concentration requires. Example: 25 ppm against a 5 ppm limit needs APF 5; a half mask (APF 10) allows 50 ppm.',
+            'Atemschutz-MUC = APF × Grenzwert und den nötigen APF berechnen. Beispiel: 25 ppm bei 5 ppm Grenzwert verlangt APF 5; eine Halbmaske (APF 10) erlaubt 50 ppm.'),
+    lead: L('A respirator is rated by an assigned protection factor (APF), the ratio of the outside concentration to the one the wearer breathes. The highest concentration in which a given respirator may be used, the maximum use concentration (MUC), is the APF times the exposure limit. Enter the measured concentration, the exposure limit and the respirator type, and see whether its APF is enough.',
+            'Ein Atemschutzgerät wird über einen Schutzfaktor (APF) bewertet, das Verhältnis der Außenkonzentration zu der, die der Träger einatmet. Die höchste Konzentration, in der ein Gerät eingesetzt werden darf, die Höchstkonzentration (MUC), ist der APF mal Grenzwert. Geben Sie gemessene Konzentration, Grenzwert und Gerätetyp ein und prüfen Sie, ob sein APF ausreicht.'),
+    fields: [
+      { id: 'u', type: 'select', def: 'ppm', label: L('Unit of concentration and limit', 'Einheit von Konzentration und Grenzwert'),
+        options: [{ v: 'ppm', t: L('ppm', 'ppm') }, { v: 'mg/m³', t: L('mg/m³', 'mg/m³') }] },
+      { id: 'c', type: 'number', def: 25, label: L('Measured airborne concentration', 'Gemessene Konzentration in der Luft') },
+      { id: 'lim', type: 'number', def: 5, label: L('Exposure limit (same unit)', 'Grenzwert (gleiche Einheit)') },
+      { id: 'apf', type: 'select', def: '10', span: true, label: L('Respirator type (assigned protection factor)', 'Gerätetyp (Schutzfaktor)'),
+        options: [
+          { v: '10', t: L('N95 or FFP2 half mask, filtering facepiece or elastomeric (APF 10)', 'N95 oder FFP2 Halbmaske, Filtrierende Halbmaske oder Elastomer (APF 10)') },
+          { v: '20', t: L('FFP3 filtering facepiece or half mask with P3 filters, UK/EU table (APF 20)', 'FFP3 Filtrierende Halbmaske oder Halbmaske mit P3-Filter, UK/EU-Tabelle (APF 20)') },
+          { v: '25', t: L('Powered air-purifying respirator with loose-fitting hood or helmet and P100 filters, US (APF 25)', 'Gebläsefiltergerät mit Haube oder Helm und P100-Filtern, US (APF 25)') },
+          { v: '40', t: L('Full face mask with P3 filters, UK/EU table (APF 40)', 'Vollmaske mit P3-Filtern, UK/EU-Tabelle (APF 40)') },
+          { v: '50', t: L('Negative-pressure full facepiece with P100 filters, US (APF 50)', 'Unterdruck-Vollmaske mit P100-Filtern, US (APF 50)') },
+          { v: '1000', t: L('Supplied-air respirator, full mask, pressure demand, US (APF 1,000)', 'Frischluftgerät, Vollmaske, Überdruck, US (APF 1.000)') },
+          { v: '10000', t: L('SCBA, full mask, pressure demand, US (APF 10,000)', 'Behältergerät, Vollmaske, Überdruck, US (APF 10.000)') },
+        ] },
+    ],
+    rows: { req: L('Required APF (concentration ÷ limit)', 'Erforderlicher APF (Konzentration ÷ Grenzwert)'), muc: L('Maximum use concentration (MUC)', 'Höchstkonzentration (MUC)'), ok: L('APF sufficient?', 'APF ausreichend?') },
+    compute: function (v, F) {
+      if (v.c === null || v.lim === null || v.c < 0 || v.lim <= 0) return null;
+      var apf = parseFloat(v.apf);
+      var req = v.c / v.lim;
+      var muc = apf * v.lim;
+      return [
+        { k: 'req', v: F(req, 1), u: '' },
+        { k: 'muc', v: F(muc, 1), u: v.u },
+        { k: 'ok', v: apf >= req ? 'Yes, the APF covers this concentration' : 'No, a higher APF is needed', u: '' },
+      ];
+    },
+    how: L([
+      `The assigned protection factor (APF) is the workplace protection a respirator is expected to give: the concentration outside divided by the one inside the facepiece. The maximum use concentration is MUC = APF × exposure limit, and the protection factor a situation needs is the required APF = measured concentration ÷ exposure limit. The respirator is adequate by this test when its APF is at least the required APF.`,
+      `The APF values in the list come from published comparison tables: 10 for N95 and FFP2 half masks, 25 for loose-fitting powered hoods and 50 for negative-pressure full facepieces with P100 filters, 1,000 for pressure-demand supplied-air respirators and 10,000 for pressure-demand SCBA in the US column, and 20 for FFP3 half masks and 40 for full face masks with P3 filters in the UK and EU column. Local rules differ, so check the APF in force where you work.`,
+      `An APF is predicated on a trained, fit-tested wearer who wears the respirator correctly, and field tests may show lower performance. Air-purifying respirators are recommended by NIOSH logic for concentrations above the exposure limit but below the level immediately dangerous to life or health. This calculator checks the APF only. It does not check the cartridge or filter type, its service life, oxygen deficiency, the IDLH or the fit test.`,
+    ], [
+      `Der Schutzfaktor (APF) ist der am Arbeitsplatz erwartete Schutz eines Atemschutzgeräts: die Konzentration außen geteilt durch die in der Maske. Die Höchstkonzentration ist MUC = APF × Grenzwert, und der erforderliche Schutzfaktor einer Situation ist der erforderliche APF = gemessene Konzentration ÷ Grenzwert. Das Gerät genügt in diesem Test, wenn sein APF mindestens dem erforderlichen APF entspricht.`,
+      `Die APF-Werte der Liste stammen aus veröffentlichten Vergleichstabellen: 10 für N95- und FFP2-Halbmasken, 25 für Gebläsehauben ohne dichten Sitz und 50 für Unterdruck-Vollmasken mit P100-Filtern, 1.000 für Frischluftgeräte mit Überdruck und 10.000 für Behältergeräte mit Überdruck in der US-Spalte sowie 20 für FFP3-Halbmasken und 40 für Vollmasken mit P3-Filtern in der UK- und EU-Spalte. Lokale Vorschriften weichen ab, prüfen Sie den bei Ihnen geltenden APF.`,
+      `Ein APF setzt einen geschulten, auf Dichtsitz geprüften Träger voraus, der das Gerät richtig trägt, und Feldtests können geringere Leistung zeigen. Nach der NIOSH-Auswahllogik sind Filtergeräte für Konzentrationen über dem Grenzwert, aber unter dem unmittelbar lebens- oder gesundheitsgefährdenden Wert empfohlen. Dieser Rechner prüft nur den APF. Er prüft nicht Filtertyp, Standzeit, Sauerstoffmangel, den IDLH-Wert oder den Dichtsitztest.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `At a measured 25 ppm against a limit of 5 ppm the required APF is {req}. A half mask with APF 10 has an MUC of {muc}, so the answer is: {ok}. At 600 ppm against a limit of 10 ppm the required APF is 60, which a negative-pressure full facepiece (APF 50, MUC 500 ppm) does not cover but a pressure-demand supplied-air respirator (APF 1,000) does.`,
+      `Bei gemessenen 25 ppm und einem Grenzwert von 5 ppm beträgt der erforderliche APF {req}. Eine Halbmaske mit APF 10 hat eine MUC von {muc}, die Antwort lautet: {ok}. Bei 600 ppm und einem Grenzwert von 10 ppm beträgt der erforderliche APF 60, den eine Unterdruck-Vollmaske (APF 50, MUC 500 ppm) nicht abdeckt, ein Frischluftgerät mit Überdruck (APF 1.000) aber schon.`) },
+    mistakes: L([
+      `Do not mix units. Use the same unit (ppm or mg/m³) for the measurement and the limit.`,
+      `Do not use a short-term or ceiling limit with an 8-hour average measurement. Compare like with like.`,
+      `Do not treat the MUC as the only test. Filter or cartridge type, oxygen content, IDLH and fit testing also decide whether a respirator is allowed.`,
+      `Do not assume the APF holds without fit testing and training.`,
+    ], [
+      `Einheiten nicht mischen. Für Messwert und Grenzwert dieselbe Einheit verwenden (ppm oder mg/m³).`,
+      `Keinen Kurzzeit- oder Spitzengrenzwert mit einem 8-Stunden-Mittelwert vergleichen. Gleiches mit Gleichem vergleichen.`,
+      `Die MUC nicht als einzige Prüfung sehen. Filtertyp, Sauerstoffgehalt, IDLH und Dichtsitztest entscheiden ebenfalls, ob ein Gerät zulässig ist.`,
+      `Nicht annehmen, dass der APF ohne Dichtsitztest und Unterweisung gilt.`,
+    ]),
+    faq: L([
+      { q: 'How do you calculate the maximum use concentration of a respirator?', a: 'Multiply its assigned protection factor by the exposure limit: MUC = APF × limit. With an APF of 10 and a limit of 5 ppm, the MUC is 50 ppm.' },
+      { q: 'How do I find the APF I need?', a: 'Divide the measured concentration by the exposure limit. 25 ppm against 5 ppm needs an APF of at least 5, so a half mask with APF 10 is enough by this test.' },
+      { q: 'Is a high enough APF all I need to check?', a: 'No. Filter or cartridge type and life, oxygen deficiency, IDLH and a fit test also matter, and APFs assume trained wearers who use the respirator correctly.' },
+    ], [
+      { q: 'Wie berechnet man die Höchstkonzentration eines Atemschutzgeräts?', a: 'Multiplizieren Sie seinen Schutzfaktor mit dem Grenzwert: MUC = APF × Grenzwert. Bei APF 10 und 5 ppm Grenzwert beträgt die MUC 50 ppm.' },
+      { q: 'Wie finde ich den benötigten APF?', a: 'Teilen Sie die gemessene Konzentration durch den Grenzwert. 25 ppm bei 5 ppm verlangen einen APF von mindestens 5, eine Halbmaske mit APF 10 genügt in diesem Test also.' },
+      { q: 'Reicht ein ausreichender APF als einzige Prüfung?', a: 'Nein. Filter- oder Kartuschentyp und Standzeit, Sauerstoffmangel, IDLH und ein Dichtsitztest zählen ebenfalls, und APFs setzen geschulte Träger voraus, die das Gerät richtig verwenden.' },
+    ]),
+    sources: [
+      { t: 'Respirator assigned protection factors (Wikipedia, secondary source): APF definition, US and UK/EU comparison table with the values used, assumptions of trained and fit-tested wearers', u: 'https://en.wikipedia.org/wiki/Respirator_assigned_protection_factors' },
+      { t: 'Respirator (Wikipedia, secondary source): NIOSH respirator selection logic for air-purifying respirators between the exposure limit and the IDLH. The OSHA and NIOSH pages themselves could not be opened, so the APF values were not checked against the OSHA table directly', u: 'https://en.wikipedia.org/wiki/Respirator' },
+    ],
+    related: ['twa', 'gas', 'dil', 'nrr'],
+  },
+
 
 
   // nrr ----------------------------------------------------------------------
@@ -2837,7 +2918,7 @@ export const CALCS = [
 export const GROUPS = [
   { id: 'stack', name: L('Stack emissions', 'Abgas und Emissionen'), ids: ['norm', 'o2', 'wd', 'f19', 'm2', 'm4', 'iso', 'pmc', 'rate', 'btu'] },
   { id: 'gas', name: L('Gas concentration', 'Gaskonzentration'), ids: ['gas', 'sat', 'lel', 'dil'] },
-  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi'] },
+  { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
   { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle'] },

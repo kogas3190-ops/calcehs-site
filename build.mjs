@@ -188,6 +188,13 @@ function runTests() {
   r = run('rnle', { unit: 'u', l: 20, h: 30, vv: 10, d: 10, a: 0, fm: 1, cp: 'fair' }); expect('rnle H above 25 in RWL', r.rwl, '0.0'); expect('rnle H above 25 in LI', r.li, 'not defined (RWL is zero)');
   r = run('rnle', { a: 140 }); expect('rnle asymmetry above 135', r.rwl, '0.0');
   expect('rnle zero load', run('rnle', { l: 0 }), null);
+  // muc: MUC = APF x limit, required APF = concentration / limit; expected values by independent arithmetic (2026-12-25)
+  r = run('muc'); expect('muc default required APF', r.req, '5.0'); expect('muc default MUC', r.muc, '50.0'); expect('muc default verdict', r.ok, 'Yes, the APF covers this concentration');
+  r = run('muc', { c: 600, lim: 10, apf: '50' }); expect('muc 600/10 required', r.req, '60.0'); expect('muc 600/10 APF 50 MUC', r.muc, '500.0'); expect('muc 600/10 APF 50 verdict', r.ok, 'No, a higher APF is needed');
+  r = run('muc', { c: 600, lim: 10, apf: '1000' }); expect('muc 600/10 APF 1000 MUC', r.muc, '10000.0'); expect('muc 600/10 APF 1000 verdict', r.ok, 'Yes, the APF covers this concentration');
+  r = run('muc', { c: 4, lim: 0.5, apf: '20' }); expect('muc 4/0.5 required', r.req, '8.0'); expect('muc 4/0.5 APF 20 MUC', r.muc, '10.0');
+  r = run('muc', { c: 50, lim: 5, apf: '10' }); expect('muc equal to MUC verdict', r.ok, 'Yes, the APF covers this concentration');
+  expect('muc zero limit', run('muc', { lim: 0 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

@@ -300,6 +300,14 @@ export const EXPLAIN = {
     summary: L('A load constant of 23 kg is reduced by six multipliers, four of which come from formulas and two from tables.{1} Limits for H, V and A set the RWL to zero when they are exceeded.{2} The lifting index is the load divided by the RWL, and NIOSH aims for 1.0 or less.{3}',
                'Eine Lastkonstante von 23 kg wird durch sechs Faktoren verringert, vier aus Formeln und zwei aus Tabellen.{1} Grenzen für H, V und A setzen den RWL bei Überschreitung auf null.{2} Der Lifting Index ist die Last geteilt durch den RWL, und NIOSH strebt 1,0 oder weniger an.{3}'),
   },
+  muc: {
+    math: [eq(tx('MUC'), eqs, tx('APF'), times, mi('L')), eq(tx('APF'), sub(mi(''), tx('req')), eqs, frac(mi('C'), mi('L')))],
+    where: L(
+      [[sym(tx('MUC')), 'maximum use concentration'], [sym(tx('APF')), 'assigned protection factor of the respirator'], [sym(mi('L')), 'exposure limit'], [sym(mi('C')), 'measured airborne concentration']],
+      [[sym(tx('MUC')), 'Höchstkonzentration'], [sym(tx('APF')), 'Schutzfaktor des Atemschutzgeräts'], [sym(mi('L')), 'Grenzwert'], [sym(mi('C')), 'gemessene Konzentration in der Luft']]),
+    summary: L('The maximum use concentration is the protection factor times the limit, and the factor a situation needs is the concentration divided by the limit.{1} The factors come from published US and UK/EU tables and local rules differ.{2} The test covers the APF only, not filters, fit or IDLH.{3}',
+               'Die Höchstkonzentration ist Schutzfaktor mal Grenzwert, und der in einer Situation nötige Faktor ist die Konzentration geteilt durch den Grenzwert.{1} Die Faktoren stammen aus veröffentlichten US- und UK/EU-Tabellen, lokale Vorschriften weichen ab.{2} Der Test deckt nur den APF ab, nicht Filter, Dichtsitz oder IDLH.{3}'),
+  },
   hsl: {
     math: [eq(tx('RAL'), eqs, mn('59.9'), minus, mn('14.1'), sub(mi('log'), mn('10')), mi('M')), eq(tx('REL'), eqs, mn('56.7'), minus, mn('11.5'), sub(mi('log'), mn('10')), mi('M'))],
     where: L(
