@@ -2754,11 +2754,89 @@ export const CALCS = [
       { q: 'Reicht ein ausreichender APF als einzige Prüfung?', a: 'Nein. Filter- oder Kartuschentyp und Standzeit, Sauerstoffmangel, IDLH und ein Dichtsitztest zählen ebenfalls, und APFs setzen geschulte Träger voraus, die das Gerät richtig verwenden.' },
     ]),
     sources: [
-      { t: 'Respirator assigned protection factors (Wikipedia, secondary source): APF definition, US and UK/EU comparison table with the values used, assumptions of trained and fit-tested wearers', u: 'https://en.wikipedia.org/wiki/Respirator_assigned_protection_factors' },
-      { t: 'Respirator (Wikipedia, secondary source): NIOSH respirator selection logic for air-purifying respirators between the exposure limit and the IDLH. The OSHA and NIOSH pages themselves could not be opened, so the APF values were not checked against the OSHA table directly', u: 'https://en.wikipedia.org/wiki/Respirator' },
+      { t: 'eCFR 29 CFR 1910.134, Respiratory protection: Table 1 Assigned Protection Factors (half mask 10, full facepiece 50, loose-fitting hood PAPR 25, pressure-demand supplied-air and SCBA full facepiece 1,000 and 10,000) and the condition of an effective respirator program with training and fit testing', u: 'https://www.ecfr.gov/current/title-29/section-1910.134' },
+      { t: 'Respirator assigned protection factors (Wikipedia, secondary source): APF definition, US and UK/EU comparison table including the FFP3 (20) and P3 full face (40) values used', u: 'https://en.wikipedia.org/wiki/Respirator_assigned_protection_factors' },
+      { t: 'Respirator (Wikipedia, secondary source): NIOSH respirator selection logic for air-purifying respirators between the exposure limit and the IDLH.', u: 'https://en.wikipedia.org/wiki/Respirator' },
     ],
     related: ['twa', 'gas', 'dil', 'nrr'],
   },
+  // fall -----------------------------------------------------------------------
+  {
+    id: 'fall',
+    verified: '2026-12-26', updated: '2026-12-26',
+    slug: L('fall-clearance-calculator', 'absturz-freiraum-rechner'),
+    nav: L('Fall clearance (PFAS)', 'Freiraum unter Auffangsystem'),
+    short: L('Add free fall, deceleration distance, harness stretch and a safety margin to get the clearance a personal fall arrest system needs, and check it against OSHA limits.',
+             'Freifall, Bremsweg, Gurtdehnung und Sicherheitsreserve zum nötigen Freiraum eines Auffangsystems addieren und mit den OSHA-Grenzen vergleichen.'),
+    title: L('Fall Clearance Calculator – Required Clearance for a Fall Arrest System', 'Absturz-Freiraum berechnen – nötiger Freiraum unter einem Auffangsystem'),
+    h1: L('Fall clearance calculator (personal fall arrest system)', 'Freiraum-Rechner für Auffangsysteme (Absturzsicherung)'),
+    desc: L('Calculate the clearance a fall arrest system needs: free fall + deceleration + stretch + margin, checked against the OSHA 6 ft free fall and 3.5 ft deceleration limits.',
+            'Den nötigen Freiraum eines Auffangsystems berechnen: Freifall + Bremsweg + Dehnung + Reserve, geprüft gegen die OSHA-Grenzen von 1,8 m Freifall und 1,1 m Bremsweg.'),
+    lead: L('Before anyone works at height with a personal fall arrest system, the space below must be large enough to stop a fall before the worker hits a lower level. The required clearance is the free fall, plus the distance the energy absorber needs to stop the fall, plus harness and D-ring stretch, plus a safety margin. Enter the values from your equipment and see whether the available clearance is enough.',
+            'Bevor jemand mit einem Auffangsystem in der Höhe arbeitet, muss der Raum darunter groß genug sein, um einen Sturz zu stoppen, bevor die Person auf eine tiefere Ebene trifft. Der nötige Freiraum ist der Freifall plus der Weg, den der Falldämpfer zum Abbremsen braucht, plus Gurt- und Ösendehnung, plus Sicherheitsreserve. Geben Sie die Werte Ihrer Ausrüstung ein und prüfen Sie, ob der vorhandene Freiraum reicht.'),
+    fields: [
+      { id: 'unit', type: 'select', def: 'ft', label: L('Units', 'Einheiten'),
+        options: [{ v: 'ft', t: L('feet', 'Fuß') }, { v: 'm', t: L('metres', 'Meter') }] },
+      { id: 'ff', type: 'number', def: 6, label: L('Free fall distance', 'Freifallhöhe') },
+      { id: 'dec', type: 'number', def: 3.5, label: L('Deceleration distance (from the equipment label)', 'Bremsweg (laut Kennzeichnung der Ausrüstung)') },
+      { id: 'st', type: 'number', def: 1, label: L('Harness and D-ring stretch', 'Dehnung von Gurt und Öse') },
+      { id: 'mg', type: 'number', def: 2, label: L('Safety margin', 'Sicherheitsreserve') },
+      { id: 'av', type: 'number', def: 15, label: L('Available clearance below the working surface', 'Vorhandener Freiraum unter der Arbeitsfläche') },
+    ],
+    rows: { req: L('Required clearance', 'Nötiger Freiraum'), left: L('Clearance left over', 'Verbleibender Freiraum'), ok: L('Enough clearance?', 'Freiraum ausreichend?'), ffc: L('Free fall against the OSHA limit', 'Freifall gegen OSHA-Grenze'), dc: L('Deceleration distance against the OSHA limit', 'Bremsweg gegen OSHA-Grenze') },
+    compute: function (v, F) {
+      if ([v.ff, v.dec, v.st, v.mg, v.av].some(function (x) { return x === null || x < 0; })) return null;
+      var m = v.unit === 'm';
+      var req = v.ff + v.dec + v.st + v.mg;
+      var left = v.av - req;
+      var ffMax = m ? 1.8 : 6, dcMax = m ? 1.1 : 3.5;
+      return [
+        { k: 'req', v: F(req, 2), u: m ? 'm' : 'ft' },
+        { k: 'left', v: F(left, 2), u: m ? 'm' : 'ft' },
+        { k: 'ok', v: left >= 0 ? 'Yes, the available clearance is enough' : 'No, the available clearance is too small', u: '' },
+        { k: 'ffc', v: v.ff <= ffMax ? 'Within the limit of ' + (m ? '1.8 m' : '6 ft') : 'Above the limit of ' + (m ? '1.8 m' : '6 ft'), u: '', minor: true },
+        { k: 'dc', v: v.dec <= dcMax ? 'Within the limit of ' + (m ? '1.1 m' : '3.5 ft') : 'Above the limit of ' + (m ? '1.1 m' : '3.5 ft'), u: '', minor: true },
+      ];
+    },
+    how: L([
+      `The clearance a personal fall arrest system needs below the working surface is the sum of four distances: the free fall before the system begins to arrest the fall, the deceleration distance over which the energy absorber stops the worker, the stretch of the harness and the D-ring, and a safety margin. The free fall depends on how far the lanyard or line lets the worker drop before it loads, and the deceleration distance is given on the equipment label or in the manufacturer's instructions.`,
+      `OSHA's rule for personal fall arrest systems, 29 CFR 1910.140(d), sets limits that the calculator checks. The system must limit the maximum arresting force on the worker to 1,800 pounds (8 kN), and bring the worker to a complete stop with a deceleration distance of no more than 3.5 feet (1.1 m). It must withstand twice the impact energy of a free fall of 6 feet (1.8 m), or the free fall the system permits, and the free fall may be more than 6 feet only if the manufacturer designed and tested the system for it. Self-retracting lanyards that limit the free fall to 2 feet (0.61 m) or less are treated separately in the rule.`,
+      `The rule does not set a number for the harness and D-ring stretch or for the safety margin. Take them from the manufacturer's instructions and your fall protection plan, and enter them here. Compare the required clearance with the clearance measured from the working surface down to the first obstruction or lower level, and remember that swing hazards and anchor position change the real fall path. This is a screening calculation, not a fall protection plan.`,
+    ], [
+      `Der Freiraum, den ein Auffangsystem unter der Arbeitsfläche braucht, ist die Summe aus vier Strecken: dem Freifall, bevor das System den Sturz aufzufangen beginnt, dem Bremsweg, auf dem der Falldämpfer die Person stoppt, der Dehnung von Gurt und Öse und einer Sicherheitsreserve. Der Freifall hängt davon ab, wie weit das Verbindungsmittel die Person fallen lässt, bevor es belastet wird, und der Bremsweg steht auf der Kennzeichnung der Ausrüstung oder in der Herstelleranleitung.`,
+      `Die OSHA-Regel für Auffangsysteme, 29 CFR 1910.140(d), setzt Grenzen, die der Rechner prüft. Das System muss die maximale Fangstoßkraft auf 1.800 Pfund (8 kN) begrenzen und die Person mit einem Bremsweg von höchstens 3,5 Fuß (1,1 m) vollständig stoppen. Es muss der doppelten Aufprallenergie eines Freifalls von 6 Fuß (1,8 m) oder des vom System zugelassenen Freifalls standhalten, und der Freifall darf nur dann mehr als 6 Fuß betragen, wenn der Hersteller das System dafür ausgelegt und getestet hat. Rückholbare Verbindungsmittel, die den Freifall auf 2 Fuß (0,61 m) oder weniger begrenzen, behandelt die Regel gesondert.`,
+      `Die Regel nennt keine Zahl für die Dehnung von Gurt und Öse oder für die Sicherheitsreserve. Entnehmen Sie sie der Herstelleranleitung und Ihrem Absturzschutzkonzept und tragen Sie sie hier ein. Vergleichen Sie den nötigen Freiraum mit dem Maß von der Arbeitsfläche bis zum ersten Hindernis oder zur tieferen Ebene, und bedenken Sie, dass Pendelsturz und Anschlagpunkt den tatsächlichen Sturzweg verändern. Das ist eine Überschlagsrechnung und kein Absturzschutzkonzept. Die Zahlen folgen der US-Regel, in Deutschland und der EU gelten die dort anzuwendenden Normen und Herstellerangaben.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `With a free fall of 6 ft, a deceleration distance of 3.5 ft, 1 ft of harness and D-ring stretch and a 2 ft safety margin, the required clearance is {req}. With 15 ft available, {left} remains, so the answer is: {ok}. Both the free fall and the deceleration distance are at the OSHA limits. With a 2 ft free fall instead, the clearance needed drops to 8.5 ft.`,
+      `Bei 6 ft Freifall, 3,5 ft Bremsweg, 1 ft Dehnung von Gurt und Öse und 2 ft Sicherheitsreserve beträgt der nötige Freiraum {req}. Bei 15 ft vorhandenem Freiraum bleiben {left}, die Antwort lautet also: {ok}. Freifall und Bremsweg liegen genau an den OSHA-Grenzen. Bei nur 2 ft Freifall sinkt der nötige Freiraum auf 8,5 ft.`) },
+    mistakes: L([
+      `Do not use the free fall of a standard lanyard from a low anchor. Anchored below the D-ring level, the free fall grows.`,
+      `Do not use the maximum deceleration distance from the rule when the label gives a different value. Use the equipment's own figure.`,
+      `Do not forget the stretch and the margin. Clearance without them is too small.`,
+      `Do not ignore swing falls. This calculation assumes a vertical fall below the anchor.`,
+    ], [
+      `Nicht den Freifall eines Standard-Verbindungsmittels an einem niedrigen Anschlagpunkt verwenden. Bei Anschlag unterhalb der Öse wächst der Freifall.`,
+      `Nicht den Höchstwert des Bremswegs aus der Regel nehmen, wenn die Kennzeichnung einen anderen Wert nennt. Der Wert der Ausrüstung gilt.`,
+      `Dehnung und Reserve nicht vergessen. Ein Freiraum ohne sie ist zu knapp.`,
+      `Pendelstürze nicht ignorieren. Diese Rechnung nimmt einen senkrechten Sturz unter dem Anschlagpunkt an.`,
+    ]),
+    faq: L([
+      { q: 'How do you calculate fall clearance?', a: 'Add the free fall distance, the deceleration distance, the harness and D-ring stretch and a safety margin. With 6 ft, 3.5 ft, 1 ft and 2 ft the required clearance is 12.5 ft.' },
+      { q: 'What are the OSHA limits for a personal fall arrest system?', a: '29 CFR 1910.140(d) limits the maximum arresting force to 1,800 pounds (8 kN) and the deceleration distance to 3.5 feet (1.1 m), and the system must withstand twice the impact energy of a 6 foot (1.8 m) free fall unless it is designed and tested for a longer one.' },
+      { q: 'Does OSHA set the safety margin?', a: 'No. The rule does not give a number for the harness and D-ring stretch or the safety margin. Take them from the manufacturer instructions and your fall protection plan.' },
+    ], [
+      { q: 'Wie berechnet man den Absturz-Freiraum?', a: 'Addieren Sie Freifallhöhe, Bremsweg, Dehnung von Gurt und Öse und eine Sicherheitsreserve. Mit 6 ft, 3,5 ft, 1 ft und 2 ft beträgt der nötige Freiraum 12,5 ft.' },
+      { q: 'Welche OSHA-Grenzen gelten für ein Auffangsystem?', a: '29 CFR 1910.140(d) begrenzt die maximale Fangstoßkraft auf 1.800 Pfund (8 kN) und den Bremsweg auf 3,5 Fuß (1,1 m), und das System muss der doppelten Aufprallenergie eines Freifalls von 6 Fuß (1,8 m) standhalten, sofern es nicht für einen längeren ausgelegt und getestet ist.' },
+      { q: 'Legt OSHA die Sicherheitsreserve fest?', a: 'Nein. Die Regel nennt keine Zahl für die Dehnung von Gurt und Öse oder für die Sicherheitsreserve. Entnehmen Sie sie der Herstelleranleitung und Ihrem Absturzschutzkonzept.' },
+    ]),
+    sources: [
+      { t: 'eCFR 29 CFR 1910.140, Personal fall protection systems: paragraph (d) performance criteria (1,800 lb arresting force, 3.5 ft deceleration distance, strength for a 6 ft free fall), 2 ft self-retracting lanyards, 5,000 lb anchorages, definition of deceleration distance', u: 'https://www.ecfr.gov/current/title-29/section-1910.140' },
+      { t: 'Fall arrest (Wikipedia, secondary source): fall clearance and the 6 ft free fall limit, energy absorbers', u: 'https://en.wikipedia.org/wiki/Fall_arrest' },
+    ],
+    related: ['trir', 'rnle', 'hsl', 'wbgt'],
+  },
+
 
 
 
@@ -2921,7 +2999,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

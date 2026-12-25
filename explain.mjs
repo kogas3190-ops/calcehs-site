@@ -308,6 +308,14 @@ export const EXPLAIN = {
     summary: L('The maximum use concentration is the protection factor times the limit, and the factor a situation needs is the concentration divided by the limit.{1} The factors come from published US and UK/EU tables and local rules differ.{2} The test covers the APF only, not filters, fit or IDLH.{3}',
                'Die Höchstkonzentration ist Schutzfaktor mal Grenzwert, und der in einer Situation nötige Faktor ist die Konzentration geteilt durch den Grenzwert.{1} Die Faktoren stammen aus veröffentlichten US- und UK/EU-Tabellen, lokale Vorschriften weichen ab.{2} Der Test deckt nur den APF ab, nicht Filter, Dichtsitz oder IDLH.{3}'),
   },
+  fall: {
+    math: [eq(sub(mi('D'), tx('req')), eqs, sub(mi('D'), tx('free fall')), plus, sub(mi('D'), tx('decel')), plus, sub(mi('D'), tx('stretch')), plus, sub(mi('D'), tx('margin')))],
+    where: L(
+      [[sym(sub(mi('D'), tx('req'))), 'required clearance below the working surface'], [sym(sub(mi('D'), tx('free fall'))), 'free fall distance before the system loads'], [sym(sub(mi('D'), tx('decel'))), 'deceleration distance of the energy absorber'], [sym(sub(mi('D'), tx('stretch'))), 'harness and D-ring stretch'], [sym(sub(mi('D'), tx('margin'))), 'safety margin']],
+      [[sym(sub(mi('D'), tx('req'))), 'nötiger Freiraum unter der Arbeitsfläche'], [sym(sub(mi('D'), tx('free fall'))), 'Freifallhöhe, bevor das System belastet wird'], [sym(sub(mi('D'), tx('decel'))), 'Bremsweg des Falldämpfers'], [sym(sub(mi('D'), tx('stretch'))), 'Dehnung von Gurt und Öse'], [sym(sub(mi('D'), tx('margin'))), 'Sicherheitsreserve']]),
+    summary: L('The required clearance is the sum of free fall, deceleration distance, stretch and a margin.{1} OSHA caps the arresting force at 1,800 lb and the deceleration distance at 3.5 ft, with a 6 ft free fall as the design basis.{2} Stretch and margin are not set by the rule, so take them from the manufacturer.{3}',
+               'Der nötige Freiraum ist die Summe aus Freifall, Bremsweg, Dehnung und Reserve.{1} OSHA begrenzt die Fangstoßkraft auf 1.800 lb und den Bremsweg auf 3,5 ft, mit 6 ft Freifall als Bemessungsgrundlage.{2} Dehnung und Reserve legt die Regel nicht fest, nehmen Sie sie vom Hersteller.{3}'),
+  },
   hsl: {
     math: [eq(tx('RAL'), eqs, mn('59.9'), minus, mn('14.1'), sub(mi('log'), mn('10')), mi('M')), eq(tx('REL'), eqs, mn('56.7'), minus, mn('11.5'), sub(mi('log'), mn('10')), mi('M'))],
     where: L(

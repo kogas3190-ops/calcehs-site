@@ -195,6 +195,13 @@ function runTests() {
   r = run('muc', { c: 4, lim: 0.5, apf: '20' }); expect('muc 4/0.5 required', r.req, '8.0'); expect('muc 4/0.5 APF 20 MUC', r.muc, '10.0');
   r = run('muc', { c: 50, lim: 5, apf: '10' }); expect('muc equal to MUC verdict', r.ok, 'Yes, the APF covers this concentration');
   expect('muc zero limit', run('muc', { lim: 0 }), null);
+  // fall: clearance = free fall + deceleration + stretch + margin (arithmetic); limits 6 ft, 3.5 ft from 29 CFR 1910.140(d) via eCFR (opened 2026-12-26)
+  r = run('fall'); expect('fall default required', r.req, '12.50'); expect('fall default left', r.left, '2.50'); expect('fall default verdict', r.ok, 'Yes, the available clearance is enough'); expect('fall default free fall check', r.ffc, 'Within the limit of 6 ft'); expect('fall default decel check', r.dc, 'Within the limit of 3.5 ft');
+  r = run('fall', { av: 10 }); expect('fall short clearance left', r.left, '-2.50'); expect('fall short clearance verdict', r.ok, 'No, the available clearance is too small');
+  r = run('fall', { ff: 2 }); expect('fall 2 ft free fall required', r.req, '8.50');
+  r = run('fall', { ff: 8, dec: 4 }); expect('fall above limits required', r.req, '15.00'); expect('fall above free fall limit', r.ffc, 'Above the limit of 6 ft'); expect('fall above decel limit', r.dc, 'Above the limit of 3.5 ft');
+  r = run('fall', { unit: 'm', ff: 1.8, dec: 1.1, st: 0.3, mg: 0.6, av: 5 }); expect('fall metric required', r.req, '3.80'); expect('fall metric left', r.left, '1.20'); expect('fall metric free fall check', r.ffc, 'Within the limit of 1.8 m'); expect('fall metric decel check', r.dc, 'Within the limit of 1.1 m');
+  expect('fall negative input', run('fall', { st: -1 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');
