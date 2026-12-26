@@ -316,6 +316,14 @@ export const EXPLAIN = {
     summary: L('The required clearance is the sum of free fall, deceleration distance, stretch and a margin.{1} OSHA caps the arresting force at 1,800 lb and the deceleration distance at 3.5 ft, with a 6 ft free fall as the design basis.{2} Stretch and margin are not set by the rule, so take them from the manufacturer.{3}',
                'Der nötige Freiraum ist die Summe aus Freifall, Bremsweg, Dehnung und Reserve.{1} OSHA begrenzt die Fangstoßkraft auf 1.800 lb und den Bremsweg auf 3,5 ft, mit 6 ft Freifall als Bemessungsgrundlage.{2} Dehnung und Reserve legt die Regel nicht fest, nehmen Sie sie vom Hersteller.{3}'),
   },
+  daw: {
+    math: [eq(tx('days away'), eqs, par(sub(mi('D'), tx('return')), minus, sub(mi('D'), tx('injury'))), minus, mn('1'), mo(','), mspace(), tx('recorded'), eqs, mi('min'), par(tx('days away'), mo(','), mn('180')))],
+    where: L(
+      [[sym(sub(mi('D'), tx('injury'))), 'date of the injury or the start of the illness (not counted)'], [sym(sub(mi('D'), tx('return'))), 'date of the return to work or of the recommended return'], [sym(tx('days away')), 'calendar days from the day after the injury to the day before the return']],
+      [[sym(sub(mi('D'), tx('injury'))), 'Datum der Verletzung oder des Erkrankungsbeginns (wird nicht gezählt)'], [sym(sub(mi('D'), tx('return'))), 'Datum der Rückkehr oder der empfohlenen Rückkehr'], [sym(tx('days away')), 'Kalendertage vom Tag nach dem Unfall bis zum Tag vor der Rückkehr']]),
+    summary: L('The days away are the calendar days between the injury and the return, minus one, because the day of the injury is not counted.{1} The count ends on the recommended return, and the employer may cap it at 180.{2} The calculator does not decide recordability or count restricted days.{3}',
+               'Die Ausfalltage sind die Kalendertage zwischen Unfall und Rückkehr minus eins, weil der Unfalltag nicht mitzählt.{1} Die Zählung endet bei der empfohlenen Rückkehr, und der Arbeitgeber darf sie bei 180 begrenzen.{2} Der Rechner entscheidet weder über die Aufzeichnungspflicht noch zählt er Tage mit eingeschränkter Arbeit.{3}'),
+  },
   hsl: {
     math: [eq(tx('RAL'), eqs, mn('59.9'), minus, mn('14.1'), sub(mi('log'), mn('10')), mi('M')), eq(tx('REL'), eqs, mn('56.7'), minus, mn('11.5'), sub(mi('log'), mn('10')), mi('M'))],
     where: L(

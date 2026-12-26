@@ -202,6 +202,15 @@ function runTests() {
   r = run('fall', { ff: 8, dec: 4 }); expect('fall above limits required', r.req, '15.00'); expect('fall above free fall limit', r.ffc, 'Above the limit of 6 ft'); expect('fall above decel limit', r.dc, 'Above the limit of 3.5 ft');
   r = run('fall', { unit: 'm', ff: 1.8, dec: 1.1, st: 0.3, mg: 0.6, av: 5 }); expect('fall metric required', r.req, '3.80'); expect('fall metric left', r.left, '1.20'); expect('fall metric free fall check', r.ffc, 'Within the limit of 1.8 m'); expect('fall metric decel check', r.dc, 'Within the limit of 1.1 m');
   expect('fall negative input', run('fall', { st: -1 }), null);
+  // daw: 29 CFR 1904.7(b)(3) (eCFR, opened 2026-12-27): days counted from the day after the injury, calendar days, 180 cap; expected values from independent Python date arithmetic
+  r = run('daw'); expect('daw default days', r.days, '9'); expect('daw default recorded', r.rec, '9'); expect('daw default case type', r.cat, 'Days-away case');
+  r = run('daw', { iy: 2026, im: 1, id: 1, ry: 2026, rm: 1, rd: 5 }); expect('daw 1 Jan to 5 Jan', r.days, '3');
+  r = run('daw', { iy: 2026, im: 1, id: 1, ry: 2026, rm: 1, rd: 2 }); expect('daw next day return', r.days, '0'); expect('daw next day case type', r.cat, 'No calendar day away: not a days-away case');
+  r = run('daw', { iy: 2026, im: 1, id: 1, ry: 2026, rm: 7, rd: 1 }); expect('daw exactly 180', r.days, '180'); expect('daw exactly 180 recorded', r.rec, '180'); expect('daw exactly 180 type', r.cat, 'Days-away case');
+  r = run('daw', { iy: 2026, im: 1, id: 1, ry: 2026, rm: 7, rd: 31 }); expect('daw over cap days', r.days, '210'); expect('daw over cap recorded', r.rec, '180'); expect('daw over cap type', r.cat, 'Days-away case, count capped at 180');
+  r = run('daw', { iy: 2028, im: 2, id: 27, ry: 2028, rm: 3, rd: 2 }); expect('daw leap year', r.days, '3');
+  r = run('daw', { iy: 2026, im: 12, id: 30, ry: 2027, rm: 1, rd: 3 }); expect('daw across new year', r.days, '3');
+  expect('daw return before injury', run('daw', { ry: 2026, rm: 3, rd: 1 }), null); expect('daw invalid date', run('daw', { im: 2, id: 30 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

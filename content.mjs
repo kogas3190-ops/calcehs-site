@@ -2836,6 +2836,84 @@ export const CALCS = [
     ],
     related: ['trir', 'rnle', 'hsl', 'wbgt'],
   },
+  // daw ----------------------------------------------------------------------
+  {
+    id: 'daw',
+    verified: '2026-12-27', updated: '2026-12-27',
+    slug: L('osha-days-away-from-work-calculator', 'osha-ausfalltage-rechner'),
+    nav: L('OSHA days away from work', 'OSHA-Ausfalltage (Days away)'),
+    short: L('Count the calendar days away from work for an OSHA 300 Log entry from the injury date and the return date, with the 180-day cap.',
+             'Die Kalendertage der Arbeitsunfähigkeit für einen Eintrag im OSHA-300-Log aus Unfalldatum und Rückkehrdatum zählen, mit der 180-Tage-Grenze.'),
+    title: L('OSHA Days Away From Work Calculator – 300 Log Day Count and 180-Day Cap', 'OSHA-Ausfalltage berechnen – Tageszählung für das 300 Log mit 180-Tage-Grenze'),
+    h1: L('OSHA days away from work calculator (300 Log day count)', 'OSHA-Rechner für Ausfalltage (Tageszählung im 300 Log)'),
+    desc: L('Count OSHA 300 Log days away from work: calendar days from the day after the injury to the day before the return, capped at 180. Injured 2 Mar, back 12 Mar = 9 days.',
+            'OSHA-300-Log-Ausfalltage zählen: Kalendertage vom Tag nach dem Unfall bis zum Tag vor der Rückkehr, begrenzt auf 180. Beispiel: Unfall 2.3., zurück 12.3. = 9 Tage.'),
+    lead: L('When a work-related injury or illness keeps a worker away from work, OSHA recordkeeping counts calendar days, not working days, starting the day after the injury, and allows the count to stop at 180. Enter the injury date and the date the worker returns, or the date a physician recommends the return, and read the number to enter in the days away column.',
+            'Wenn eine arbeitsbedingte Verletzung oder Erkrankung eine Person von der Arbeit fernhält, zählt die OSHA-Aufzeichnung Kalendertage und keine Arbeitstage, beginnend am Tag nach dem Unfall, und erlaubt, die Zählung bei 180 zu beenden. Geben Sie das Unfalldatum und das Rückkehrdatum ein, oder das vom Arzt empfohlene Rückkehrdatum, und lesen Sie die Zahl für die Spalte der Ausfalltage ab.'),
+    fields: [
+      { id: 'iy', type: 'number', def: 2026, label: L('Injury date: year', 'Unfalldatum: Jahr') },
+      { id: 'im', type: 'number', def: 3, label: L('Injury date: month (1 to 12)', 'Unfalldatum: Monat (1 bis 12)') },
+      { id: 'id', type: 'number', def: 2, label: L('Injury date: day', 'Unfalldatum: Tag') },
+      { id: 'ry', type: 'number', def: 2026, label: L('Return date: year', 'Rückkehrdatum: Jahr') },
+      { id: 'rm', type: 'number', def: 3, label: L('Return date: month (1 to 12)', 'Rückkehrdatum: Monat (1 bis 12)') },
+      { id: 'rd', type: 'number', def: 12, label: L('Return date: day (first day back or recommended return)', 'Rückkehrdatum: Tag (erster Arbeitstag oder empfohlene Rückkehr)') },
+    ],
+    rows: { days: L('Calendar days away', 'Kalendertage der Abwesenheit'), rec: L('Days to enter on the 300 Log (cap 180)', 'Einzutragende Tage im 300 Log (Grenze 180)'), cat: L('Case type', 'Fallart') },
+    compute: function (v, F) {
+      var a = [v.iy, v.im, v.id, v.ry, v.rm, v.rd];
+      if (a.some(function (x) { return x === null || Math.floor(x) !== x; })) return null;
+      var di = Date.UTC(v.iy, v.im - 1, v.id), dr = Date.UTC(v.ry, v.rm - 1, v.rd);
+      var ci = new Date(di), cr = new Date(dr);
+      if (v.im < 1 || v.im > 12 || v.rm < 1 || v.rm > 12 || v.iy < 1900 || v.ry < 1900 || v.iy > 2200 || v.ry > 2200) return null;
+      if (ci.getUTCDate() !== v.id || cr.getUTCDate() !== v.rd) return null;
+      var days = Math.round((dr - di) / 86400000) - 1;
+      if (days < 0) return null;
+      var rec = Math.min(days, 180);
+      var cat = days === 0 ? 'No calendar day away: not a days-away case' : days > 180 ? 'Days-away case, count capped at 180' : 'Days-away case';
+      return [
+        { k: 'days', v: F(days, 0), u: 'days' },
+        { k: 'rec', v: F(rec, 0), u: 'days' },
+        { k: 'cat', v: cat, u: '' },
+      ];
+    },
+    how: L([
+      `OSHA's recordkeeping rule, 29 CFR 1904.7(b)(3), counts calendar days away from work. The day on which the injury occurred or the illness began is not counted, and the count begins on the day after. Weekend days, holidays, vacation days and other days off are included if the worker would not have been able to work on those days because of the injury or illness. The number of days is therefore the calendar days between the day after the injury and the day before the worker returns.`,
+      `If a physician or other licensed health care professional recommends days away, they are recorded whether or not the worker follows the recommendation. If the professional recommends a return to work but the worker stays at home anyway, the count ends on the date the return was recommended. For a case with a long absence, the employer may cap the total at 180 calendar days and enter 180 in the days away column. The employer may also stop counting when the worker leaves the company for a reason unrelated to the injury or illness.`,
+      `A worker injured on a Friday who returns on Monday and was not scheduled to work on the weekend is recorded only if a physician or other licensed health care professional indicates that the worker should not have worked on the weekend. This calculator counts calendar days between the two dates you give it and does not decide whether a case is recordable. Days of restricted work or job transfer are counted in a separate column, which this calculator does not handle.`,
+    ], [
+      `Die OSHA-Aufzeichnungsregel 29 CFR 1904.7(b)(3) zählt Kalendertage der Abwesenheit von der Arbeit. Der Tag, an dem sich die Verletzung ereignete oder die Erkrankung begann, wird nicht gezählt, die Zählung beginnt am Tag danach. Wochenenden, Feiertage, Urlaubstage und andere freie Tage werden mitgezählt, wenn die Person an diesen Tagen wegen der Verletzung oder Erkrankung nicht hätte arbeiten können. Die Zahl der Tage ist also die Zahl der Kalendertage vom Tag nach dem Unfall bis zum Tag vor der Rückkehr.`,
+      `Empfiehlt ein Arzt oder eine andere zugelassene Fachkraft Tage der Abwesenheit, werden sie eingetragen, unabhängig davon, ob die Person der Empfehlung folgt. Empfiehlt die Fachkraft die Rückkehr zur Arbeit und bleibt die Person trotzdem zu Hause, endet die Zählung am Tag der empfohlenen Rückkehr. Bei langer Abwesenheit darf der Arbeitgeber die Summe bei 180 Kalendertagen begrenzen und 180 in die Spalte der Ausfalltage eintragen. Er darf auch aufhören zu zählen, wenn die Person aus einem Grund, der nichts mit der Verletzung zu tun hat, das Unternehmen verlässt.`,
+      `Eine Person, die an einem Freitag verletzt wird, am Montag zurückkehrt und am Wochenende nicht eingeplant war, wird nur eingetragen, wenn ein Arzt oder eine andere zugelassene Fachkraft angibt, dass die Person am Wochenende nicht hätte arbeiten sollen. Dieser Rechner zählt Kalendertage zwischen den beiden Daten und entscheidet nicht, ob ein Fall aufzeichnungspflichtig ist. Tage mit eingeschränkter Arbeit oder Arbeitsplatzwechsel werden in einer eigenen Spalte gezählt, die dieser Rechner nicht abdeckt. Die Regel ist eine US-Vorschrift, in Deutschland gelten andere Meldepflichten.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A worker injured on 2 March 2026 who returns on 12 March 2026 has {days} away (3 March to 11 March, weekend included), so the entry on the 300 Log is {rec}. A worker injured on 1 January 2026 who returns on 31 July 2026 has 210 calendar days away, and 180 may be entered because of the cap. A worker injured on 1 January 2026 who is back on 2 January 2026 has 0 days away.`,
+      `Eine Person, die am 2. März 2026 verletzt wird und am 12. März 2026 zurückkehrt, hat {days} Abwesenheit (3. bis 11. März, Wochenende eingeschlossen), der Eintrag im 300 Log lautet also {rec}. Eine Person, die am 1. Januar 2026 verletzt wird und am 31. Juli 2026 zurückkehrt, hat 210 Kalendertage Abwesenheit, und wegen der Grenze dürfen 180 eingetragen werden. Eine Person, die am 1. Januar 2026 verletzt wird und am 2. Januar 2026 wieder da ist, hat 0 Tage Abwesenheit.`) },
+    mistakes: L([
+      `Do not count the day of the injury. The count starts the next day.`,
+      `Do not count working days only. Weekends and holidays are counted if the worker could not have worked.`,
+      `Do not end the count on the date the worker returns. The last day counted is the day before the return.`,
+      `Do not use this for days of restricted work or job transfer. Those go in their own column.`,
+    ], [
+      `Den Unfalltag nicht mitzählen. Die Zählung beginnt am Folgetag.`,
+      `Nicht nur Arbeitstage zählen. Wochenenden und Feiertage zählen mit, wenn die Person nicht hätte arbeiten können.`,
+      `Die Zählung nicht am Rückkehrtag enden lassen. Der letzte gezählte Tag ist der Tag vor der Rückkehr.`,
+      `Nicht für Tage mit eingeschränkter Arbeit oder Arbeitsplatzwechsel verwenden. Diese stehen in einer eigenen Spalte.`,
+    ]),
+    faq: L([
+      { q: 'How do you count days away from work for the OSHA 300 Log?', a: 'Count calendar days from the day after the injury until the day before the worker returns, including weekends and holidays when the worker could not have worked. Injured 2 March and back 12 March gives 9 days.' },
+      { q: 'Is there a limit to the days away that must be counted?', a: 'Yes. 29 CFR 1904.7(b)(3) lets the employer cap the total at 180 calendar days and enter 180 in the days away column.' },
+      { q: 'Is the day of the injury counted?', a: 'No. The count of days away begins on the day after the injury occurred or the illness began.' },
+    ], [
+      { q: 'Wie zählt man die Ausfalltage für das OSHA 300 Log?', a: 'Zählen Sie Kalendertage vom Tag nach dem Unfall bis zum Tag vor der Rückkehr, einschließlich Wochenenden und Feiertagen, wenn die Person nicht hätte arbeiten können. Unfall am 2. März und Rückkehr am 12. März ergibt 9 Tage.' },
+      { q: 'Gibt es eine Obergrenze für die zu zählenden Ausfalltage?', a: 'Ja. 29 CFR 1904.7(b)(3) erlaubt dem Arbeitgeber, die Summe bei 180 Kalendertagen zu begrenzen und 180 in die Spalte der Ausfalltage einzutragen.' },
+      { q: 'Wird der Unfalltag mitgezählt?', a: 'Nein. Die Zählung der Ausfalltage beginnt am Tag nach der Verletzung oder dem Beginn der Erkrankung.' },
+    ]),
+    sources: [
+      { t: 'eCFR 29 CFR Part 1904, Recording and Reporting Occupational Injuries and Illnesses: 1904.7(b)(3) counting days away from work (day after the injury, calendar days, weekends and holidays, recommended return, 180-day cap, leaving the company) and the general recording criteria', u: 'https://www.ecfr.gov/current/title-29/part-1904' },
+    ],
+    related: ['trir', 'rnle', 'fall', 'hsl'],
+  },
+
 
 
 
@@ -2999,7 +3077,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
