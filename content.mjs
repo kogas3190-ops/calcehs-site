@@ -2836,6 +2836,80 @@ export const CALCS = [
     ],
     related: ['trir', 'rnle', 'hsl', 'wbgt'],
   },
+  // lad ----------------------------------------------------------------------
+  {
+    id: 'lad',
+    verified: '2026-12-28', updated: '2026-12-28',
+    slug: L('ladder-angle-setback-calculator', 'leiter-anstellwinkel-rechner'),
+    nav: L('Ladder setback (4 to 1)', 'Leiter-Abstand (4 zu 1)'),
+    short: L('Find the base distance, ladder length and angle for a portable ladder from the height of the top support, using the OSHA one-quarter rule.',
+             'Fußabstand, Leiterlänge und Winkel einer Anlegeleiter aus der Höhe des oberen Auflagepunkts bestimmen, nach der OSHA-Viertelregel.'),
+    title: L('Ladder Angle and Setback Calculator – OSHA 4 to 1 Rule', 'Leiter-Anstellwinkel und Fußabstand berechnen – OSHA-Regel 4 zu 1'),
+    h1: L('Ladder angle and setback calculator (OSHA 4 to 1 rule)', 'Rechner für Anstellwinkel und Fußabstand einer Leiter (OSHA 4 zu 1)'),
+    desc: L('Ladder setback and angle from the height of the top support: base distance is one quarter of the working length (75.5 degrees). 12 ft up needs 3.10 ft out.',
+            'Leiter-Fußabstand und Winkel aus der Höhe des Auflagepunkts: ein Viertel der Arbeitslänge (75,5 Grad). Bei 12 ft Höhe sind 3,10 ft Abstand nötig.'),
+    lead: L('OSHA requires a non-self-supporting ladder to be set so that the horizontal distance from the top support to the foot is about one quarter of the working length, the distance along the ladder between the foot and the top support. Enter the height of the top support to get the base distance, the working length, the angle and the shortest ladder that still gives the required 3 ft above the landing.',
+            'OSHA verlangt, dass eine Anlegeleiter so aufgestellt wird, dass der waagerechte Abstand vom oberen Auflagepunkt zum Fuß etwa ein Viertel der Arbeitslänge beträgt, also der Strecke entlang der Leiter zwischen Fuß und Auflagepunkt. Geben Sie die Höhe des Auflagepunkts ein und lesen Sie Fußabstand, Arbeitslänge, Winkel und die kürzeste Leiter ab, die noch die geforderten 0,9 m über dem Absatz hat.'),
+    fields: [
+      { id: 'unit', type: 'select', def: 'ft', label: L('Units', 'Einheiten'),
+        options: [{ v: 'ft', t: L('feet', 'Fuß') }, { v: 'm', t: L('metres', 'Meter') }] },
+      { id: 'h', type: 'number', def: 12, label: L('Height of the top support above the ground', 'Höhe des oberen Auflagepunkts über dem Boden') },
+      { id: 'type', type: 'select', def: 'std', label: L('Ladder type', 'Leiterart'),
+        options: [{ v: 'std', t: L('Portable, non-self-supporting (one quarter)', 'Anlegeleiter (ein Viertel)') }, { v: 'wood', t: L('Wood job-made with spliced side rails (one eighth)', 'Selbstgebaute Holzleiter mit gestoßenen Holmen (ein Achtel)') }] },
+    ],
+    rows: { sb: L('Distance from the wall to the foot', 'Abstand der Wand zum Fuß'), wl: L('Working length (foot to top support)', 'Arbeitslänge (Fuß bis Auflagepunkt)'), ang: L('Angle from the horizontal', 'Winkel zur Waagerechten'), min: L('Shortest ladder with the rails 3 ft above the landing', 'Kürzeste Leiter mit Holmen 0,9 m über dem Absatz') },
+    compute: function (v, F) {
+      if (v.h === null || !(v.h > 0)) return null;
+      var m = v.unit === 'm';
+      var r = v.type === 'wood' ? 0.125 : 0.25;
+      var wl = v.h / Math.sqrt(1 - r * r);
+      var sb = r * wl;
+      var ang = Math.acos(r) * 180 / Math.PI;
+      var u = m ? 'm' : 'ft';
+      return [
+        { k: 'sb', v: F(sb, 2), u: u },
+        { k: 'wl', v: F(wl, 2), u: u },
+        { k: 'ang', v: F(ang, 1), u: 'degrees' },
+        { k: 'min', v: F(wl + (m ? 0.9 : 3), 2), u: u, minor: true },
+      ];
+    },
+    how: L([
+      `29 CFR 1926.1053(b)(5)(i) says a non-self-supporting ladder shall be used at an angle such that the horizontal distance from the top support to the foot is approximately one quarter of the working length of the ladder. The working length is measured along the ladder between the foot and the top support. With the ratio r equal to one quarter, the ladder, the wall and the ground form a right triangle: the base distance is r times the working length, and the height of the top support is the working length times the square root of one minus r squared.`,
+      `Solving for the working length gives the height divided by the square root of 1 minus r squared, which is 1.0328 times the height for r = 1/4. The base distance is then 0.2582 times the height, and the angle with the ground is the arc cosine of r, 75.5 degrees. The common 4 to 1 rule of thumb of one unit out for four units up is slightly steeper than the rule, because it uses the height and not the working length; the exact figure for 12 ft of height is 3.10 ft, not 3.00 ft.`,
+      `For a wood job-made ladder with spliced side rails, paragraph (b)(5)(ii) sets the ratio at one eighth, which gives 82.8 degrees. Paragraph (b)(1) requires the side rails of a portable ladder used for access to an upper landing to extend at least 3 feet (0.9 m) above that landing, or the ladder to be secured at its top and fitted with a grasping device. The last row adds 3 ft to the working length as the shortest ladder, and a real ladder must also have enough overlap if it is an extension ladder. The rule says approximately, so treat the result as the setting to aim for, not a tolerance.`,
+    ], [
+      `29 CFR 1926.1053(b)(5)(i) verlangt, dass eine Anlegeleiter in einem Winkel benutzt wird, bei dem der waagerechte Abstand vom oberen Auflagepunkt zum Fuß etwa ein Viertel der Arbeitslänge der Leiter beträgt. Die Arbeitslänge wird entlang der Leiter zwischen Fuß und Auflagepunkt gemessen. Mit dem Verhältnis r gleich einem Viertel bilden Leiter, Wand und Boden ein rechtwinkliges Dreieck: Der Fußabstand ist r mal Arbeitslänge, und die Höhe des Auflagepunkts ist die Arbeitslänge mal Wurzel aus eins minus r zum Quadrat.`,
+      `Aufgelöst nach der Arbeitslänge ergibt sich die Höhe geteilt durch die Wurzel aus 1 minus r zum Quadrat, bei r = 1/4 also das 1,0328-Fache der Höhe. Der Fußabstand ist dann das 0,2582-Fache der Höhe, und der Winkel zum Boden ist der Arkuskosinus von r, 75,5 Grad. Die gängige Faustregel 4 zu 1, eine Einheit Abstand auf vier Einheiten Höhe, ist etwas steiler als die Regel, weil sie die Höhe und nicht die Arbeitslänge verwendet. Bei 12 ft Höhe ergibt die genaue Rechnung 3,10 ft und nicht 3,00 ft.`,
+      `Für selbstgebaute Holzleitern mit gestoßenen Holmen setzt Absatz (b)(5)(ii) das Verhältnis auf ein Achtel, was 82,8 Grad ergibt. Absatz (b)(1) verlangt, dass die Holme einer Anlegeleiter, die zum Zugang zu einem höheren Absatz dient, mindestens 3 Fuß (0,9 m) über den Absatz hinausragen, oder dass die Leiter oben gesichert und mit einem Haltegriff versehen wird. Die letzte Zeile addiert 3 ft zur Arbeitslänge als kürzeste Leiter, und eine Schiebeleiter braucht zusätzlich genug Überlappung. Die Regel sagt etwa, das Ergebnis ist also der Sollwert zum Anpeilen und keine Toleranz. Die Regel ist US-amerikanisch, in Deutschland gelten andere Leiternormen.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A top support 12 ft above the ground gives a working length of {wl}, a base distance of {sb} and an angle of {ang}. The shortest ladder that also gives the 3 ft above a landing at that height is {min}. For a wood job-made ladder with spliced rails the base distance would be 1.51 ft.`,
+      `Ein Auflagepunkt 12 ft über dem Boden ergibt eine Arbeitslänge von {wl}, einen Fußabstand von {sb} und einen Winkel von {ang}. Die kürzeste Leiter, die dabei auch 3 ft über dem Absatz hat, ist {min}. Bei einer selbstgebauten Holzleiter mit gestoßenen Holmen wäre der Fußabstand 1,51 ft.`) },
+    mistakes: L([
+      `Do not measure the base distance as one quarter of the height. The rule uses one quarter of the working length along the ladder.`,
+      `Do not forget the 3 ft of rail above the landing. The working length ends at the top support, not at the end of the ladder.`,
+      `Do not set up on a soft or sloping base. The ladder must stand on a stable and level surface or be secured against slipping.`,
+      `Do not apply the one quarter ratio to a fixed ladder or a stepladder. Those follow other paragraphs.`,
+    ], [
+      `Den Fußabstand nicht als ein Viertel der Höhe messen. Die Regel verwendet ein Viertel der Arbeitslänge entlang der Leiter.`,
+      `Die 3 ft Holm über dem Absatz nicht vergessen. Die Arbeitslänge endet am Auflagepunkt, nicht am Ende der Leiter.`,
+      `Nicht auf weichem oder schrägem Untergrund aufstellen. Die Leiter muss auf stabilem, ebenem Grund stehen oder gegen Wegrutschen gesichert sein.`,
+      `Das Verhältnis ein Viertel nicht auf feste Leitern oder Stehleitern anwenden. Dafür gelten andere Absätze.`,
+    ]),
+    faq: L([
+      { q: 'What is the OSHA 4 to 1 ladder rule?', a: 'A non-self-supporting ladder is set so that the horizontal distance from the top support to the foot is about one quarter of the working length along the ladder (29 CFR 1926.1053(b)(5)(i)). That is an angle of 75.5 degrees.' },
+      { q: 'How far from the wall should a 12 ft high ladder be?', a: 'About 3.10 ft. The working length is 12.39 ft and one quarter of it is 3.10 ft. The rule of thumb of 3 ft for 12 ft of height is close, but the exact figure is slightly larger.' },
+      { q: 'How far should a ladder extend above the roof or landing?', a: 'At least 3 feet (0.9 m) above the upper landing surface, or the ladder must be secured at its top with a grasping device such as a grabrail (29 CFR 1926.1053(b)(1)).' },
+    ], [
+      { q: 'Was ist die OSHA-Regel 4 zu 1 für Leitern?', a: 'Eine Anlegeleiter wird so aufgestellt, dass der waagerechte Abstand vom oberen Auflagepunkt zum Fuß etwa ein Viertel der Arbeitslänge entlang der Leiter beträgt (29 CFR 1926.1053(b)(5)(i)). Das entspricht einem Winkel von 75,5 Grad.' },
+      { q: 'Wie weit von der Wand muss eine Leiter bei 12 ft Höhe stehen?', a: 'Etwa 3,10 ft. Die Arbeitslänge ist 12,39 ft, ein Viertel davon 3,10 ft. Die Faustregel von 3 ft auf 12 ft Höhe liegt nah dran, der genaue Wert ist etwas größer.' },
+      { q: 'Wie weit muss eine Leiter über das Dach oder den Absatz hinausragen?', a: 'Mindestens 3 Fuß (0,9 m) über die obere Standfläche, oder die Leiter muss oben gesichert werden und einen Haltegriff haben, etwa einen Handlauf (29 CFR 1926.1053(b)(1)).' },
+    ]),
+    sources: [
+      { t: 'eCFR 29 CFR 1926.1053, Ladders: (b)(1) rails 3 feet above the upper landing, (b)(5) one quarter of the working length for non-self-supporting ladders and one eighth for wood job-made ladders with spliced rails, (b)(6) stable and level surface', u: 'https://www.ecfr.gov/current/title-29/section-1926.1053' },
+    ],
+    related: ['fall', 'daw', 'rnle', 'trir'],
+  },
   // daw ----------------------------------------------------------------------
   {
     id: 'daw',
@@ -3077,7 +3151,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

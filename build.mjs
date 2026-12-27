@@ -211,6 +211,12 @@ function runTests() {
   r = run('daw', { iy: 2028, im: 2, id: 27, ry: 2028, rm: 3, rd: 2 }); expect('daw leap year', r.days, '3');
   r = run('daw', { iy: 2026, im: 12, id: 30, ry: 2027, rm: 1, rd: 3 }); expect('daw across new year', r.days, '3');
   expect('daw return before injury', run('daw', { ry: 2026, rm: 3, rd: 1 }), null); expect('daw invalid date', run('daw', { im: 2, id: 30 }), null);
+  // lad: 29 CFR 1926.1053(b)(5) one quarter (one eighth wood job-made) of working length, (b)(1) 3 ft above landing (eCFR, opened 2026-12-28); expected values from independent Python trigonometry
+  r = run('lad'); expect('lad default base distance', r.sb, '3.10'); expect('lad default working length', r.wl, '12.39'); expect('lad default angle', r.ang, '75.5'); expect('lad default shortest ladder', r.min, '15.39');
+  r = run('lad', { type: 'wood' }); expect('lad wood base', r.sb, '1.51'); expect('lad wood working length', r.wl, '12.09'); expect('lad wood angle', r.ang, '82.8'); expect('lad wood ladder', r.min, '15.09');
+  r = run('lad', { unit: 'm', h: 3.6 }); expect('lad metric base', r.sb, '0.93'); expect('lad metric working length', r.wl, '3.72'); expect('lad metric ladder', r.min, '4.62');
+  r = run('lad', { h: 20 }); expect('lad 20 ft base', r.sb, '5.16'); expect('lad 20 ft working length', r.wl, '20.66');
+  expect('lad zero height', run('lad', { h: 0 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

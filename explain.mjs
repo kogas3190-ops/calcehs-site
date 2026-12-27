@@ -316,6 +316,14 @@ export const EXPLAIN = {
     summary: L('The required clearance is the sum of free fall, deceleration distance, stretch and a margin.{1} OSHA caps the arresting force at 1,800 lb and the deceleration distance at 3.5 ft, with a 6 ft free fall as the design basis.{2} Stretch and margin are not set by the rule, so take them from the manufacturer.{3}',
                'Der nötige Freiraum ist die Summe aus Freifall, Bremsweg, Dehnung und Reserve.{1} OSHA begrenzt die Fangstoßkraft auf 1.800 lb und den Bremsweg auf 3,5 ft, mit 6 ft Freifall als Bemessungsgrundlage.{2} Dehnung und Reserve legt die Regel nicht fest, nehmen Sie sie vom Hersteller.{3}'),
   },
+  lad: {
+    math: [eq(sub(mi('L'), tx('work')), eqs, frac(mi('h'), sqrt(mn('1'), minus, sup(mi('r'), mn('2')))), mo(','), mspace(), sub(mi('S'), tx('base')), eqs, mi('r'), times, sub(mi('L'), tx('work')), mo(','), mspace(), mi('θ'), eqs, mi('arccos'), mi('r'))],
+    where: L(
+      [[sym(mi('h')), 'height of the top support above the ground'], [sym(mi('r')), 'ratio of base distance to working length: 1/4, or 1/8 for wood job-made ladders with spliced rails'], [sym(sub(mi('L'), tx('work'))), 'working length along the ladder from the foot to the top support'], [sym(sub(mi('S'), tx('base'))), 'horizontal distance from the top support to the foot'], [sym(mi('θ')), 'angle between the ladder and the ground']],
+      [[sym(mi('h')), 'Höhe des oberen Auflagepunkts über dem Boden'], [sym(mi('r')), 'Verhältnis von Fußabstand zu Arbeitslänge: 1/4, bei selbstgebauten Holzleitern mit gestoßenen Holmen 1/8'], [sym(sub(mi('L'), tx('work'))), 'Arbeitslänge entlang der Leiter vom Fuß bis zum Auflagepunkt'], [sym(sub(mi('S'), tx('base'))), 'waagerechter Abstand vom Auflagepunkt zum Fuß'], [sym(mi('θ')), 'Winkel zwischen Leiter und Boden']]),
+    summary: L('The base distance is one quarter of the working length along the ladder, so the angle is 75.5 degrees and the working length is 1.0328 times the height.{1} Wood job-made ladders with spliced rails use one eighth.{2} The side rails must extend 3 ft above the landing.{3}',
+               'Der Fußabstand ist ein Viertel der Arbeitslänge entlang der Leiter, der Winkel also 75,5 Grad und die Arbeitslänge das 1,0328-Fache der Höhe.{1} Selbstgebaute Holzleitern mit gestoßenen Holmen verwenden ein Achtel.{2} Die Holme müssen 0,9 m über den Absatz hinausragen.{3}'),
+  },
   daw: {
     math: [eq(tx('days away'), eqs, par(sub(mi('D'), tx('return')), minus, sub(mi('D'), tx('injury'))), minus, mn('1'), mo(','), mspace(), tx('recorded'), eqs, mi('min'), par(tx('days away'), mo(','), mn('180')))],
     where: L(
