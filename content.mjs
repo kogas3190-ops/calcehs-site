@@ -2836,6 +2836,95 @@ export const CALCS = [
     ],
     related: ['trir', 'rnle', 'hsl', 'wbgt'],
   },
+  // lux ----------------------------------------------------------------------
+  {
+    id: 'lux',
+    verified: '2026-12-29', updated: '2026-12-29',
+    slug: L('work-area-lighting-calculator', 'arbeitsbereich-beleuchtung-rechner'),
+    nav: L('Work area lighting (foot-candles)', 'Beleuchtung Arbeitsbereich (Foot-Candles)'),
+    short: L('Find the lumens and the number of fixtures needed to reach the OSHA minimum illumination for a construction area, with the lumen method.',
+             'Lumen und Leuchtenzahl bestimmen, die für die OSHA-Mindestbeleuchtung einer Baustelle nötig sind, mit dem Lumenverfahren.'),
+    title: L('Work Area Lighting Calculator – OSHA Minimum Foot-Candles and Fixtures', 'Beleuchtung im Arbeitsbereich berechnen – OSHA-Mindestwerte und Leuchtenzahl'),
+    h1: L('Work area lighting calculator (OSHA 1926.56 foot-candles)', 'Rechner für Arbeitsbereichsbeleuchtung (OSHA 1926.56, Foot-Candles)'),
+    desc: L('Lumens and fixtures needed to meet OSHA minimum illumination (Table D-3, 3 to 30 foot-candles) with the lumen method. Example: 2,000 ft2 at 5 fc needs 3 fixtures of 10,000 lm.',
+            'Lumen und Leuchten für die OSHA-Mindestbeleuchtung (Tabelle D-3, 3 bis 30 Foot-Candles) nach dem Lumenverfahren. Beispiel: 2.000 ft2 bei 5 fc = 3 Leuchten à 10.000 lm.'),
+    lead: L('OSHA sets minimum illumination levels for construction areas in foot-candles, from 3 for excavation areas and accessways up to 30 for first aid stations and offices. Choose the area type and enter the area, the lumens of one fixture and your own utilization and light loss factors to get the total lumens required, the number of fixtures and the illumination that number of fixtures delivers.',
+            'OSHA legt Mindestbeleuchtungsstärken für Baustellenbereiche in Foot-Candles fest, von 3 für Ausgrabungen und Zugänge bis 30 für Erste-Hilfe-Stationen und Büros. Wählen Sie die Bereichsart und geben Sie die Fläche, die Lumen einer Leuchte und Ihre eigenen Nutzungs- und Wartungsfaktoren ein. Sie erhalten die nötigen Gesamtlumen, die Leuchtenzahl und die Beleuchtungsstärke, die diese Zahl liefert.'),
+    fields: [
+      { id: 'unit', type: 'select', def: 'ft', label: L('Units', 'Einheiten'),
+        options: [{ v: 'ft', t: L('feet (area in ft2)', 'Fuß (Fläche in ft2)') }, { v: 'm', t: L('metres (area in m2)', 'Meter (Fläche in m2)') }] },
+      { id: 'type', type: 'select', def: 'gen', label: L('Area or operation (Table D-3)', 'Bereich oder Tätigkeit (Tabelle D-3)'),
+        options: [
+          { v: 'civ', t: L('Excavation, concrete placement, accessways, loading platforms (3 fc)', 'Ausgrabung, Betonieren, Zugänge, Laderampen (3 fc)') },
+          { v: 'gen', t: L('General construction area lighting (5 fc)', 'Allgemeine Baustellenbeleuchtung (5 fc)') },
+          { v: 'ind', t: L('Indoor warehouses, corridors, exitways (5 fc)', 'Lager innen, Flure, Fluchtwege (5 fc)') },
+          { v: 'tun', t: L('Tunnels, shafts, underground work areas (5 fc)', 'Tunnel, Schächte, Untertagearbeitsbereiche (5 fc)') },
+          { v: 'thd', t: L('Tunnel or shaft heading during drilling, mucking, scaling (10 fc)', 'Tunnel- oder Schachtortsbrust beim Bohren, Laden, Beräumen (10 fc)') },
+          { v: 'shp', t: L('Construction plant, shops, equipment rooms, workrooms (10 fc)', 'Baustellenanlagen, Werkstätten, Technikräume, Arbeitsräume (10 fc)') },
+          { v: 'aid', t: L('First aid stations, infirmaries, offices (30 fc)', 'Erste-Hilfe-Stationen, Krankenräume, Büros (30 fc)') },
+        ] },
+      { id: 'a', type: 'number', def: 2000, label: L('Floor area to light', 'Zu beleuchtende Grundfläche') },
+      { id: 'lm', type: 'number', def: 10000, label: L('Lumens of one fixture', 'Lumen einer Leuchte') },
+      { id: 'cu', type: 'number', def: 0.6, label: L('Utilization factor (0 to 1, from the fixture data)', 'Nutzungsgrad (0 bis 1, aus den Leuchtendaten)') },
+      { id: 'llf', type: 'number', def: 0.8, label: L('Light loss factor (0 to 1, dirt and lamp ageing)', 'Wartungsfaktor (0 bis 1, Verschmutzung und Lampenalterung)') },
+    ],
+    rows: { fc: L('OSHA minimum illumination', 'OSHA-Mindestbeleuchtungsstärke'), lx: L('Same in lux', 'Dasselbe in Lux'), tot: L('Total lumens required', 'Nötige Gesamtlumen'), n: L('Fixtures needed (rounded up)', 'Nötige Leuchten (aufgerundet)'), dl: L('Illumination delivered by that number of fixtures', 'Beleuchtungsstärke mit dieser Leuchtenzahl') },
+    compute: function (v, F) {
+      var TAB = { civ: 3, gen: 5, ind: 5, tun: 5, thd: 10, shp: 10, aid: 30 };
+      var fc = TAB[v.type];
+      if (fc === undefined) return null;
+      if ([v.a, v.lm, v.cu, v.llf].some(function (x) { return x === null || !(x > 0); }) || v.cu > 1 || v.llf > 1) return null;
+      var m = v.unit === 'm';
+      var lux = fc * 10.7639;
+      var E = m ? lux : fc;
+      var tot = E * v.a / (v.cu * v.llf);
+      var n = Math.ceil(tot / v.lm - 1e-9);
+      var del = n * v.lm * v.cu * v.llf / v.a;
+      return [
+        { k: 'fc', v: F(fc, 0), u: 'fc' },
+        { k: 'lx', v: F(lux, 1), u: 'lux', minor: true },
+        { k: 'tot', v: F(tot, 0), u: 'lm' },
+        { k: 'n', v: F(n, 0), u: 'fixtures' },
+        { k: 'dl', v: F(del, m ? 1 : 2), u: m ? 'lux' : 'fc' },
+      ];
+    },
+    how: L([
+      `29 CFR 1926.56 requires construction areas, ramps, runways, corridors, offices, shops and storage areas to be lighted to not less than the minimum intensities in Table D-3 while work is in progress. The table lists 3 foot-candles for general construction areas such as concrete placement, excavation and waste areas, accessways, active storage, loading platforms, refueling and field maintenance areas; 5 for general construction area lighting, for indoor warehouses, corridors, hallways and exitways, and for tunnels, shafts and general underground work areas; 10 for general construction plant and shops, and at a tunnel or shaft heading during drilling, mucking and scaling; and 30 for first aid stations, infirmaries and offices.`,
+      `The lumen method turns a target illumination into a lamp count. The total lumens required equal the illumination multiplied by the floor area, divided by the utilization factor and the light loss factor. The utilization factor is the share of the lamp lumens that reach the work plane and depends on the fixture, the room and the mounting height. The light loss factor allows for dirt on the fixtures and lamp ageing. Both are your inputs and come from the fixture data, not from the rule. A foot-candle is one lumen per square foot, and one foot-candle is 10.7639 lux.`,
+      `Divide the total lumens by the lumens of one fixture and round up to get the number of fixtures. Because of the rounding, the illumination delivered is higher than the minimum. For areas the table does not cover, paragraph (b) refers to the American National Standard A11.1 for recommended values. The lumen method gives an average and does not show dark spots near edges, shadows or glare, so check the layout with a light meter at the work plane after installation.`,
+    ], [
+      `29 CFR 1926.56 verlangt, dass Baustellenbereiche, Rampen, Fahrwege, Flure, Büros, Werkstätten und Lagerbereiche bei laufender Arbeit mindestens mit den Beleuchtungsstärken der Tabelle D-3 beleuchtet werden. Die Tabelle nennt 3 Foot-Candles für allgemeine Baustellenbereiche wie Betonieren, Ausgrabungs- und Abfallbereiche, Zugänge, aktive Lager, Laderampen sowie Betankungs- und Wartungsbereiche; 5 für allgemeine Baustellenbeleuchtung, für Lager innen, Flure und Fluchtwege sowie für Tunnel, Schächte und Untertagearbeitsbereiche; 10 für Baustellenanlagen und Werkstätten und an der Ortsbrust eines Tunnels oder Schachts beim Bohren, Laden und Beräumen; und 30 für Erste-Hilfe-Stationen, Krankenräume und Büros.`,
+      `Das Lumenverfahren macht aus einer Zielbeleuchtungsstärke eine Leuchtenzahl. Die nötigen Gesamtlumen sind die Beleuchtungsstärke mal Grundfläche, geteilt durch Nutzungsgrad und Wartungsfaktor. Der Nutzungsgrad ist der Anteil des Lampenlichtstroms, der die Nutzebene erreicht, und hängt von Leuchte, Raum und Montagehöhe ab. Der Wartungsfaktor berücksichtigt Verschmutzung und Lampenalterung. Beide sind Ihre Eingaben und stammen aus den Leuchtendaten, nicht aus der Vorschrift. Ein Foot-Candle ist ein Lumen pro Quadratfuß, und ein Foot-Candle sind 10,7639 Lux.`,
+      `Teilen Sie die Gesamtlumen durch die Lumen einer Leuchte und runden Sie auf, um die Leuchtenzahl zu erhalten. Wegen der Aufrundung liegt die erreichte Beleuchtungsstärke über dem Mindestwert. Für Bereiche, die die Tabelle nicht abdeckt, verweist Absatz (b) auf den amerikanischen Standard A11.1 mit Richtwerten. Das Lumenverfahren liefert einen Mittelwert und zeigt keine dunklen Stellen am Rand, Schatten oder Blendung. Prüfen Sie die Anordnung nach der Installation mit einem Luxmeter auf der Nutzebene. Die Vorschrift ist US-amerikanisch, in Deutschland gelten für Arbeitsstätten andere Werte, etwa nach ASR A3.4.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A general construction area of 2,000 ft2 needs {fc} ({lx}). With a utilization factor of 0.6 and a light loss factor of 0.8, the total required is {tot}, which is {n} when each fixture gives 10,000 lm, and they deliver {dl}. A first aid station of 400 ft2 at 30 fc would need 25,000 lm.`,
+      `Ein allgemeiner Baustellenbereich von 2.000 ft2 braucht {fc} ({lx}). Mit einem Nutzungsgrad von 0,6 und einem Wartungsfaktor von 0,8 sind insgesamt {tot} nötig, das sind {n}, wenn jede Leuchte 10.000 lm liefert, und sie erreichen {dl}. Eine Erste-Hilfe-Station von 400 ft2 bei 30 fc bräuchte 25.000 lm.`) },
+    mistakes: L([
+      `Do not use the lamp wattage. Use the lumens of the fixture from its data sheet.`,
+      `Do not leave out the utilization and light loss factors. Without them the result is too low.`,
+      `Do not read the average as a minimum at every point. Dark spots can sit below the table value even when the average is above it.`,
+      `Do not apply the construction table to a permanent workplace. Other rules and standards set those levels.`,
+    ], [
+      `Nicht die Lampenleistung in Watt verwenden. Verwenden Sie den Lichtstrom der Leuchte aus dem Datenblatt.`,
+      `Nutzungsgrad und Wartungsfaktor nicht weglassen. Ohne sie ist das Ergebnis zu niedrig.`,
+      `Den Mittelwert nicht als Mindestwert an jedem Punkt lesen. Dunkle Stellen können unter dem Tabellenwert liegen, obwohl der Mittelwert darüber liegt.`,
+      `Die Baustellentabelle nicht auf einen dauerhaften Arbeitsplatz anwenden. Dafür gelten andere Vorschriften und Normen.`,
+    ]),
+    faq: L([
+      { q: 'What is the OSHA minimum illumination for a construction site?', a: 'Table D-3 of 29 CFR 1926.56 sets 5 foot-candles for general construction area lighting, 3 for areas such as excavation and accessways, 10 for plants and shops and 30 for first aid stations and offices.' },
+      { q: 'How many lumens do I need for a work area?', a: 'Multiply the required foot-candles by the area in square feet and divide by the utilization factor and the light loss factor. For 2,000 ft2 at 5 fc with 0.6 and 0.8 that gives 20,833 lm.' },
+      { q: 'How many lux is one foot-candle?', a: 'One foot-candle is one lumen per square foot, which is 10.7639 lux. So 5 fc is about 53.8 lux.' },
+    ], [
+      { q: 'Wie hoch ist die OSHA-Mindestbeleuchtung auf einer Baustelle?', a: 'Tabelle D-3 in 29 CFR 1926.56 nennt 5 Foot-Candles für allgemeine Baustellenbeleuchtung, 3 für Bereiche wie Ausgrabungen und Zugänge, 10 für Anlagen und Werkstätten und 30 für Erste-Hilfe-Stationen und Büros.' },
+      { q: 'Wie viele Lumen brauche ich für einen Arbeitsbereich?', a: 'Multiplizieren Sie die geforderten Foot-Candles mit der Fläche in Quadratfuß und teilen Sie durch Nutzungsgrad und Wartungsfaktor. Für 2.000 ft2 bei 5 fc mit 0,6 und 0,8 ergibt das 20.833 lm.' },
+      { q: 'Wie viel Lux ist ein Foot-Candle?', a: 'Ein Foot-Candle ist ein Lumen pro Quadratfuß, das sind 10,7639 Lux. 5 fc sind also etwa 53,8 Lux.' },
+    ]),
+    sources: [
+      { t: 'eCFR 29 CFR 1926.56, Illumination: Table D-3 minimum illumination intensities in foot-candles (3, 5, 10 and 30 by area or operation) and paragraph (b) referring to ANSI A11.1 for other areas', u: 'https://www.ecfr.gov/current/title-29/section-1926.56' },
+    ],
+    related: ['lad', 'fall', 'daw', 'dist'],
+  },
   // lad ----------------------------------------------------------------------
   {
     id: 'lad',
@@ -3151,7 +3240,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

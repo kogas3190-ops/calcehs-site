@@ -316,6 +316,14 @@ export const EXPLAIN = {
     summary: L('The required clearance is the sum of free fall, deceleration distance, stretch and a margin.{1} OSHA caps the arresting force at 1,800 lb and the deceleration distance at 3.5 ft, with a 6 ft free fall as the design basis.{2} Stretch and margin are not set by the rule, so take them from the manufacturer.{3}',
                'Der nötige Freiraum ist die Summe aus Freifall, Bremsweg, Dehnung und Reserve.{1} OSHA begrenzt die Fangstoßkraft auf 1.800 lb und den Bremsweg auf 3,5 ft, mit 6 ft Freifall als Bemessungsgrundlage.{2} Dehnung und Reserve legt die Regel nicht fest, nehmen Sie sie vom Hersteller.{3}'),
   },
+  lux: {
+    math: [eq(sub(mi('Φ'), tx('total')), eqs, frac(mi('E'), times, mi('A'), row(sub(mi('C'), tx('U')), times, sub(mi('L'), tx('LF')))), mo(','), mspace(), mi('n'), eqs, mi('⌈'), frac(sub(mi('Φ'), tx('total')), sub(mi('Φ'), tx('fixture'))), mi('⌉'))],
+    where: L(
+      [[sym(mi('E')), 'required illumination from Table D-3 (foot-candles, or lux)'], [sym(mi('A')), 'floor area to light'], [sym(sub(mi('C'), tx('U'))), 'utilization factor'], [sym(sub(mi('L'), tx('LF'))), 'light loss factor'], [sym(sub(mi('Φ'), tx('fixture'))), 'lumens of one fixture'], [sym(mi('n')), 'number of fixtures, rounded up']],
+      [[sym(mi('E')), 'geforderte Beleuchtungsstärke aus Tabelle D-3 (Foot-Candles oder Lux)'], [sym(mi('A')), 'zu beleuchtende Grundfläche'], [sym(sub(mi('C'), tx('U'))), 'Nutzungsgrad'], [sym(sub(mi('L'), tx('LF'))), 'Wartungsfaktor'], [sym(sub(mi('Φ'), tx('fixture'))), 'Lumen einer Leuchte'], [sym(mi('n')), 'Leuchtenzahl, aufgerundet']]),
+    summary: L('OSHA sets 3, 5, 10 or 30 foot-candles by area type.{1} The lumen method divides illumination times area by the utilization and light loss factors, then rounds the fixtures up.{2} It gives an average, so check the layout with a light meter.{3}',
+               'OSHA nennt je nach Bereich 3, 5, 10 oder 30 Foot-Candles.{1} Das Lumenverfahren teilt Beleuchtungsstärke mal Fläche durch Nutzungs- und Wartungsfaktor und rundet die Leuchten auf.{2} Es liefert einen Mittelwert, prüfen Sie die Anordnung mit einem Luxmeter.{3}'),
+  },
   lad: {
     math: [eq(sub(mi('L'), tx('work')), eqs, frac(mi('h'), sqrt(mn('1'), minus, sup(mi('r'), mn('2')))), mo(','), mspace(), sub(mi('S'), tx('base')), eqs, mi('r'), times, sub(mi('L'), tx('work')), mo(','), mspace(), mi('θ'), eqs, mi('arccos'), mi('r'))],
     where: L(

@@ -217,6 +217,13 @@ function runTests() {
   r = run('lad', { unit: 'm', h: 3.6 }); expect('lad metric base', r.sb, '0.93'); expect('lad metric working length', r.wl, '3.72'); expect('lad metric ladder', r.min, '4.62');
   r = run('lad', { h: 20 }); expect('lad 20 ft base', r.sb, '5.16'); expect('lad 20 ft working length', r.wl, '20.66');
   expect('lad zero height', run('lad', { h: 0 }), null);
+  // lux: Table D-3 minimum foot-candles from 29 CFR 1926.56 via eCFR (opened 2026-12-29); lumen method and 1 fc = 10.7639 lux are definitions; expected values from independent Python arithmetic
+  r = run('lux'); expect('lux default fc', r.fc, '5'); expect('lux default lux', r.lx, '53.8'); expect('lux default lumens', r.tot, '20833'); expect('lux default fixtures', r.n, '3'); expect('lux default delivered', r.dl, '7.20');
+  r = run('lux', { type: 'aid', a: 400 }); expect('lux first aid lumens', r.tot, '25000'); expect('lux first aid fixtures', r.n, '3'); expect('lux first aid delivered', r.dl, '36.00');
+  r = run('lux', { unit: 'm', type: 'shp', a: 100 }); expect('lux metric lumens', r.tot, '22425'); expect('lux metric fixtures', r.n, '3'); expect('lux metric delivered', r.dl, '144.0');
+  r = run('lux', { type: 'civ', a: 5000, lm: 8000, cu: 0.5, llf: 0.7 }); expect('lux excavation lumens', r.tot, '42857'); expect('lux excavation fixtures', r.n, '6'); expect('lux excavation delivered', r.dl, '3.36');
+  r = run('lux', { type: 'thd' }); expect('lux tunnel heading fc', r.fc, '10');
+  expect('lux zero utilization', run('lux', { cu: 0 }), null); expect('lux utilization above one', run('lux', { cu: 1.2 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');
