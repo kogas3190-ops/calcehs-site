@@ -2836,6 +2836,85 @@ export const CALCS = [
     ],
     related: ['trir', 'rnle', 'hsl', 'wbgt'],
   },
+  // gen ----------------------------------------------------------------------
+  {
+    id: 'gen',
+    verified: '2026-12-30', updated: '2026-12-30',
+    slug: L('hazardous-waste-generator-category-calculator', 'gefaehrliche-abfaelle-erzeugerkategorie-rechner'),
+    nav: L('Hazardous waste generator category', 'Erzeugerkategorie gefährliche Abfälle (US)'),
+    short: L('Find the US EPA generator category, very small, small or large quantity, from the monthly hazardous waste you generate under 40 CFR 262.13.',
+             'Die US-EPA-Erzeugerkategorie (sehr klein, klein oder groß) aus der monatlich anfallenden Menge gefährlicher Abfälle nach 40 CFR 262.13 bestimmen.'),
+    title: L('Hazardous Waste Generator Category Calculator – VSQG, SQG or LQG (40 CFR 262.13)', 'Erzeugerkategorie für gefährliche Abfälle bestimmen – VSQG, SQG oder LQG (40 CFR 262.13)'),
+    h1: L('Hazardous waste generator category calculator (VSQG, SQG, LQG)', 'Rechner für die Erzeugerkategorie gefährlicher Abfälle (VSQG, SQG, LQG)'),
+    desc: L('Find your EPA generator category from the month\'s hazardous waste: VSQG up to 100 kg, SQG 100 to 1,000 kg, LQG 1,000 kg or more, or acute waste above 1 kg (40 CFR 262.13).',
+            'EPA-Erzeugerkategorie aus der Monatsmenge bestimmen: VSQG bis 100 kg, SQG 100 bis 1.000 kg, LQG ab 1.000 kg oder akut gefährlicher Abfall über 1 kg (40 CFR 262.13).'),
+    lead: L('Under the US federal hazardous waste rules, a facility is a very small, small or large quantity generator depending on how much hazardous waste it generates in a calendar month, and the category can change from month to month. Enter the quantities for the month, after subtracting the amounts that do not count, to get the category and the reason for it.',
+            'Nach den US-Bundesvorschriften für gefährliche Abfälle ist ein Betrieb je nach der in einem Kalendermonat anfallenden Menge ein sehr kleiner, kleiner oder großer Erzeuger, und die Kategorie kann sich von Monat zu Monat ändern. Geben Sie die Mengen des Monats ein, nach Abzug der nicht zählenden Mengen, und lesen Sie Kategorie und Grund ab.'),
+    fields: [
+      { id: 'unit', type: 'select', def: 'kg', label: L('Units', 'Einheiten'),
+        options: [{ v: 'kg', t: L('kilograms', 'Kilogramm') }, { v: 'lb', t: L('pounds', 'Pfund') }] },
+      { id: 'na', type: 'number', def: 450, label: L('Non-acute hazardous waste generated in the month', 'Im Monat angefallener nicht akut gefährlicher Abfall') },
+      { id: 'nx', type: 'number', def: 50, label: L('Part of it that does not count (exempt or already counted)', 'Davon nicht zählend (ausgenommen oder bereits gezählt)') },
+      { id: 'ac', type: 'number', def: 0, label: L('Acute hazardous waste generated in the month', 'Im Monat angefallener akut gefährlicher Abfall') },
+      { id: 'ax', type: 'number', def: 0, label: L('Part of the acute waste that does not count', 'Davon nicht zählender akuter Abfall') },
+      { id: 'rs', type: 'number', def: 0, label: L('Residues from a cleanup of acute hazardous waste', 'Rückstände aus der Beseitigung akut gefährlicher Abfälle') },
+    ],
+    rows: { cat: L('Generator category for the month', 'Erzeugerkategorie für den Monat'), why: L('Reason', 'Grund'), nn: L('Non-acute waste counted', 'Gezählter nicht akuter Abfall'), an: L('Acute waste counted', 'Gezählter akuter Abfall') },
+    compute: function (v, F) {
+      var raw = [v.na, v.nx, v.ac, v.ax, v.rs];
+      if (raw.some(function (x) { return x === null || x < 0; }) || v.nx > v.na || v.ax > v.ac) return null;
+      var k = v.unit === 'lb' ? 0.45359237 : 1;
+      var nn = (v.na - v.nx) * k, an = (v.ac - v.ax) * k, rs = v.rs * k;
+      var cat, why;
+      if (an > 1) { cat = 'Large quantity generator (LQG)'; why = 'Acute hazardous waste above 1 kg in the month'; }
+      else if (nn >= 1000) { cat = 'Large quantity generator (LQG)'; why = 'Non-acute hazardous waste of 1,000 kg or more in the month'; }
+      else if (rs > 100) { cat = 'Large quantity generator (LQG)'; why = 'Acute cleanup residues above 100 kg in the month'; }
+      else if (nn > 100) { cat = 'Small quantity generator (SQG)'; why = 'Non-acute hazardous waste above 100 kg and below 1,000 kg'; }
+      else { cat = 'Very small quantity generator (VSQG)'; why = 'All quantities within the very small quantity limits'; }
+      return [
+        { k: 'cat', v: cat, u: '' },
+        { k: 'why', v: why, u: '', minor: true },
+        { k: 'nn', v: F(nn, 1), u: 'kg' },
+        { k: 'an', v: F(an, 2), u: 'kg' },
+      ];
+    },
+    how: L([
+      `40 CFR 262.13 sets the generator category from the hazardous waste generated in a calendar month. Count the total, subtract the amounts that are exempt from counting, and compare the result with Table 1. A facility is a large quantity generator if it generates more than 1 kg of acute hazardous waste, or 1,000 kg or more of non-acute hazardous waste, or more than 100 kg of residues from the cleanup of acute hazardous waste. It is a small quantity generator if it generates 1 kg or less of acute waste, more than 100 kg and less than 1,000 kg of non-acute waste, and 100 kg or less of cleanup residues. It is a very small quantity generator if all three are at or below 1 kg, 100 kg and 100 kg.`,
+      `A generator of both acute and non-acute waste counts them separately and applies the more stringent of the resulting categories, which is what the order of tests in this calculator does. Waste that does not count includes, among others, used oil managed under the used oil rules, spent lead-acid batteries under the battery rules, universal waste, waste managed immediately in an on-site elementary neutralization or wastewater treatment unit, and waste managed as part of an episodic event. Waste removed from on-site accumulation is not counted again if it was already counted once, and the same goes for waste produced by treating counted waste on site.`,
+      `The category is decided for each month and may change from month to month. It determines which requirements of the generator rules apply, such as storage time, training, contingency planning and reporting. Pounds are converted at 0.45359237 kilograms per pound. This is the federal rule. Many states have stricter or different categories, so check the state program as well. The calculator counts quantities only and does not decide whether a waste is hazardous.`,
+    ], [
+      `40 CFR 262.13 legt die Erzeugerkategorie anhand der in einem Kalendermonat anfallenden gefährlichen Abfälle fest. Man zählt die Gesamtmenge, zieht die von der Zählung ausgenommenen Mengen ab und vergleicht das Ergebnis mit Tabelle 1. Ein Betrieb ist ein großer Erzeuger (LQG), wenn er mehr als 1 kg akut gefährlichen Abfall, 1.000 kg oder mehr nicht akut gefährlichen Abfall oder mehr als 100 kg Rückstände aus der Beseitigung akut gefährlicher Abfälle erzeugt. Er ist ein kleiner Erzeuger (SQG), wenn er höchstens 1 kg akuten Abfall, mehr als 100 kg und weniger als 1.000 kg nicht akuten Abfall und höchstens 100 kg Rückstände erzeugt. Er ist ein sehr kleiner Erzeuger (VSQG), wenn alle drei Mengen höchstens 1 kg, 100 kg und 100 kg betragen.`,
+      `Wer sowohl akute als auch nicht akute Abfälle erzeugt, zählt sie getrennt und wendet die strengere der beiden Kategorien an, was die Reihenfolge der Prüfungen in diesem Rechner abbildet. Nicht gezählt werden unter anderem Altöl nach den Altölvorschriften, Altbleibatterien nach den Batterievorschriften, Universalabfälle, sofort in einer Neutralisations- oder Abwasserbehandlungsanlage vor Ort behandelte Abfälle und Abfälle aus einem Ausnahmeereignis. Aus dem Zwischenlager entnommene Abfälle werden nicht erneut gezählt, wenn sie bereits einmal gezählt wurden, ebenso Abfälle aus der Behandlung bereits gezählter Abfälle vor Ort.`,
+      `Die Kategorie wird für jeden Monat bestimmt und kann sich ändern. Sie bestimmt, welche Anforderungen der Erzeugervorschriften gelten, etwa Lagerzeit, Schulung, Notfallplanung und Berichte. Pfund werden mit 0,45359237 Kilogramm je Pfund umgerechnet. Dies ist die Bundesvorschrift. Viele Bundesstaaten haben strengere oder andere Kategorien, prüfen Sie daher auch das Landesprogramm. Der Rechner zählt nur Mengen und entscheidet nicht, ob ein Abfall gefährlich ist. In Deutschland und der EU gelten andere Regeln, etwa das Kreislaufwirtschaftsgesetz und die Abfallverzeichnis-Verordnung.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A shop that generates 450 kg of non-acute hazardous waste in a month, of which 50 kg does not count, counts {nn}. That is above 100 kg and below 1,000 kg, so the category is {cat}. The reason is: {why}. At 1,000 kg counted it would be a large quantity generator, and at 100 kg or less a very small quantity generator. More than 1 kg of acute waste makes it a large quantity generator at any non-acute quantity.`,
+      `Eine Werkstatt, die in einem Monat 450 kg nicht akut gefährlichen Abfall erzeugt, davon 50 kg nicht zählend, zählt {nn}. Das liegt über 100 kg und unter 1.000 kg, die Kategorie ist also {cat}. Der Grund lautet: {why}. Bei 1.000 kg gezählt wäre es ein großer Erzeuger, bei höchstens 100 kg ein sehr kleiner Erzeuger. Mehr als 1 kg akuter Abfall macht den Betrieb bei jeder nicht akuten Menge zum großen Erzeuger.`) },
+    mistakes: L([
+      `Do not use the yearly total. The category is set for each calendar month.`,
+      `Do not count waste twice. Waste removed from accumulation, or produced by treating counted waste, is not counted again.`,
+      `Do not forget the acute waste limit. Only 1 kg of acute hazardous waste in a month makes it a large quantity generator.`,
+      `Do not assume the state agrees. State programs can use other categories and limits.`,
+    ], [
+      `Nicht die Jahressumme verwenden. Die Kategorie gilt je Kalendermonat.`,
+      `Abfälle nicht doppelt zählen. Aus dem Zwischenlager entnommene oder durch Behandlung gezählter Abfälle entstandene Mengen werden nicht erneut gezählt.`,
+      `Die Grenze für akute Abfälle nicht vergessen. Schon mehr als 1 kg akuter gefährlicher Abfall im Monat macht den Betrieb zum großen Erzeuger.`,
+      `Nicht annehmen, dass das Bundesland dasselbe regelt. Landesprogramme können andere Kategorien und Grenzen haben.`,
+    ]),
+    faq: L([
+      { q: 'What are the EPA generator category limits?', a: 'Under 40 CFR 262.13, a very small quantity generator generates 100 kg or less of non-acute hazardous waste per month, a small quantity generator more than 100 kg and less than 1,000 kg, and a large quantity generator 1,000 kg or more. More than 1 kg of acute hazardous waste per month makes a facility a large quantity generator.' },
+      { q: 'Can the generator category change from month to month?', a: 'Yes. The category is based on the amount generated in the calendar month and may change from month to month.' },
+      { q: 'What waste does not count toward the monthly quantity?', a: 'Among others, used oil managed under the used oil rules, spent lead-acid batteries, universal waste, and waste managed immediately in on-site neutralization or wastewater treatment units (40 CFR 262.13(c)). Waste already counted once is not counted again (262.13(d)).' },
+    ], [
+      { q: 'Welche Grenzen gelten für die EPA-Erzeugerkategorien?', a: 'Nach 40 CFR 262.13 erzeugt ein sehr kleiner Erzeuger höchstens 100 kg nicht akut gefährlichen Abfall im Monat, ein kleiner Erzeuger mehr als 100 kg und weniger als 1.000 kg, ein großer Erzeuger 1.000 kg oder mehr. Mehr als 1 kg akut gefährlicher Abfall im Monat macht einen Betrieb zum großen Erzeuger.' },
+      { q: 'Kann sich die Erzeugerkategorie von Monat zu Monat ändern?', a: 'Ja. Die Kategorie richtet sich nach der im Kalendermonat angefallenen Menge und kann sich von Monat zu Monat ändern.' },
+      { q: 'Welche Abfälle zählen nicht zur Monatsmenge?', a: 'Unter anderem Altöl nach den Altölvorschriften, Altbleibatterien, Universalabfälle und sofort in Anlagen vor Ort neutralisierte oder abwasserbehandelte Abfälle (40 CFR 262.13(c)). Bereits gezählte Abfälle werden nicht erneut gezählt (262.13(d)).' },
+    ]),
+    sources: [
+      { t: 'eCFR 40 CFR 262.13, Generator category determination: Table 1 (acute above 1 kg, non-acute 1,000 kg or more, cleanup residues above 100 kg for a large quantity generator; more than 100 kg and less than 1,000 kg for a small quantity generator), the exclusions in paragraphs (c) and (d), and the monthly determination', u: 'https://www.ecfr.gov/current/title-40/section-262.13' },
+    ],
+    related: ['lad', 'lux', 'daw', 'trir'],
+  },
   // lux ----------------------------------------------------------------------
   {
     id: 'lux',
@@ -3240,7 +3319,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux', 'gen'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

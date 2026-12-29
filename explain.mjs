@@ -316,6 +316,14 @@ export const EXPLAIN = {
     summary: L('The required clearance is the sum of free fall, deceleration distance, stretch and a margin.{1} OSHA caps the arresting force at 1,800 lb and the deceleration distance at 3.5 ft, with a 6 ft free fall as the design basis.{2} Stretch and margin are not set by the rule, so take them from the manufacturer.{3}',
                'Der nötige Freiraum ist die Summe aus Freifall, Bremsweg, Dehnung und Reserve.{1} OSHA begrenzt die Fangstoßkraft auf 1.800 lb und den Bremsweg auf 3,5 ft, mit 6 ft Freifall als Bemessungsgrundlage.{2} Dehnung und Reserve legt die Regel nicht fest, nehmen Sie sie vom Hersteller.{3}'),
   },
+  gen: {
+    math: [eq(sub(mi('M'), tx('counted')), eqs, sub(mi('M'), tx('generated')), minus, sub(mi('M'), tx('exempt')), mo(','), mspace(), tx('LQG if acute > 1 kg, non-acute ≥ 1,000 kg or residues > 100 kg'))],
+    where: L(
+      [[sym(sub(mi('M'), tx('generated'))), 'waste generated in the calendar month'], [sym(sub(mi('M'), tx('exempt'))), 'amounts that do not count under 262.13(c) and (d)'], [sym(sub(mi('M'), tx('counted'))), 'quantity compared with Table 1']],
+      [[sym(sub(mi('M'), tx('generated'))), 'im Kalendermonat angefallener Abfall'], [sym(sub(mi('M'), tx('exempt'))), 'nach 262.13(c) und (d) nicht zählende Mengen'], [sym(sub(mi('M'), tx('counted'))), 'mit Tabelle 1 verglichene Menge']]),
+    summary: L('The counted quantity is what is generated in the month minus what does not count.{1} Acute waste above 1 kg, non-acute waste of 1,000 kg or more, or cleanup residues above 100 kg make a large quantity generator.{2} The category is set monthly and states may differ.{3}',
+               'Die gezählte Menge ist die im Monat angefallene Menge minus die nicht zählenden Mengen.{1} Akuter Abfall über 1 kg, nicht akuter Abfall ab 1.000 kg oder Rückstände über 100 kg machen einen großen Erzeuger.{2} Die Kategorie gilt monatlich, Bundesstaaten können abweichen.{3}'),
+  },
   lux: {
     math: [eq(sub(mi('Φ'), tx('total')), eqs, frac(mi('E'), times, mi('A'), row(sub(mi('C'), tx('U')), times, sub(mi('L'), tx('LF')))), mo(','), mspace(), mi('n'), eqs, mi('⌈'), frac(sub(mi('Φ'), tx('total')), sub(mi('Φ'), tx('fixture'))), mi('⌉'))],
     where: L(

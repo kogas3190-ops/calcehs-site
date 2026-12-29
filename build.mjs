@@ -224,6 +224,21 @@ function runTests() {
   r = run('lux', { type: 'civ', a: 5000, lm: 8000, cu: 0.5, llf: 0.7 }); expect('lux excavation lumens', r.tot, '42857'); expect('lux excavation fixtures', r.n, '6'); expect('lux excavation delivered', r.dl, '3.36');
   r = run('lux', { type: 'thd' }); expect('lux tunnel heading fc', r.fc, '10');
   expect('lux zero utilization', run('lux', { cu: 0 }), null); expect('lux utilization above one', run('lux', { cu: 1.2 }), null);
+  // gen: 40 CFR 262.13 Table 1 (eCFR, opened 2026-12-30); lb to kg factor 0.45359237 is the exact definition; expected values from independent reading of the table
+  r = run('gen'); expect('gen default category', r.cat, 'Small quantity generator (SQG)'); expect('gen default counted non-acute', r.nn, '400.0'); expect('gen default reason', r.why, 'Non-acute hazardous waste above 100 kg and below 1,000 kg');
+  r = run('gen', { na: 100, nx: 0 }); expect('gen exactly 100 kg is very small', r.cat, 'Very small quantity generator (VSQG)'); expect('gen very small reason', r.why, 'All quantities within the very small quantity limits');
+  r = run('gen', { na: 100.5, nx: 0 }); expect('gen 100.5 kg is small', r.cat, 'Small quantity generator (SQG)');
+  r = run('gen', { na: 1000, nx: 0 }); expect('gen exactly 1000 kg is large', r.cat, 'Large quantity generator (LQG)'); expect('gen large reason', r.why, 'Non-acute hazardous waste of 1,000 kg or more in the month');
+  r = run('gen', { na: 999.9, nx: 0 }); expect('gen 999.9 kg is small', r.cat, 'Small quantity generator (SQG)');
+  r = run('gen', { na: 0, nx: 0, ac: 1 }); expect('gen acute exactly 1 kg is very small', r.cat, 'Very small quantity generator (VSQG)');
+  r = run('gen', { na: 0, nx: 0, ac: 1.2 }); expect('gen acute 1.2 kg is large', r.cat, 'Large quantity generator (LQG)'); expect('gen acute reason', r.why, 'Acute hazardous waste above 1 kg in the month');
+  r = run('gen', { na: 0, nx: 0, rs: 100 }); expect('gen residues 100 kg is very small', r.cat, 'Very small quantity generator (VSQG)');
+  r = run('gen', { na: 0, nx: 0, rs: 101 }); expect('gen residues 101 kg is large', r.cat, 'Large quantity generator (LQG)'); expect('gen residue reason', r.why, 'Acute cleanup residues above 100 kg in the month');
+  r = run('gen', { unit: 'lb', na: 220, nx: 0 }); expect('gen 220 lb is very small', r.cat, 'Very small quantity generator (VSQG)'); expect('gen 220 lb in kg', r.nn, '99.8');
+  r = run('gen', { unit: 'lb', na: 221, nx: 0 }); expect('gen 221 lb is small', r.cat, 'Small quantity generator (SQG)'); expect('gen 221 lb in kg', r.nn, '100.2');
+  r = run('gen', { unit: 'lb', na: 0, nx: 0, ac: 2.5 }); expect('gen 2.5 lb acute is large', r.cat, 'Large quantity generator (LQG)');
+  r = run('gen', { na: 1500, nx: 600 }); expect('gen exempt brings large down to small', r.cat, 'Small quantity generator (SQG)');
+  expect('gen exempt above generated', run('gen', { na: 10, nx: 20 }), null); expect('gen negative', run('gen', { na: -1 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');
