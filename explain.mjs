@@ -316,6 +316,14 @@ export const EXPLAIN = {
     summary: L('The required clearance is the sum of free fall, deceleration distance, stretch and a margin.{1} OSHA caps the arresting force at 1,800 lb and the deceleration distance at 3.5 ft, with a 6 ft free fall as the design basis.{2} Stretch and margin are not set by the rule, so take them from the manufacturer.{3}',
                'Der nötige Freiraum ist die Summe aus Freifall, Bremsweg, Dehnung und Reserve.{1} OSHA begrenzt die Fangstoßkraft auf 1.800 lb und den Bremsweg auf 3,5 ft, mit 6 ft Freifall als Bemessungsgrundlage.{2} Dehnung und Reserve legt die Regel nicht fest, nehmen Sie sie vom Hersteller.{3}'),
   },
+  acc: {
+    math: [eq(sub(mi('D'), tx('deadline')), eqs, sub(mi('D'), tx('start')), plus, sub(mi('N'), tx('limit')), mo(','), mspace(), sub(mi('N'), tx('left')), eqs, sub(mi('N'), tx('limit')), minus, par(sub(mi('D'), tx('check')), minus, sub(mi('D'), tx('start'))))],
+    where: L(
+      [[sym(sub(mi('D'), tx('start'))), 'date the waste began to accumulate'], [sym(sub(mi('N'), tx('limit'))), 'time limit in days: 90 (LQG), 180 or 270 (SQG)'], [sym(sub(mi('D'), tx('check'))), 'date being checked'], [sym(sub(mi('N'), tx('left'))), 'days left, negative if the limit is exceeded']],
+      [[sym(sub(mi('D'), tx('start'))), 'Datum des Lagerbeginns'], [sym(sub(mi('N'), tx('limit'))), 'Lagerfrist in Tagen: 90 (LQG), 180 oder 270 (SQG)'], [sym(sub(mi('D'), tx('check'))), 'geprüftes Datum'], [sym(sub(mi('N'), tx('left'))), 'verbleibende Tage, negativ bei Überschreitung']]),
+    summary: L('A small quantity generator may accumulate for 180 days, or 270 days if the disposal site is 200 miles or more away.{1} A large quantity generator may accumulate for 90 days, with an extension of up to 30 days only by the Regional Administrator.{2} The calculator counts the start date as day zero and does not cover satellite areas or F006.{3}',
+               'Ein kleiner Erzeuger darf 180 Tage lagern, oder 270 Tage bei einer Entsorgungsanlage in 200 Meilen oder mehr Entfernung.{1} Ein großer Erzeuger darf 90 Tage lagern, eine Verlängerung um bis zu 30 Tage gewährt nur der Regionalverwalter.{2} Der Rechner zählt das Startdatum als Tag null und deckt weder Satellitenlager noch F006 ab.{3}'),
+  },
   gen: {
     math: [eq(sub(mi('M'), tx('counted')), eqs, sub(mi('M'), tx('generated')), minus, sub(mi('M'), tx('exempt')), mo(','), mspace(), tx('LQG if acute > 1 kg, non-acute ≥ 1,000 kg or residues > 100 kg'))],
     where: L(

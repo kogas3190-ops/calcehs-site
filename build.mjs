@@ -239,6 +239,14 @@ function runTests() {
   r = run('gen', { unit: 'lb', na: 0, nx: 0, ac: 2.5 }); expect('gen 2.5 lb acute is large', r.cat, 'Large quantity generator (LQG)');
   r = run('gen', { na: 1500, nx: 600 }); expect('gen exempt brings large down to small', r.cat, 'Small quantity generator (SQG)');
   expect('gen exempt above generated', run('gen', { na: 10, nx: 20 }), null); expect('gen negative', run('gen', { na: -1 }), null);
+  // acc: 40 CFR 262.16(b)(c) 180 and 270 days, 262.17(a) 90 days (eCFR, opened 2026-12-31); expected dates from independent Python date arithmetic with the start date as day zero
+  r = run('acc'); expect('acc default limit', r.lim, '180'); expect('acc default deadline', r.dead, '2026-07-09'); expect('acc default days left', r.left, '111'); expect('acc default status', r.st, 'Within the time limit');
+  r = run('acc', { cat: 'sqg', far: 'yes' }); expect('acc 270 days limit', r.lim, '270'); expect('acc 270 days deadline', r.dead, '2026-10-07');
+  r = run('acc', { cat: 'lqg', sy: 2026, sm: 1, sd: 1, cy: 2026, cm: 4, cd: 1 }); expect('acc lqg limit', r.lim, '90'); expect('acc lqg deadline', r.dead, '2026-04-01'); expect('acc lqg last day left', r.left, '0'); expect('acc lqg last day status', r.st, 'Within the time limit');
+  r = run('acc', { cat: 'lqg', sy: 2026, sm: 1, sd: 1, cy: 2026, cm: 4, cd: 2 }); expect('acc lqg one day over', r.left, '-1'); expect('acc lqg over status', r.st, 'Over the time limit');
+  r = run('acc', { cat: 'lqg', sy: 2028, sm: 1, sd: 1, cy: 2028, cm: 1, cd: 2 }); expect('acc leap year deadline', r.dead, '2028-03-31');
+  r = run('acc', { cat: 'lqg', sy: 2026, sm: 12, sd: 1, cy: 2026, cm: 12, cd: 2 }); expect('acc across new year deadline', r.dead, '2027-03-01');
+  expect('acc check before start', run('acc', { cy: 2025, cm: 12, cd: 31 }), null); expect('acc invalid date', run('acc', { sm: 2, sd: 30 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

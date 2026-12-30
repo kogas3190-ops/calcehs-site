@@ -2836,6 +2836,89 @@ export const CALCS = [
     ],
     related: ['trir', 'rnle', 'hsl', 'wbgt'],
   },
+  // acc ----------------------------------------------------------------------
+  {
+    id: 'acc',
+    verified: '2026-12-31', updated: '2026-12-31',
+    slug: L('hazardous-waste-accumulation-time-calculator', 'gefaehrliche-abfaelle-lagerfrist-rechner'),
+    nav: L('Hazardous waste accumulation time', 'Lagerfrist gefährlicher Abfälle (US)'),
+    short: L('Find the deadline and the days left to ship hazardous waste off site for a small or large quantity generator, with the 90, 180 and 270-day limits.',
+             'Frist und verbleibende Tage für die Abgabe gefährlicher Abfälle bei kleinen und großen Erzeugern bestimmen, mit den Grenzen von 90, 180 und 270 Tagen.'),
+    title: L('Hazardous Waste Accumulation Time Calculator – 90, 180 and 270 Day Deadline', 'Lagerfrist gefährlicher Abfälle berechnen – Frist nach 90, 180 und 270 Tagen (US-EPA)'),
+    h1: L('Hazardous waste accumulation time calculator (90, 180, 270 days)', 'Rechner für die Lagerfrist gefährlicher Abfälle (90, 180, 270 Tage)'),
+    desc: L('Hazardous waste storage deadline: LQG 90 days, SQG 180 days, or 270 if the disposal site is 200 miles or more away. Shows deadline and days left (40 CFR 262.16, 262.17).',
+            'Lagerfrist gefährlicher Abfälle: LQG 90 Tage, SQG 180 oder 270 Tage bei 200 Meilen und mehr Entfernung. Zeigt Frist und verbleibende Tage (40 CFR 262.16, 262.17).'),
+    lead: L('A small quantity generator may keep hazardous waste on site for no more than 180 days, or 270 days if the treatment or disposal site is 200 miles or more away, and a large quantity generator for no more than 90 days. Enter the date the waste began to accumulate and the date to check to get the deadline, the days left and whether the limit is exceeded.',
+            'Ein kleiner Erzeuger darf gefährliche Abfälle höchstens 180 Tage vor Ort lagern, oder 270 Tage, wenn die Behandlungs- oder Entsorgungsanlage 200 Meilen oder mehr entfernt ist, ein großer Erzeuger höchstens 90 Tage. Geben Sie das Datum des Lagerbeginns und das Prüfdatum ein, um Frist, verbleibende Tage und eine mögliche Überschreitung zu erhalten.'),
+    fields: [
+      { id: 'cat', type: 'select', def: 'sqg', label: L('Generator category', 'Erzeugerkategorie'),
+        options: [{ v: 'sqg', t: L('Small quantity generator (SQG)', 'Kleiner Erzeuger (SQG)') }, { v: 'lqg', t: L('Large quantity generator (LQG)', 'Großer Erzeuger (LQG)') }] },
+      { id: 'far', type: 'select', def: 'no', label: L('Disposal site 200 miles or more away (SQG only)', 'Entsorgungsanlage 200 Meilen oder mehr entfernt (nur SQG)'),
+        options: [{ v: 'no', t: L('No', 'Nein') }, { v: 'yes', t: L('Yes', 'Ja') }] },
+      { id: 'sy', type: 'number', def: 2026, label: L('Accumulation start: year', 'Lagerbeginn: Jahr') },
+      { id: 'sm', type: 'number', def: 1, label: L('Accumulation start: month (1 to 12)', 'Lagerbeginn: Monat (1 bis 12)') },
+      { id: 'sd', type: 'number', def: 10, label: L('Accumulation start: day', 'Lagerbeginn: Tag') },
+      { id: 'cy', type: 'number', def: 2026, label: L('Check date: year', 'Prüfdatum: Jahr') },
+      { id: 'cm', type: 'number', def: 3, label: L('Check date: month (1 to 12)', 'Prüfdatum: Monat (1 bis 12)') },
+      { id: 'cd', type: 'number', def: 20, label: L('Check date: day', 'Prüfdatum: Tag') },
+    ],
+    rows: { lim: L('Time limit', 'Lagerfrist'), dead: L('Deadline (start date plus the limit)', 'Frist (Lagerbeginn plus Lagerfrist)'), left: L('Days left (negative if exceeded)', 'Verbleibende Tage (negativ bei Überschreitung)'), st: L('Status on the check date', 'Stand am Prüfdatum') },
+    compute: function (v, F) {
+      var a = [v.sy, v.sm, v.sd, v.cy, v.cm, v.cd];
+      if (a.some(function (x) { return x === null || Math.floor(x) !== x; })) return null;
+      if (v.sm < 1 || v.sm > 12 || v.cm < 1 || v.cm > 12 || v.sy < 1900 || v.cy < 1900 || v.sy > 2200 || v.cy > 2200) return null;
+      var ds = Date.UTC(v.sy, v.sm - 1, v.sd), dc = Date.UTC(v.cy, v.cm - 1, v.cd);
+      if (new Date(ds).getUTCDate() !== v.sd || new Date(dc).getUTCDate() !== v.cd) return null;
+      var lim = v.cat === 'lqg' ? 90 : (v.far === 'yes' ? 270 : 180);
+      var elapsed = Math.round((dc - ds) / 86400000);
+      if (elapsed < 0) return null;
+      var left = lim - elapsed;
+      var dead = new Date(ds + lim * 86400000).toISOString().slice(0, 10);
+      return [
+        { k: 'lim', v: F(lim, 0), u: 'days' },
+        { k: 'dead', v: dead, u: '' },
+        { k: 'left', v: F(left, 0), u: 'days' },
+        { k: 'st', v: left >= 0 ? 'Within the time limit' : 'Over the time limit', u: '', minor: true },
+      ];
+    },
+    how: L([
+      `A small quantity generator may accumulate hazardous waste on site for no more than 180 days under 40 CFR 262.16(b). A small quantity generator that must transport or offer the waste for transport over a distance of 200 miles or more for off-site treatment, storage or disposal may accumulate for 270 days or less under 262.16(c). A large quantity generator may accumulate for no more than 90 days under 262.17(a).`,
+      `The limit is a number of days from the start of accumulation. This calculator takes the start date as day zero and puts the deadline at the start date plus the limit, so waste that began on 10 January with a 180-day limit has a deadline of 9 July. The rule does not say whether the start day itself counts, so treat the date as the last day on which the waste should still be on site, and ship earlier if there is any doubt. Days left is the limit minus the days since the start, and a negative number means the limit is exceeded.`,
+      `Accumulating longer is allowed only under the extension rules. A small quantity generator that accumulates for more than 180 days, or 270 days where that applies, becomes subject to the storage facility requirements unless it has an extension granted by the agency. A large quantity generator that keeps waste for more than 90 days is subject to the permitting rules unless it has been granted an extension of up to 30 days by the Regional Administrator for unforeseen, temporary and uncontrollable circumstances. Special rules exist for F006 electroplating sludge and for satellite accumulation areas, which this calculator does not handle. The rule is federal, and states can set shorter limits.`,
+    ], [
+      `Ein kleiner Erzeuger darf gefährliche Abfälle nach 40 CFR 262.16(b) höchstens 180 Tage vor Ort lagern. Ein kleiner Erzeuger, der die Abfälle über eine Entfernung von 200 Meilen oder mehr zur Behandlung, Lagerung oder Entsorgung außerhalb des Standorts transportieren muss, darf nach 262.16(c) bis zu 270 Tage lagern. Ein großer Erzeuger darf nach 262.17(a) höchstens 90 Tage lagern.`,
+      `Die Frist ist eine Zahl von Tagen ab Lagerbeginn. Dieser Rechner nimmt das Startdatum als Tag null und setzt die Frist auf Startdatum plus Lagerfrist, ein am 10. Januar begonnenes Lager mit 180 Tagen hat also die Frist 9. Juli. Die Vorschrift sagt nicht, ob der Starttag mitzählt, behandeln Sie das Datum daher als letzten Tag, an dem die Abfälle noch vor Ort sein sollten, und liefern Sie im Zweifel früher ab. Verbleibende Tage sind die Frist minus die Tage seit Beginn, eine negative Zahl bedeutet Überschreitung.`,
+      `Längeres Lagern ist nur nach den Verlängerungsregeln erlaubt. Ein kleiner Erzeuger, der länger als 180 Tage lagert, oder 270 Tage, wo diese gelten, unterliegt den Anforderungen an Lageranlagen, sofern die Behörde keine Verlängerung gewährt hat. Ein großer Erzeuger, der Abfälle länger als 90 Tage aufbewahrt, unterliegt den Genehmigungsvorschriften, sofern ihm der Regionalverwalter nicht wegen unvorhergesehener, vorübergehender und unkontrollierbarer Umstände eine Verlängerung um bis zu 30 Tage gewährt hat. Sonderregeln gelten für F006-Galvanikschlamm und für Satellitenlager, die dieser Rechner nicht abbildet. Die Regel ist bundesweit, Bundesstaaten können kürzere Fristen setzen. In Deutschland und der EU gelten andere Regeln.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A small quantity generator that started accumulating on 10 January 2026 has a limit of {lim} and a deadline of {dead}. On 20 March 2026 {left} remain, and the status is: {st}. A large quantity generator starting on 1 January 2026 has a deadline of 1 April 2026, and on 2 April the waste is one day over the limit. With a disposal site 200 miles or more away the small quantity generator limit becomes 270 days.`,
+      `Ein kleiner Erzeuger, der am 10. Januar 2026 mit der Lagerung begonnen hat, hat eine Lagerfrist von {lim} und die Frist {dead}. Am 20. März 2026 bleiben {left}, der Stand lautet: {st}. Ein großer Erzeuger mit Beginn am 1. Januar 2026 hat die Frist 1. April 2026, und am 2. April liegen die Abfälle einen Tag über der Frist. Bei einer Entsorgungsanlage in 200 Meilen oder mehr Entfernung wird die Frist des kleinen Erzeugers 270 Tage.`) },
+    mistakes: L([
+      `Do not start the count from the shipping date. The clock starts when the waste begins to accumulate.`,
+      `Do not use the 270-day limit unless the disposal site is 200 miles or more away. The default for a small quantity generator is 180 days.`,
+      `Do not apply these limits to satellite accumulation areas or to F006 sludge. They follow their own conditions.`,
+      `Do not assume the state agrees. State programs can set shorter limits.`,
+    ], [
+      `Die Zählung nicht ab dem Versanddatum beginnen. Die Frist läuft ab Beginn der Lagerung.`,
+      `Die 270 Tage nur verwenden, wenn die Entsorgungsanlage 200 Meilen oder mehr entfernt ist. Für kleine Erzeuger gelten sonst 180 Tage.`,
+      `Diese Fristen nicht auf Satellitenlager oder F006-Schlamm anwenden. Dafür gelten eigene Bedingungen.`,
+      `Nicht annehmen, dass das Bundesland dasselbe regelt. Landesprogramme können kürzere Fristen setzen.`,
+    ]),
+    faq: L([
+      { q: 'How long can hazardous waste be stored on site?', a: 'A small quantity generator may accumulate hazardous waste for up to 180 days, or 270 days if the disposal site is 200 miles or more away (40 CFR 262.16). A large quantity generator may accumulate for up to 90 days (40 CFR 262.17(a)).' },
+      { q: 'Can the 90-day limit be extended?', a: 'Yes, in limited cases. The Regional Administrator may grant an extension of up to 30 days for unforeseen, temporary and uncontrollable circumstances (40 CFR 262.17(b)).' },
+      { q: 'When does the accumulation clock start?', a: 'It starts when the waste begins to accumulate on site. The rule counts days of accumulation and does not say whether the start day itself counts, so ship before the deadline.' },
+    ], [
+      { q: 'Wie lange dürfen gefährliche Abfälle vor Ort gelagert werden?', a: 'Ein kleiner Erzeuger darf gefährliche Abfälle bis zu 180 Tage lagern, oder 270 Tage bei einer Entsorgungsanlage in 200 Meilen oder mehr Entfernung (40 CFR 262.16). Ein großer Erzeuger darf bis zu 90 Tage lagern (40 CFR 262.17(a)).' },
+      { q: 'Kann die Frist von 90 Tagen verlängert werden?', a: 'Ja, in begrenzten Fällen. Der Regionalverwalter kann bei unvorhergesehenen, vorübergehenden und unkontrollierbaren Umständen eine Verlängerung um bis zu 30 Tage gewähren (40 CFR 262.17(b)).' },
+      { q: 'Wann beginnt die Frist zu laufen?', a: 'Sie beginnt, wenn die Abfälle vor Ort zu lagern beginnen. Die Vorschrift zählt Lagertage und sagt nicht, ob der Starttag mitzählt, liefern Sie daher vor der Frist ab.' },
+    ]),
+    sources: [
+      { t: 'eCFR 40 CFR 262.16, Conditions for exemption for a small quantity generator that accumulates hazardous waste: (b) 180 days, (c) 270 days when transporting 200 miles or more, (d) time limit extension', u: 'https://www.ecfr.gov/current/title-40/section-262.16' },
+      { t: 'eCFR 40 CFR 262.17, Conditions for exemption for a large quantity generator that accumulates hazardous waste: (a) 90 days, (b) extension of up to 30 days by the Regional Administrator', u: 'https://www.ecfr.gov/current/title-40/section-262.17' },
+    ],
+    related: ['gen', 'daw', 'lux', 'lad'],
+  },
   // gen ----------------------------------------------------------------------
   {
     id: 'gen',
@@ -3319,7 +3402,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux', 'gen'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux', 'gen', 'acc'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
