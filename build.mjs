@@ -247,6 +247,15 @@ function runTests() {
   r = run('acc', { cat: 'lqg', sy: 2028, sm: 1, sd: 1, cy: 2028, cm: 1, cd: 2 }); expect('acc leap year deadline', r.dead, '2028-03-31');
   r = run('acc', { cat: 'lqg', sy: 2026, sm: 12, sd: 1, cy: 2026, cm: 12, cd: 2 }); expect('acc across new year deadline', r.dead, '2027-03-01');
   expect('acc check before start', run('acc', { cy: 2025, cm: 12, cd: 31 }), null); expect('acc invalid date', run('acc', { sm: 2, sd: 30 }), null);
+  // osr: 29 CFR 1904.39(a)(1)(2) 8 h and 24 h, (b)(6) 30 days and 24 h windows, (b)(7)(8) clock starts on knowledge (eCFR, opened 2027-01-01); expected times from independent Python datetime arithmetic
+  r = run('osr'); expect('osr default limit', r.lim, '8'); expect('osr default fatality deadline', r.dead, '2027-01-04 22:30'); expect('osr default status', r.st, 'Yes, report it');
+  r = run('osr', { ev: 'inj' }); expect('osr injury limit', r.lim, '24'); expect('osr injury deadline', r.dead, '2027-01-05 14:30');
+  r = run('osr', { h: 20, n: 0 }); expect('osr fatality crosses midnight', r.dead, '2027-01-05 04:00');
+  r = run('osr', { ev: 'inj', y: 2028, m: 2, d: 28, h: 23, n: 59 }); expect('osr leap day', r.dead, '2028-02-29 23:59');
+  r = run('osr', { y: 2026, m: 12, d: 31, h: 22, n: 15 }); expect('osr across new year', r.dead, '2027-01-01 06:15');
+  r = run('osr', { gap: 720 }); expect('osr death at 30 days', r.st, 'Yes, report it'); r = run('osr', { gap: 800 }); expect('osr death after 30 days', r.st, 'No, record it but do not report');
+  r = run('osr', { ev: 'inj', gap: 24 }); expect('osr injury at 24 hours', r.st, 'Yes, report it'); r = run('osr', { ev: 'inj', gap: 25 }); expect('osr injury after 24 hours', r.st, 'No, record it but do not report');
+  expect('osr invalid hour', run('osr', { h: 24 }), null); expect('osr invalid date', run('osr', { m: 2, d: 30 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

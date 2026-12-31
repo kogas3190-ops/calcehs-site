@@ -316,6 +316,14 @@ export const EXPLAIN = {
     summary: L('The required clearance is the sum of free fall, deceleration distance, stretch and a margin.{1} OSHA caps the arresting force at 1,800 lb and the deceleration distance at 3.5 ft, with a 6 ft free fall as the design basis.{2} Stretch and margin are not set by the rule, so take them from the manufacturer.{3}',
                'Der nötige Freiraum ist die Summe aus Freifall, Bremsweg, Dehnung und Reserve.{1} OSHA begrenzt die Fangstoßkraft auf 1.800 lb und den Bremsweg auf 3,5 ft, mit 6 ft Freifall als Bemessungsgrundlage.{2} Dehnung und Reserve legt die Regel nicht fest, nehmen Sie sie vom Hersteller.{3}'),
   },
+  osr: {
+    math: [eq(sub(mi('T'), tx('report')), eqs, sub(mi('T'), tx('learned')), plus, sub(mi('N'), tx('limit')), mo(','), mspace(), sub(mi('N'), tx('limit')), eqs, mn('8'), mo(' '), tx('h (fatality)'), mo(','), mspace(), mn('24'), mo(' '), tx('h (other)'))],
+    where: L(
+      [[sym(sub(mi('T'), tx('learned'))), 'date and time the employer or an agent learned of the event'], [sym(sub(mi('N'), tx('limit'))), 'reporting limit in hours'], [sym(sub(mi('T'), tx('report'))), 'time by which the report must be made']],
+      [[sym(sub(mi('T'), tx('learned'))), 'Datum und Uhrzeit der Kenntnis des Arbeitgebers oder Beauftragten'], [sym(sub(mi('N'), tx('limit'))), 'Meldefrist in Stunden'], [sym(sub(mi('T'), tx('report'))), 'Zeitpunkt, bis zu dem gemeldet werden muss']]),
+    summary: L('A work-related fatality must be reported to OSHA within 8 hours, and an in-patient hospitalization, amputation or loss of an eye within 24 hours.{1} The clock starts when the employer or an agent learns of the event.{2} A death counts only within 30 days of the incident, the other events only within 24 hours of it.{3}',
+               'Ein arbeitsbedingter Todesfall muss binnen 8 Stunden, eine stationäre Aufnahme, Amputation oder ein Augenverlust binnen 24 Stunden an OSHA gemeldet werden.{1} Die Frist beginnt mit der Kenntnis des Arbeitgebers oder Beauftragten.{2} Ein Todesfall zählt nur innerhalb von 30 Tagen nach dem Vorfall, die übrigen Ereignisse nur innerhalb von 24 Stunden.{3}'),
+  },
   acc: {
     math: [eq(sub(mi('D'), tx('deadline')), eqs, sub(mi('D'), tx('start')), plus, sub(mi('N'), tx('limit')), mo(','), mspace(), sub(mi('N'), tx('left')), eqs, sub(mi('N'), tx('limit')), minus, par(sub(mi('D'), tx('check')), minus, sub(mi('D'), tx('start'))))],
     where: L(

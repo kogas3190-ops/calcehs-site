@@ -2836,6 +2836,84 @@ export const CALCS = [
     ],
     related: ['trir', 'rnle', 'hsl', 'wbgt'],
   },
+  // osr ----------------------------------------------------------------------
+  {
+    id: 'osr',
+    verified: '2027-01-01', updated: '2027-01-01',
+    slug: L('osha-severe-injury-reporting-deadline-calculator', 'osha-meldefrist-schwere-verletzung-rechner'),
+    nav: L('OSHA 8 and 24 hour reporting deadline', 'OSHA-Meldefrist 8 und 24 Stunden (US)'),
+    short: L('Find the time by which a work-related death, in-patient hospitalization, amputation or loss of an eye must be reported to OSHA.',
+             'Frist bestimmen, bis zu der ein arbeitsbedingter Todesfall, eine stationäre Aufnahme, Amputation oder ein Augenverlust an OSHA gemeldet werden muss.'),
+    title: L('OSHA Reporting Deadline Calculator – 8 Hour Fatality and 24 Hour Injury Report', 'OSHA-Meldefrist berechnen – 8 Stunden Todesfall, 24 Stunden schwere Verletzung'),
+    h1: L('OSHA severe injury and fatality reporting deadline calculator', 'OSHA-Rechner für die Meldefrist bei Todesfall und schwerer Verletzung'),
+    desc: L('OSHA reporting deadline: fatality within 8 hours, hospitalization, amputation or loss of an eye within 24 hours of learning of it. Shows when to report (29 CFR 1904.39).',
+            'OSHA-Meldefrist: Todesfall binnen 8 Stunden, stationäre Aufnahme, Amputation oder Augenverlust binnen 24 Stunden nach Kenntnis. Zeigt den Meldezeitpunkt (29 CFR 1904.39).'),
+    lead: L('An employer must report a work-related death to OSHA within 8 hours, and an in-patient hospitalization, an amputation or a loss of an eye within 24 hours, after learning of it. Enter the event type and the date and time you learned of it to get the time to report by, and check whether the event falls inside the reporting window.',
+            'Ein Arbeitgeber muss einen arbeitsbedingten Todesfall binnen 8 Stunden und eine stationäre Aufnahme, eine Amputation oder einen Augenverlust binnen 24 Stunden nach Kenntnis an OSHA melden. Geben Sie Ereignisart sowie Datum und Uhrzeit der Kenntnis ein, um den Meldezeitpunkt zu erhalten und zu prüfen, ob das Ereignis im Meldezeitraum liegt.'),
+    fields: [
+      { id: 'ev', type: 'select', def: 'fat', label: L('Event type', 'Ereignisart'),
+        options: [{ v: 'fat', t: L('Fatality', 'Todesfall') }, { v: 'inj', t: L('In-patient hospitalization, amputation or loss of an eye', 'Stationäre Aufnahme, Amputation oder Augenverlust') }] },
+      { id: 'gap', type: 'number', def: 0, label: L('Hours from the work incident to the death or injury event', 'Stunden vom Arbeitsunfall bis zum Todesfall bzw. zur Verletzung') },
+      { id: 'y', type: 'number', def: 2027, label: L('Date you learned of it: year', 'Datum der Kenntnis: Jahr') },
+      { id: 'm', type: 'number', def: 1, label: L('Month (1 to 12)', 'Monat (1 bis 12)') },
+      { id: 'd', type: 'number', def: 4, label: L('Day', 'Tag') },
+      { id: 'h', type: 'number', def: 14, label: L('Hour (0 to 23)', 'Stunde (0 bis 23)') },
+      { id: 'n', type: 'number', def: 30, label: L('Minute (0 to 59)', 'Minute (0 bis 59)') },
+    ],
+    rows: { lim: L('Reporting time limit', 'Meldefrist'), dead: L('Report to OSHA by (local time)', 'Meldung an OSHA bis (Ortszeit)'), win: L('Reportable window', 'Meldezeitraum'), st: L('Within the reporting window?', 'Im Meldezeitraum?') },
+    compute: function (v, F) {
+      var a = [v.y, v.m, v.d, v.h, v.n];
+      if (a.some(function (x) { return x === null || Math.floor(x) !== x; }) || v.gap === null || v.gap < 0) return null;
+      if (v.m < 1 || v.m > 12 || v.h < 0 || v.h > 23 || v.n < 0 || v.n > 59 || v.y < 1900 || v.y > 2200) return null;
+      var t0 = Date.UTC(v.y, v.m - 1, v.d, v.h, v.n);
+      if (new Date(t0).getUTCDate() !== v.d) return null;
+      var lim = v.ev === 'fat' ? 8 : 24;
+      var win = v.ev === 'fat' ? 720 : 24;
+      var e = new Date(t0 + lim * 3600000).toISOString();
+      return [
+        { k: 'lim', v: F(lim, 0), u: 'hours' },
+        { k: 'dead', v: e.slice(0, 10) + ' ' + e.slice(11, 16), u: '' },
+        { k: 'win', v: v.ev === 'fat' ? 'Death within 30 days of the incident' : 'Event within 24 hours of the incident', u: '', minor: true },
+        { k: 'st', v: v.gap <= win ? 'Yes, report it' : 'No, record it but do not report', u: '', minor: true },
+      ];
+    },
+    how: L([
+      `Under 29 CFR 1904.39(a), an employer must report a work-related fatality to OSHA within 8 hours, and a work-related in-patient hospitalization of one or more employees, an amputation or a loss of an eye within 24 hours. The report goes by telephone or in person to the nearest OSHA Area Office, by calling 1-800-321-OSHA (1-800-321-6742), or through the online reporting application.`,
+      `The clock starts when the event is reported to you or to any of your agents. If you do not learn of it at the time it happens, or do not learn right away that it was work-related, the period runs from the time you or an agent learn of it, as 1904.39(b)(7) and (b)(8) say. This calculator adds 8 or 24 hours to the date and time you enter and shows the result in the same local time. A fatality is reportable only if the death occurs within 30 days of the work-related incident. An in-patient hospitalization, amputation or loss of an eye is reportable only if it occurs within 24 hours of the incident, as 1904.39(b)(6) says.`,
+      `An event that is outside the window still has to be recorded on the injury and illness records if the employer must keep them. Hospitalization for observation or diagnostic testing only does not have to be reported, and a motor vehicle accident on a public street or highway outside a construction work zone, or an event on a commercial or public transportation system, does not have to be reported. This calculator does not check those cases, and state OSHA programs can have their own rules.`,
+    ], [
+      `Nach 29 CFR 1904.39(a) muss ein Arbeitgeber einen arbeitsbedingten Todesfall binnen 8 Stunden und eine arbeitsbedingte stationäre Aufnahme eines oder mehrerer Beschäftigter, eine Amputation oder einen Augenverlust binnen 24 Stunden an OSHA melden. Die Meldung erfolgt telefonisch oder persönlich beim nächsten OSHA-Area-Office, unter 1-800-321-OSHA (1-800-321-6742) oder über die Online-Meldeanwendung.`,
+      `Die Frist beginnt, wenn das Ereignis Ihnen oder einem Ihrer Beauftragten gemeldet wird. Erfahren Sie nicht sofort davon oder nicht sofort, dass es arbeitsbedingt war, läuft die Frist ab dem Zeitpunkt der Kenntnis, wie 1904.39(b)(7) und (b)(8) bestimmen. Dieser Rechner addiert 8 oder 24 Stunden zu Datum und Uhrzeit und gibt das Ergebnis in derselben Ortszeit aus. Ein Todesfall ist nur meldepflichtig, wenn der Tod innerhalb von 30 Tagen nach dem Arbeitsunfall eintritt. Eine stationäre Aufnahme, Amputation oder ein Augenverlust ist nur meldepflichtig, wenn sie innerhalb von 24 Stunden nach dem Unfall eintreten, wie 1904.39(b)(6) bestimmt.`,
+      `Ein Ereignis außerhalb des Zeitraums muss dennoch in den Verletzungs- und Erkrankungsaufzeichnungen erfasst werden, wenn der Arbeitgeber diese führen muss. Eine stationäre Aufnahme nur zur Beobachtung oder Diagnostik muss nicht gemeldet werden, ebenso wenig ein Verkehrsunfall auf öffentlicher Straße außerhalb einer Baustellenzone oder ein Ereignis in einem öffentlichen oder gewerblichen Verkehrsmittel. Dieser Rechner prüft diese Fälle nicht, und Landesprogramme können eigene Regeln haben. In Deutschland und der EU gelten andere Meldepflichten.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `A fatality that an employer learns of on 4 January 2027 at 14:30 has a time limit of {lim}, and must be reported to OSHA by {dead}. The same time for an in-patient hospitalization, an amputation or a loss of an eye gives a deadline of 14:30 on 5 January. A fatality that occurs 800 hours after the incident, more than 30 days, falls outside the window: {st}.`,
+      `Ein Todesfall, von dem ein Arbeitgeber am 4. Januar 2027 um 14:30 Uhr erfährt, hat eine Meldefrist von {lim} und muss bis {dead} an OSHA gemeldet werden. Dieselbe Uhrzeit bei einer stationären Aufnahme, Amputation oder einem Augenverlust ergibt die Frist 5. Januar, 14:30 Uhr. Ein Todesfall 800 Stunden nach dem Unfall, also nach mehr als 30 Tagen, liegt außerhalb des Zeitraums.`) },
+    mistakes: L([
+      `Do not count from the time of the incident when you learned of it later. The clock starts when you or an agent learn of it.`,
+      `Do not mix up the two limits: 8 hours for a fatality, 24 hours for an in-patient hospitalization, an amputation or a loss of an eye.`,
+      `Do not skip the record. An event that is not reportable can still be recordable.`,
+      `Do not report only observation or testing stays as hospitalizations. Only care or treatment counts.`,
+    ], [
+      `Nicht ab dem Unfallzeitpunkt zählen, wenn Sie später davon erfahren haben. Die Frist beginnt mit Ihrer Kenntnis oder der eines Beauftragten.`,
+      `Die beiden Fristen nicht verwechseln: 8 Stunden bei Todesfall, 24 Stunden bei stationärer Aufnahme, Amputation oder Augenverlust.`,
+      `Die Aufzeichnung nicht auslassen. Ein nicht meldepflichtiges Ereignis kann dennoch aufzeichnungspflichtig sein.`,
+      `Aufenthalte nur zur Beobachtung oder Untersuchung nicht als stationäre Aufnahme melden. Nur Behandlung oder Versorgung zählt.`,
+    ]),
+    faq: L([
+      { q: 'How fast must a workplace fatality be reported to OSHA?', a: 'Within 8 hours after the death of any employee as a result of a work-related incident (29 CFR 1904.39(a)(1)). The death must occur within 30 days of the incident.' },
+      { q: 'How fast must an amputation or hospitalization be reported?', a: 'Within 24 hours after the in-patient hospitalization of one or more employees, an amputation or a loss of an eye (29 CFR 1904.39(a)(2)). The event must occur within 24 hours of the work-related incident.' },
+      { q: 'When does the 8 or 24 hour clock start?', a: 'When the event is reported to you or to any of your agents. If you do not learn right away that it was work-related, it starts when you learn that.' },
+    ], [
+      { q: 'Wie schnell muss ein tödlicher Arbeitsunfall an OSHA gemeldet werden?', a: 'Binnen 8 Stunden nach dem Tod eines Beschäftigten infolge eines arbeitsbedingten Vorfalls (29 CFR 1904.39(a)(1)). Der Tod muss innerhalb von 30 Tagen nach dem Vorfall eintreten.' },
+      { q: 'Wie schnell müssen Amputation oder stationäre Aufnahme gemeldet werden?', a: 'Binnen 24 Stunden nach der stationären Aufnahme eines oder mehrerer Beschäftigter, einer Amputation oder einem Augenverlust (29 CFR 1904.39(a)(2)). Das Ereignis muss innerhalb von 24 Stunden nach dem Arbeitsunfall eintreten.' },
+      { q: 'Wann beginnt die Frist von 8 oder 24 Stunden?', a: 'Wenn Ihnen oder einem Ihrer Beauftragten das Ereignis gemeldet wird. Erfahren Sie nicht sofort, dass es arbeitsbedingt war, beginnt sie mit dieser Kenntnis.' },
+    ]),
+    sources: [
+      { t: 'eCFR 29 CFR 1904.39, Reporting fatalities, hospitalizations, amputations, and losses of an eye as a result of work-related incidents to OSHA', u: 'https://www.ecfr.gov/current/title-29/section-1904.39' },
+    ],
+    related: ['daw', 'trir', 'acc', 'fall'],
+  },
   // acc ----------------------------------------------------------------------
   {
     id: 'acc',
@@ -3402,7 +3480,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux', 'gen', 'acc'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux', 'gen', 'acc', 'osr'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
