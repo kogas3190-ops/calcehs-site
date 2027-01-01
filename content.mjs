@@ -2836,6 +2836,75 @@ export const CALCS = [
     ],
     related: ['trir', 'rnle', 'hsl', 'wbgt'],
   },
+  // o3a ----------------------------------------------------------------------
+  {
+    id: 'o3a',
+    verified: '2027-01-02', updated: '2027-01-02',
+    slug: L('osha-300a-posting-and-retention-deadline-calculator', 'osha-300a-aushang-aufbewahrung-fristen-rechner'),
+    nav: L('OSHA 300A posting, submission and retention dates', 'OSHA 300A Aushang, Übermittlung und Aufbewahrung (US)'),
+    short: L('Get the dates to post the OSHA 300A summary, submit it electronically and keep the injury records for the calendar year covered.',
+             'Die Fristen für Aushang und elektronische Übermittlung der OSHA-300A-Zusammenfassung und die Aufbewahrung der Aufzeichnungen für ein Kalenderjahr bestimmen.'),
+    title: L('OSHA 300A Deadline Calculator – Posting, Electronic Submission and Record Retention Dates', 'OSHA-300A-Fristen berechnen – Aushang, elektronische Übermittlung und Aufbewahrung'),
+    h1: L('OSHA 300A posting, submission and retention deadline calculator', 'Rechner für OSHA-300A-Fristen zu Aushang, Übermittlung und Aufbewahrung'),
+    desc: L('OSHA 300A dates for a calendar year: post by Feb 1 until Apr 30, submit online by Mar 2, keep the records five years after year end (29 CFR 1904.32, 1904.33, 1904.41).',
+            'OSHA-300A-Termine je Kalenderjahr: Aushang bis 1. Februar bis 30. April, Online-Übermittlung bis 2. März, Aufbewahrung fünf Jahre nach Jahresende (29 CFR 1904.32, .33, .41).'),
+    lead: L('After the end of each calendar year an employer must post the OSHA 300A annual summary by February 1 and keep it up until April 30. Covered establishments must also submit the form electronically by March 2, and every record must be kept for five years after the end of the year it covers. Enter the calendar year covered to get all the dates.',
+            'Nach Ende jedes Kalenderjahres muss ein Arbeitgeber die OSHA-300A-Jahreszusammenfassung bis zum 1. Februar aushängen und bis zum 30. April hängen lassen. Betroffene Betriebe müssen das Formular außerdem bis zum 2. März elektronisch übermitteln, und alle Aufzeichnungen sind fünf Jahre nach Ende des erfassten Jahres aufzubewahren. Geben Sie das erfasste Kalenderjahr ein, um alle Termine zu erhalten.'),
+    fields: [
+      { id: 'y', type: 'number', def: 2026, label: L('Calendar year covered by the records', 'Erfasstes Kalenderjahr') },
+      { id: 'sub', type: 'select', def: 'yes', label: L('Establishment must submit the 300A electronically', 'Betrieb muss das 300A elektronisch übermitteln'),
+        options: [{ v: 'yes', t: L('Yes', 'Ja') }, { v: 'no', t: L('No', 'Nein') }] },
+    ],
+    rows: { post: L('Post the summary no later than', 'Aushang spätestens am'), keep: L('Keep the posting in place until', 'Aushang belassen bis'), subm: L('Electronic submission no later than', 'Elektronische Übermittlung spätestens am'), ret: L('Keep the records through (five years after the year ends)', 'Aufbewahren bis (fünf Jahre nach Jahresende)') },
+    compute: function (v, F) {
+      if (v.y === null || Math.floor(v.y) !== v.y || v.y < 1971 || v.y > 2200) return null;
+      var n = v.y + 1;
+      return [
+        { k: 'post', v: n + '-02-01', u: '' },
+        { k: 'keep', v: n + '-04-30', u: '' },
+        { k: 'subm', v: v.sub === 'yes' ? n + '-03-02' : 'Not required unless OSHA notifies you', u: '' },
+        { k: 'ret', v: (v.y + 5) + '-12-31', u: '' },
+      ];
+    },
+    how: L([
+      `At the end of each calendar year an employer with injury and illness records must review the OSHA 300 Log, create the annual summary, have a company executive certify it and post it. Under 29 CFR 1904.32(b)(6) the summary must be posted no later than February 1 of the year following the year covered and kept in place until April 30. For the 2026 records the posting date is therefore 1 February 2027 and the posting stays up until 30 April 2027.`,
+      `Some establishments must also send information from the Form 300A to OSHA electronically. Under 29 CFR 1904.41 this applies to establishments with 250 or more employees that are required to keep records, and to establishments with 20 to 249 employees in the industries listed in appendix A of that subpart. The deadline is March 2 of the year after the year covered, for example March 2, 2024 for the 2023 form. Establishments with 100 or more employees in the industries listed in appendix B must also submit the Forms 300 and 301. Other employers submit only if OSHA notifies them.`,
+      `Under 29 CFR 1904.33(a) the OSHA 300 Log, the privacy case list, the annual summary and the 301 Incident Reports must be saved for five years following the end of the calendar year they cover. For the 2026 records that means keeping them through 31 December 2031. During that period the Log has to be updated for newly discovered recordable cases and for changes in classification. This calculator does not decide whether your establishment must submit electronically, so check the employee count and industry lists. State OSHA programs can have their own rules.`,
+    ], [
+      `Am Ende jedes Kalenderjahres muss ein Arbeitgeber mit Aufzeichnungspflicht das OSHA 300 Log prüfen, die Jahreszusammenfassung erstellen, von einer Führungskraft bestätigen lassen und aushängen. Nach 29 CFR 1904.32(b)(6) muss der Aushang spätestens am 1. Februar des Folgejahres erfolgen und bis zum 30. April hängen bleiben. Für die Aufzeichnungen 2026 ist der Aushang also am 1. Februar 2027 fällig und bleibt bis zum 30. April 2027 hängen.`,
+      `Manche Betriebe müssen Angaben aus dem Formular 300A außerdem elektronisch an OSHA senden. Nach 29 CFR 1904.41 gilt das für Betriebe mit 250 oder mehr Beschäftigten, die aufzeichnungspflichtig sind, und für Betriebe mit 20 bis 249 Beschäftigten in den Branchen des Anhangs A dieses Unterabschnitts. Die Frist ist der 2. März des Folgejahres, zum Beispiel der 2. März 2024 für das Formular 2023. Betriebe mit 100 oder mehr Beschäftigten in den Branchen des Anhangs B müssen auch die Formulare 300 und 301 übermitteln. Andere Arbeitgeber übermitteln nur auf Aufforderung von OSHA.`,
+      `Nach 29 CFR 1904.33(a) sind das OSHA 300 Log, die Liste der Datenschutzfälle, die Jahreszusammenfassung und die 301-Unfallberichte fünf Jahre nach Ende des erfassten Kalenderjahres aufzubewahren. Für die Aufzeichnungen 2026 bedeutet das bis zum 31. Dezember 2031. In dieser Zeit ist das Log um neu entdeckte aufzeichnungspflichtige Fälle und Änderungen der Einstufung zu ergänzen. Dieser Rechner entscheidet nicht, ob Ihr Betrieb elektronisch übermitteln muss, prüfen Sie dazu Beschäftigtenzahl und Branchenlisten. Landesprogramme können eigene Regeln haben. In Deutschland und der EU gelten andere Aufbewahrungs- und Meldepflichten.`,
+    ]),
+    example: { inputs: {}, text: L(
+      `For the records of calendar year 2026 the 300A summary must be posted no later than {post} and stay up until {keep}. An establishment that has to submit electronically does so by {subm}, and all the records are kept through {ret}. For the year 2023 the same rules give a submission date of 2 March 2024.`,
+      `Für die Aufzeichnungen des Kalenderjahres 2026 muss die 300A-Zusammenfassung spätestens am {post} ausgehängt werden und bis {keep} hängen bleiben. Ein Betrieb mit Übermittlungspflicht übermittelt bis {subm}, und alle Aufzeichnungen werden bis {ret} aufbewahrt. Für das Jahr 2023 ergeben dieselben Regeln den Übermittlungstermin 2. März 2024.`) },
+    mistakes: L([
+      `Do not use the year of the deadline. The dates fall in the year after the year covered.`,
+      `Do not take down the posting before April 30.`,
+      `Do not count the five years from the date of the injury. The count starts at the end of the calendar year covered.`,
+      `Do not assume every employer submits electronically. Check the employee count and the industry lists.`,
+    ], [
+      `Nicht das Jahr der Frist eingeben. Die Termine liegen im Jahr nach dem erfassten Jahr.`,
+      `Den Aushang nicht vor dem 30. April abnehmen.`,
+      `Die fünf Jahre nicht ab dem Verletzungsdatum zählen. Die Zählung beginnt am Ende des erfassten Kalenderjahres.`,
+      `Nicht annehmen, dass jeder Arbeitgeber elektronisch übermittelt. Beschäftigtenzahl und Branchenlisten prüfen.`,
+    ]),
+    faq: L([
+      { q: 'When must the OSHA 300A be posted?', a: 'No later than February 1 of the year after the year covered, and it must stay up until April 30 (29 CFR 1904.32(b)(6)).' },
+      { q: 'When is the OSHA 300A electronic submission due?', a: 'By March 2 of the year after the year covered, for establishments that must submit (29 CFR 1904.41(c)).' },
+      { q: 'How long must OSHA injury records be kept?', a: 'Five years following the end of the calendar year that the records cover (29 CFR 1904.33(a)).' },
+    ], [
+      { q: 'Wann muss das OSHA 300A ausgehängt werden?', a: 'Spätestens am 1. Februar des Jahres nach dem erfassten Jahr, und es muss bis zum 30. April hängen bleiben (29 CFR 1904.32(b)(6)).' },
+      { q: 'Wann ist die elektronische Übermittlung des OSHA 300A fällig?', a: 'Bis zum 2. März des Jahres nach dem erfassten Jahr, für Betriebe mit Übermittlungspflicht (29 CFR 1904.41(c)).' },
+      { q: 'Wie lange müssen OSHA-Verletzungsaufzeichnungen aufbewahrt werden?', a: 'Fünf Jahre nach Ende des Kalenderjahres, das die Aufzeichnungen abdecken (29 CFR 1904.33(a)).' },
+    ]),
+    sources: [
+      { t: 'eCFR 29 CFR 1904.32, Annual summary: (b)(6) post no later than February 1 and keep until April 30', u: 'https://www.ecfr.gov/current/title-29/section-1904.32' },
+      { t: 'eCFR 29 CFR 1904.33, Retention and updating: (a) five years following the end of the calendar year', u: 'https://www.ecfr.gov/current/title-29/section-1904.33' },
+      { t: 'eCFR 29 CFR 1904.41, Electronic submission of injury and illness records to OSHA: (c) reporting date March 2', u: 'https://www.ecfr.gov/current/title-29/section-1904.41' },
+    ],
+    related: ['osr', 'trir', 'daw', 'acc'],
+  },
   // osr ----------------------------------------------------------------------
   {
     id: 'osr',
@@ -3480,7 +3549,7 @@ export const GROUPS = [
   { id: 'work', name: L('Exposure and ventilation', 'Exposition und Lüftung'), ids: ['twa', 'mix', 'ach', 'duct', 'wbgt', 'hsl', 'hi', 'muc'] },
   { id: 'noise', name: L('Noise', 'Lärm'), ids: ['ndose', 'db', 'dist', 'bg', 'swl', 'nrr'] },
   { id: 'units', name: L('Units', 'Einheiten'), ids: ['pres', 'gabs'] },
-  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux', 'gen', 'acc', 'osr'] },
+  { id: 'safety', name: L('Safety performance', 'Sicherheitskennzahlen'), ids: ['trir', 'rnle', 'fall', 'daw', 'lad', 'lux', 'gen', 'acc', 'osr', 'o3a'] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
 CALCS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));

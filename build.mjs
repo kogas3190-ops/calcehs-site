@@ -256,6 +256,11 @@ function runTests() {
   r = run('osr', { gap: 720 }); expect('osr death at 30 days', r.st, 'Yes, report it'); r = run('osr', { gap: 800 }); expect('osr death after 30 days', r.st, 'No, record it but do not report');
   r = run('osr', { ev: 'inj', gap: 24 }); expect('osr injury at 24 hours', r.st, 'Yes, report it'); r = run('osr', { ev: 'inj', gap: 25 }); expect('osr injury after 24 hours', r.st, 'No, record it but do not report');
   expect('osr invalid hour', run('osr', { h: 24 }), null); expect('osr invalid date', run('osr', { m: 2, d: 30 }), null);
+  // o3a: 29 CFR 1904.32(b)(6) Feb 1 and Apr 30, 1904.41(c) Mar 2 (its own example: 2023 forms, March 2, 2024), 1904.33(a) five years after year end (eCFR, opened 2027-01-02)
+  r = run('o3a'); expect('o3a post date', r.post, '2027-02-01'); expect('o3a keep until', r.keep, '2027-04-30'); expect('o3a submit date', r.subm, '2027-03-02'); expect('o3a retain through', r.ret, '2031-12-31');
+  r = run('o3a', { y: 2023 }); expect('o3a source example submit', r.subm, '2024-03-02'); expect('o3a 2023 retain', r.ret, '2028-12-31');
+  r = run('o3a', { sub: 'no' }); expect('o3a not submitting', r.subm, 'Not required unless OSHA notifies you');
+  expect('o3a bad year', run('o3a', { y: 2026.5 }), null);
   // btu: CFH = MMBtu/h * 1e6 / HV; 1 MMscfd = 1e6/24 CFH; independent arithmetic (2026-12-17)
   r = run('btu'); expect('btu 10 MMBtu/h', r.cfh, '10000.0'); expect('btu 10 MMBtu/h MMscfd', r.mmscfd, '0.2400'); expect('btu per day', r.mmbtud, '240.00');
   r = run('btu', { hv: 1037 }); expect('btu hv 1037', r.cfh, '9643.2');

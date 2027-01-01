@@ -316,6 +316,14 @@ export const EXPLAIN = {
     summary: L('The required clearance is the sum of free fall, deceleration distance, stretch and a margin.{1} OSHA caps the arresting force at 1,800 lb and the deceleration distance at 3.5 ft, with a 6 ft free fall as the design basis.{2} Stretch and margin are not set by the rule, so take them from the manufacturer.{3}',
                'Der nötige Freiraum ist die Summe aus Freifall, Bremsweg, Dehnung und Reserve.{1} OSHA begrenzt die Fangstoßkraft auf 1.800 lb und den Bremsweg auf 3,5 ft, mit 6 ft Freifall als Bemessungsgrundlage.{2} Dehnung und Reserve legt die Regel nicht fest, nehmen Sie sie vom Hersteller.{3}'),
   },
+  o3a: {
+    math: [eq(sub(mi('D'), tx('post')), eqs, tx('Feb 1'), sub(mi('Y'), tx('+1')), mo(','), mspace(), sub(mi('D'), tx('submit')), eqs, tx('Mar 2'), sub(mi('Y'), tx('+1')), mo(','), mspace(), sub(mi('D'), tx('keep')), eqs, tx('Dec 31'), mo(' '), par(mi('Y'), plus, mn('5')))],
+    where: L(
+      [[sym(mi('Y')), 'calendar year covered by the records'], [sym(sub(mi('D'), tx('post'))), 'latest posting date, kept up until April 30'], [sym(sub(mi('D'), tx('submit'))), 'electronic submission date for covered establishments'], [sym(sub(mi('D'), tx('keep'))), 'last day of the five-year retention period']],
+      [[sym(mi('Y')), 'Kalenderjahr der Aufzeichnungen'], [sym(sub(mi('D'), tx('post'))), 'spätester Aushangtermin, Aushang bis 30. April'], [sym(sub(mi('D'), tx('submit'))), 'Termin der elektronischen Übermittlung für betroffene Betriebe'], [sym(sub(mi('D'), tx('keep'))), 'letzter Tag der fünfjährigen Aufbewahrung']]),
+    summary: L('The annual summary must be posted by February 1 of the next year and kept up until April 30.{1} Covered establishments submit it electronically by March 2.{2} Records are kept for five years after the end of the calendar year they cover.{3}',
+               'Die Jahreszusammenfassung muss bis 1. Februar des Folgejahres ausgehängt werden und bis 30. April hängen bleiben.{1} Betroffene Betriebe übermitteln sie bis 2. März elektronisch.{2} Aufzeichnungen werden fünf Jahre nach Ende des erfassten Kalenderjahres aufbewahrt.{3}'),
+  },
   osr: {
     math: [eq(sub(mi('T'), tx('report')), eqs, sub(mi('T'), tx('learned')), plus, sub(mi('N'), tx('limit')), mo(','), mspace(), sub(mi('N'), tx('limit')), eqs, mn('8'), mo(' '), tx('h (fatality)'), mo(','), mspace(), mn('24'), mo(' '), tx('h (other)'))],
     where: L(
